@@ -46,16 +46,9 @@ internal static class RepositorySources
     /// <summary>The API's tracked settings, which carry the calculator's market and zone settings.</summary>
     internal const string ApiSettings = "apps/api/src/FinoboPlatform.Api/appsettings.json";
 
-    /// <summary>The Bruno collection's manifest; the collection is the folder it sits in.</summary>
-    internal const string BrunoManifest = "apps/api/bruno/bruno.json";
-
     /// <summary>The text of a repository-relative source file.</summary>
     internal static string Read(string repositoryRelativePath) =>
         File.ReadAllText(Locate(repositoryRelativePath));
-
-    /// <summary>The absolute path of the folder holding a repository-relative source file.</summary>
-    internal static string DirectoryOf(string repositoryRelativePath) =>
-        Path.GetDirectoryName(Locate(repositoryRelativePath))!;
 
     private static string Locate(string repositoryRelativePath)
     {

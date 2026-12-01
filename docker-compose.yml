@@ -1,0 +1,22 @@
+# Optional local database for `pnpm dev:infra` and the e2e stack. Deployed environments use Neon.
+# Its own name and port, so it never collides with a Finobo checkout's finobo-postgres on 8422.
+services:
+  postgres:
+    image: postgres:17.11
+    profiles: [database]
+    container_name: ${PROTOTYPE_DB_CONTAINER:-prototype-postgres}
+    environment:
+      - POSTGRES_PASSWORD=postgres
+    ports:
+      - '127.0.0.1:${PROTOTYPE_DB_PORT:-8423}:5432'
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+    healthcheck:
+      # Over TCP: during initdb the temporary server listens on the socket only.
+      test: ['CMD', 'pg_isready', '-h', '127.0.0.1', '-U', 'postgres']
+      interval: 2s
+      timeout: 5s
+      retries: 45
+
+volumes:
+  postgres-data:

@@ -45,7 +45,6 @@ is classified, logged and kept out of Sentry by the same code as every other 4xx
 | Code | Status | Raised by |
 | ---- | ------ | --------- |
 | `bad_request` | 400 | `BadRequestException`; `FromRequestValidation` for a body that fails its DataAnnotations; a framework 4xx, which keeps its own status, such as the 413 for a body over the limit |
-| `unauthorized` | 401 | `UnauthorizedException` |
 | `forbidden` | 403 | `ForbiddenException` |
 | `not_found` | 404 | `NotFoundException`, and the unmatched-route fallback |
 | `conflict` | 409 | `ConflictException` |
@@ -92,9 +91,7 @@ interpolating JSON into HTML, which an `application/json` body is not.
 ## `details` is absent, not null
 
 Populating it everywhere would leak validation internals, so the rule is per path, not per
-code. In production an `AppException` carries one in two places: a refreshed OTP challenge
-token on a wrong code, and `passwordChanged` on the 401s of the password change and reset
-([the two 401s](../modules/auth-password-change.md#the-two-401s)).
+code. An OTP rejection can carry a refreshed challenge token so the customer can try again.
 
 | Path | `details` |
 | ---- | --------- |

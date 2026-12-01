@@ -71,8 +71,7 @@ the backend emits. The two sets overlap where a funnel has both a client leg and
 - **The two stamped properties win over the caller's.** `AnalyticsProperties.WithOrigin`
   copies the caller's bag, then sets `source: api`, which separates these events from the web
   SDK's on the same funnel, and `environment`, the host's environment name lower-cased:
-  `development`, `staging` or `production`. The browser reports the same values, except
-  `local` on dev ([`docs/posthog.md`](../../../posthog.md)).
+  `prototype` for the local demo. The browser uses its own build environment.
 - **`FlushAt = 1`, so every capture leaves on its own.** Batching would lose the tail of a
   funnel whenever a replica is recycled, and the volume is a handful of events per
   onboarding. The client is an `IAsyncDisposable` singleton, so shutdown needs no flush.

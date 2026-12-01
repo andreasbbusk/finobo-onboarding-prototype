@@ -10,16 +10,8 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
-import { Route as AppRouteRouteImport } from './routes/_app/route'
-import { Route as AuthRouteRouteImport } from './routes/_auth/route'
 import { Route as HealthzRouteImport } from './routes/healthz'
 import { Route as OnboardingRouteRouteImport } from './routes/onboarding/route'
-import { Route as AppDashboardRouteImport } from './routes/_app/dashboard'
-import { Route as AppProfileRouteImport } from './routes/_app/profile'
-import { Route as AuthForgotPasswordRouteImport } from './routes/_auth/forgot-password'
-import { Route as AuthLoginRouteImport } from './routes/_auth/login'
-import { Route as AuthSignupRouteImport } from './routes/_auth/signup'
-import { Route as HouseholdInviteRouteImport } from './routes/household/invite'
 import { Route as OnboardingIndexRouteImport } from './routes/onboarding/index'
 import { Route as OnboardingAddressRouteImport } from './routes/onboarding/address'
 import { Route as OnboardingBankRouteImport } from './routes/onboarding/bank'
@@ -37,14 +29,6 @@ const IndexRoute = IndexRouteImport.update({
   path: '/',
   getParentRoute: () => rootRouteImport,
 } as any)
-const AppRouteRoute = AppRouteRouteImport.update({
-  id: '/_app',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const AuthRouteRoute = AuthRouteRouteImport.update({
-  id: '/_auth',
-  getParentRoute: () => rootRouteImport,
-} as any)
 const HealthzRoute = HealthzRouteImport.update({
   id: '/healthz',
   path: '/healthz',
@@ -53,36 +37,6 @@ const HealthzRoute = HealthzRouteImport.update({
 const OnboardingRouteRoute = OnboardingRouteRouteImport.update({
   id: '/onboarding',
   path: '/onboarding',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const AppDashboardRoute = AppDashboardRouteImport.update({
-  id: '/dashboard',
-  path: '/dashboard',
-  getParentRoute: () => AppRouteRoute,
-} as any)
-const AppProfileRoute = AppProfileRouteImport.update({
-  id: '/profile',
-  path: '/profile',
-  getParentRoute: () => AppRouteRoute,
-} as any)
-const AuthForgotPasswordRoute = AuthForgotPasswordRouteImport.update({
-  id: '/forgot-password',
-  path: '/forgot-password',
-  getParentRoute: () => AuthRouteRoute,
-} as any)
-const AuthLoginRoute = AuthLoginRouteImport.update({
-  id: '/login',
-  path: '/login',
-  getParentRoute: () => AuthRouteRoute,
-} as any)
-const AuthSignupRoute = AuthSignupRouteImport.update({
-  id: '/signup',
-  path: '/signup',
-  getParentRoute: () => AuthRouteRoute,
-} as any)
-const HouseholdInviteRoute = HouseholdInviteRouteImport.update({
-  id: '/household/invite',
-  path: '/household/invite',
   getParentRoute: () => rootRouteImport,
 } as any)
 const OnboardingIndexRoute = OnboardingIndexRouteImport.update({
@@ -145,12 +99,6 @@ export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/onboarding': typeof OnboardingRouteRouteWithChildren
   '/healthz': typeof HealthzRoute
-  '/dashboard': typeof AppDashboardRoute
-  '/profile': typeof AppProfileRoute
-  '/forgot-password': typeof AuthForgotPasswordRoute
-  '/login': typeof AuthLoginRoute
-  '/signup': typeof AuthSignupRoute
-  '/household/invite': typeof HouseholdInviteRoute
   '/onboarding/address': typeof OnboardingAddressRoute
   '/onboarding/bank': typeof OnboardingBankRoute
   '/onboarding/contact': typeof OnboardingContactRoute
@@ -166,12 +114,6 @@ export interface FileRoutesByFullPath {
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/healthz': typeof HealthzRoute
-  '/dashboard': typeof AppDashboardRoute
-  '/profile': typeof AppProfileRoute
-  '/forgot-password': typeof AuthForgotPasswordRoute
-  '/login': typeof AuthLoginRoute
-  '/signup': typeof AuthSignupRoute
-  '/household/invite': typeof HouseholdInviteRoute
   '/onboarding/address': typeof OnboardingAddressRoute
   '/onboarding/bank': typeof OnboardingBankRoute
   '/onboarding/contact': typeof OnboardingContactRoute
@@ -187,16 +129,8 @@ export interface FileRoutesByTo {
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
-  '/_app': typeof AppRouteRouteWithChildren
-  '/_auth': typeof AuthRouteRouteWithChildren
   '/onboarding': typeof OnboardingRouteRouteWithChildren
   '/healthz': typeof HealthzRoute
-  '/_app/dashboard': typeof AppDashboardRoute
-  '/_app/profile': typeof AppProfileRoute
-  '/_auth/forgot-password': typeof AuthForgotPasswordRoute
-  '/_auth/login': typeof AuthLoginRoute
-  '/_auth/signup': typeof AuthSignupRoute
-  '/household/invite': typeof HouseholdInviteRoute
   '/onboarding/address': typeof OnboardingAddressRoute
   '/onboarding/bank': typeof OnboardingBankRoute
   '/onboarding/contact': typeof OnboardingContactRoute
@@ -215,12 +149,6 @@ export interface FileRouteTypes {
     | '/'
     | '/onboarding'
     | '/healthz'
-    | '/dashboard'
-    | '/profile'
-    | '/forgot-password'
-    | '/login'
-    | '/signup'
-    | '/household/invite'
     | '/onboarding/address'
     | '/onboarding/bank'
     | '/onboarding/contact'
@@ -236,12 +164,6 @@ export interface FileRouteTypes {
   to:
     | '/'
     | '/healthz'
-    | '/dashboard'
-    | '/profile'
-    | '/forgot-password'
-    | '/login'
-    | '/signup'
-    | '/household/invite'
     | '/onboarding/address'
     | '/onboarding/bank'
     | '/onboarding/contact'
@@ -256,16 +178,8 @@ export interface FileRouteTypes {
   id:
     | '__root__'
     | '/'
-    | '/_app'
-    | '/_auth'
     | '/onboarding'
     | '/healthz'
-    | '/_app/dashboard'
-    | '/_app/profile'
-    | '/_auth/forgot-password'
-    | '/_auth/login'
-    | '/_auth/signup'
-    | '/household/invite'
     | '/onboarding/address'
     | '/onboarding/bank'
     | '/onboarding/contact'
@@ -281,11 +195,8 @@ export interface FileRouteTypes {
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
-  AppRouteRoute: typeof AppRouteRouteWithChildren
-  AuthRouteRoute: typeof AuthRouteRouteWithChildren
   OnboardingRouteRoute: typeof OnboardingRouteRouteWithChildren
   HealthzRoute: typeof HealthzRoute
-  HouseholdInviteRoute: typeof HouseholdInviteRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -295,20 +206,6 @@ declare module '@tanstack/react-router' {
       path: '/'
       fullPath: '/'
       preLoaderRoute: typeof IndexRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/_app': {
-      id: '/_app'
-      path: ''
-      fullPath: '/'
-      preLoaderRoute: typeof AppRouteRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/_auth': {
-      id: '/_auth'
-      path: ''
-      fullPath: '/'
-      preLoaderRoute: typeof AuthRouteRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/healthz': {
@@ -323,48 +220,6 @@ declare module '@tanstack/react-router' {
       path: '/onboarding'
       fullPath: '/onboarding'
       preLoaderRoute: typeof OnboardingRouteRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/_app/dashboard': {
-      id: '/_app/dashboard'
-      path: '/dashboard'
-      fullPath: '/dashboard'
-      preLoaderRoute: typeof AppDashboardRouteImport
-      parentRoute: typeof AppRouteRoute
-    }
-    '/_app/profile': {
-      id: '/_app/profile'
-      path: '/profile'
-      fullPath: '/profile'
-      preLoaderRoute: typeof AppProfileRouteImport
-      parentRoute: typeof AppRouteRoute
-    }
-    '/_auth/forgot-password': {
-      id: '/_auth/forgot-password'
-      path: '/forgot-password'
-      fullPath: '/forgot-password'
-      preLoaderRoute: typeof AuthForgotPasswordRouteImport
-      parentRoute: typeof AuthRouteRoute
-    }
-    '/_auth/login': {
-      id: '/_auth/login'
-      path: '/login'
-      fullPath: '/login'
-      preLoaderRoute: typeof AuthLoginRouteImport
-      parentRoute: typeof AuthRouteRoute
-    }
-    '/_auth/signup': {
-      id: '/_auth/signup'
-      path: '/signup'
-      fullPath: '/signup'
-      preLoaderRoute: typeof AuthSignupRouteImport
-      parentRoute: typeof AuthRouteRoute
-    }
-    '/household/invite': {
-      id: '/household/invite'
-      path: '/household/invite'
-      fullPath: '/household/invite'
-      preLoaderRoute: typeof HouseholdInviteRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/onboarding/': {
@@ -447,36 +302,6 @@ declare module '@tanstack/react-router' {
   }
 }
 
-interface AppRouteRouteChildren {
-  AppDashboardRoute: typeof AppDashboardRoute
-  AppProfileRoute: typeof AppProfileRoute
-}
-
-const AppRouteRouteChildren: AppRouteRouteChildren = {
-  AppDashboardRoute: AppDashboardRoute,
-  AppProfileRoute: AppProfileRoute,
-}
-
-const AppRouteRouteWithChildren = AppRouteRoute._addFileChildren(
-  AppRouteRouteChildren,
-)
-
-interface AuthRouteRouteChildren {
-  AuthForgotPasswordRoute: typeof AuthForgotPasswordRoute
-  AuthLoginRoute: typeof AuthLoginRoute
-  AuthSignupRoute: typeof AuthSignupRoute
-}
-
-const AuthRouteRouteChildren: AuthRouteRouteChildren = {
-  AuthForgotPasswordRoute: AuthForgotPasswordRoute,
-  AuthLoginRoute: AuthLoginRoute,
-  AuthSignupRoute: AuthSignupRoute,
-}
-
-const AuthRouteRouteWithChildren = AuthRouteRoute._addFileChildren(
-  AuthRouteRouteChildren,
-)
-
 interface OnboardingRouteRouteChildren {
   OnboardingAddressRoute: typeof OnboardingAddressRoute
   OnboardingBankRoute: typeof OnboardingBankRoute
@@ -511,11 +336,8 @@ const OnboardingRouteRouteWithChildren = OnboardingRouteRoute._addFileChildren(
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
-  AppRouteRoute: AppRouteRouteWithChildren,
-  AuthRouteRoute: AuthRouteRouteWithChildren,
   OnboardingRouteRoute: OnboardingRouteRouteWithChildren,
   HealthzRoute: HealthzRoute,
-  HouseholdInviteRoute: HouseholdInviteRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

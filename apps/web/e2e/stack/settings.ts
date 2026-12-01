@@ -1,7 +1,10 @@
 /** The e2e stack's one source of truth: ports, URLs, test-only secrets and each process's environment. Erasable TS only, since Node runs it directly. */
 
 /** Dev ports plus 100, so a running dev stack and an e2e run never collide. */
-export const PORTS = { web: 3100, api: 4101, fakes: 4102, postgres: 8522 } as const
+export const PORTS = { web: 3200, api: 4201, fakes: 4202, postgres: 8622 } as const
+
+/** The code the API issues for every journey. */
+export const OTP_CODE = '1234'
 
 // Plain http, so the production build sets no Secure cookie or https-only header (`servesHttps` in `src/lib/env.ts`):
 // WebKit sends neither back to http, not even on localhost.
@@ -11,7 +14,6 @@ const FAKES_URL = `http://127.0.0.1:${PORTS.fakes}`
 
 /** Path prefixes on the one fake server; the API's base addresses and the fake's router both read them. */
 export const FAKE_PREFIX = {
-  inMobile: '/inmobile/',
   raadtilbolig: '/raadtilbolig/',
   control: '/_e2e/',
 } as const
@@ -19,7 +21,6 @@ export const FAKE_PREFIX = {
 const SECRETS = {
   trustedProxy: 'e2e-trusted-proxy-secret',
   appPassword: 'e2e-app-password',
-  inMobileApiKey: 'e2e-inmobile-key',
   raadtilboligClientId: 'e2e-raadtilbolig-client',
   raadtilboligClientSecret: 'e2e-raadtilbolig-secret',
   meetingsEmailKey: 'e2e-meetings-email-key',
@@ -48,10 +49,10 @@ export const URLS = {
   fakesHealth: `${FAKES_URL}${FAKE_PREFIX.control}health`,
 } as const
 
-/** The variables `.devcontainer/docker-compose.yml` reads for the postgres service. */
+/** The variables `docker-compose.yml` reads for the postgres service. */
 export const COMPOSE_ENVIRONMENT = {
-  FINOBO_DB_CONTAINER: DATABASE.container,
-  FINOBO_DB_PORT: String(PORTS.postgres),
+  PROTOTYPE_DB_CONTAINER: DATABASE.container,
+  PROTOTYPE_DB_PORT: String(PORTS.postgres),
 } as const
 
 // In `Test` the onboarding proof secret falls back to TrustedProxy:Secret, so it is not set here.
@@ -61,9 +62,7 @@ export const API_ENVIRONMENT = {
   ASPNETCORE_URLS: API_URL,
   ConnectionStrings__Platform: DATABASE.app,
   TrustedProxy__Secret: SECRETS.trustedProxy,
-  InMobile__ApiKey: SECRETS.inMobileApiKey,
-  InMobile__Sender: 'Finobo',
-  InMobile__BaseAddress: `${FAKES_URL}${FAKE_PREFIX.inMobile}`,
+  Otp__FixedCode: OTP_CODE,
   Raadtilbolig__BaseAddress: `${FAKES_URL}${FAKE_PREFIX.raadtilbolig}`,
   Raadtilbolig__CognitoTokenUrl: `${FAKES_URL}${FAKE_PREFIX.raadtilbolig}oauth2/token`,
   Raadtilbolig__CognitoClientId: SECRETS.raadtilboligClientId,

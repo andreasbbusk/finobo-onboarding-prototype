@@ -1,7 +1,8 @@
 # otp
 
-The pre-account funnel's first step: send a four-digit code by SMS, and turn a correct one into
-proof that the caller holds the number. Two endpoints, no session and no database. The whole
+The pre-account funnel's first step: issue a four-digit code, and turn a correct one into
+proof that the caller holds the number. The prototype sends no SMS: with `Otp:FixedCode` set, every
+code is that value ([the fixed code](#the-fixed-code)). Two endpoints, no session and no database. The whole
 state of a challenge is a signed cookie on the caller's browser, and the only server-side state
 is a per-number counter in process memory.
 
@@ -15,10 +16,7 @@ flowchart TD
     Daily -- "yes" --> Undo["Give that 24 h count back"]
     Undo --> D429a
     Daily -- "no" --> Sign["Sign the challenge:<br/>phone, keyed digest of the code, exp"]
-    Sign --> Sms["ISmsClient, inMobile v4"]
-    Sms -- "refused with a 4xx, or no provider" --> Refund["Give the 24 h code count back"]
-    Refund --> E500["500 internal_error"]
-    Sms -- "timeout, no connection or 5xx" --> E500
+    Sign --> Sms["ISmsClient: LoggingSmsClient<br/>logs the message"]
     Sms --> Ok(("200 sent, challengeToken"))
 
     Verify(("POST /otp/verify")) --> Cookie["Read finobo_otp_challenge"]
@@ -59,10 +57,9 @@ chance a day of proving a stranger's number, and 864 messages a day to one numbe
 fixed: it opens when its counter is first charged and closes 5 minutes or 24 hours later. The
 24-hour send window opens at the first send the 5-minute cap lets through, and nothing given back
 moves it. A send's 24-hour count is given back, to the window it was counted in and only while
-that window is open, when no message can have gone out: the provider refused the request with a
-4xx, no provider is configured, or the 24-hour check itself refused the send. A timeout, a failed
-connection or a 5xx may still have delivered the message, so that send keeps its count. The
-5-minute count is always kept.
+that window is open, when no message can have gone out: the 24-hour check itself refused the send, or
+a provider refused it. `LoggingSmsClient` never refuses, so in the prototype only the first happens.
+The 5-minute count is always kept.
 
 A guess is counted in both windows before the code is compared, so a burst of concurrent guesses
 gets no more compares than the caps allow. A correct code then clears both counts, so in practice
@@ -77,10 +74,8 @@ guesses, and can do it again each day. That is accepted: the cap has to hold who
 or it does not bound guessing.
 
 **The counters are per replica, and the API runs one.** `InMemoryOtpAttemptStore` is a singleton
-behind one lock, and the API runs one replica (René, 2026-10-15), so the quota is the configured
-number. A deploy or platform maintenance runs two for a moment, each with its own counters, and
-that is accepted. Any restart, a deploy included, starts every counter from zero, the 24-hour ones
-too, and that is accepted for now. A lasting second replica would multiply the quota, the same
+behind one lock, so the quota is the configured number. Any restart starts every counter from zero,
+the 24-hour ones too, and that is accepted. A second replica would multiply the quota, the same
 trade-off N7 accepts for the HTTP limiter. `IOtpAttemptStore` is the seam for a shared store,
 which would arrive as a second adapter. Its methods are synchronous, so a network-backed store
 would need the port changed.
@@ -104,26 +99,26 @@ web can refresh its cookie and let the user try again.
 **Verify takes no phone.** The number in the proof comes from the signed challenge, so a caller
 cannot prove one number and have another marked verified.
 
+## The fixed code
+
+`Otp:FixedCode` is read at startup (`OtpModuleStartup`). It must be exactly four digits, or the host
+refuses to start, so a code the verify request would refuse can never be configured.
+
+| `Otp:FixedCode` | The code a send issues |
+| --- | --- |
+| four digits | that value, for every number and every send |
+| unset or blank | a random four-digit code from the cryptographic generator |
+
+The code is still put through the whole chain. The challenge cookie carries its keyed digest, the quotas
+count, and a wrong guess locks the number, so the tester must type the code. Only the delivery is
+missing.
+
 ## Sending the message
 
-`AddPlatformSms` picks the client once, at startup, so a deployment's choice can be inspected:
-
-| Configuration | Client | A send |
-| --- | --- | --- |
-| `InMobile:ApiKey` and `InMobile:Sender` both set | `InMobileSmsClient`, 8 s deadline | goes to inMobile |
-| either missing, in Development or Test | `LoggingSmsClient` | logs the body, masks the number |
-| either missing, anywhere else | `UnconfiguredSmsClient` | fails, `sms_provider_not_configured`, a 500 |
-
-Staging is in the "anywhere else" row. A code reported as sent that was never sent would leave a
-caller waiting for a message while the funnel looks healthy. One credential of two counts as
-none, so a deployment cannot send from the wrong sender id. inMobile v4 takes HTTP Basic with
-the api key as the password, a `messages` array, and the recipient as E.164 without the `+`.
-
-The port never throws for a delivery failure. It returns one of four reason tokens
-(`inmobile_timeout`, `inmobile_request_failed`, `inmobile_http_error`,
-`sms_provider_not_configured`), and the adapter logs it, the one layer that knows the provider
-status without the recipient or the code in scope. A stalled and a dead provider get separate
-tokens because they need different fixes.
+`AddPlatformSms` (`SmsStartup`) registers one client, `LoggingSmsClient`, in every environment. It logs
+the message body, the code included, and the recipient masked (`MaskedPhone`), and reports the message
+delivered. So a send never fails for want of a provider, and without `Otp:FixedCode` the log is where a
+tester reads the random code.
 
 ## Worth knowing
 
@@ -137,14 +132,10 @@ tokens because they need different fixes.
   other contract objects accept unknown keys, so an app-wide setting would refuse bodies the
   contract allows.
 - Verify captures no PostHog event. `onboarding_lead_submitted_initial` fires on
-  `POST /onboarding/lead` ([`onboarding.md`](onboarding.md)), the step where HubSpot gets the lead,
-  so a visitor who never enters the code is counted in both.
+  `POST /onboarding/lead` ([`onboarding.md`](onboarding.md)).
   When `lead.contact.consents` grant `marketing_information`, by the rule `/onboarding/lead` uses,
-  the number from the challenge, never `lead.contact.phone`, is also queued for HubSpot under
-  `lead.contact.email` ([`hubspot-upload.md`](../shared/hubspot-upload.md)). The response is the
-  same either way, and the rest of the lead is validated and discarded.
-- The lead's address is not checked against the plus-address policy
-  ([`auth.md`](auth.md#plus-addresses-are-refused)): verify proves the phone, and the lead opens
-  no account.
+  the number from the challenge, never `lead.contact.phone`, is also handed to the HubSpot upload under
+  `lead.contact.email`, which the prototype's `NullHubSpotUpload` drops. The response is the same
+  either way, and the rest of the lead is validated and discarded.
 - The digest is hex for no recorded reason. Changing the encoding would invalidate every
   challenge cookie in flight.

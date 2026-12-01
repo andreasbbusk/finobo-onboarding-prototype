@@ -1,6 +1,6 @@
 # Rate limiting
 
-Named fixed-window limits, opted into per route and counted per IP, per account or per phone proof. The
+Named fixed-window limits, opted into per route and counted per IP or per phone proof. The
 numbers live in [`RateLimits.cs`](../../../apps/api/src/FinoboPlatform.Api/Http/RateLimiting/RateLimits.cs)
 as constants rather than configuration, because each one is a product decision with a
 cost on one side and a lockout on the other — moving one should be an argued code
@@ -15,7 +15,7 @@ flowchart TD
     IpCheck -- yes --> Guards["Auth guards"]
     Guards --> Kind{"Stage 2, after the guards:<br/>what the policy keys on"}
     Kind -- "client IP" --> Run["Endpoint runs"]
-    Kind -- "account or phone proof" --> Check{"Permits left for<br/>this account or number?"}
+    Kind -- "phone proof" --> Check{"Permits left for<br/>this number?"}
     Check -- yes --> Run
     IpCheck -- no --> Rejected["OnRejected: Retry-After from the lease,<br/>one warning line, never the key"]
     Check -- no --> Rejected
@@ -23,7 +23,7 @@ flowchart TD
 ```
 
 Every bucket is the matched methods and route pattern plus the client: the IP in stage 1, the
-account id or the proof's number in stage 2.
+proof's number in stage 2.
 
 `AddPlatformRateLimiting` registers one policy per entry in `RateLimits.All`, each
 one a fixed-window partition with `QueueLimit = 0` — a rejected caller is refused,
@@ -38,37 +38,18 @@ so a throw in the limiter still leaves with an envelope.
 | --- | --- | --- | --- | --- | --- | --- |
 | `addressSearch` | `GET /address/search` | 60 | 1 min | IP | – | Autocomplete — fires per debounced keystroke |
 | `addressEnrich` | `POST /address/enrich` | 15 | 1 min | IP | – | Address selection; every uncached call is a database write that lives 30 days |
-| `createAccount` | `POST /onboarding/create-account` | 10 | 15 min | proof | 100 | Opening an onboarding registration — one mailed code per call |
 | `onboardingCalculation` | `POST /onboarding/calculate` | 10 | 15 min | proof | 100 | Each call stores a case and can queue a HubSpot write |
 | `economicCheck` | `POST /onboarding/economic-check` | 10 | 15 min | proof | 100 | A HubSpot write under an email the caller names |
 | `otpSend` | `POST /otp/send` | 15 | 15 min | IP | – | The only bound on how many codes one IP can buy — nothing under it |
 | `otpVerify` | `POST /otp/verify` | 30 | 15 min | IP | – | Outer bound over the in-process per-number attempt quota |
-| `login` | `POST /auth/login` | 20 | 15 min | IP | – | Password brute force |
-| `signup` | `POST /auth/signup`, `POST /auth/signup/invite` | 15 | 15 min | IP | – | Account-creation spam; each route its own bucket |
-| `forgotPassword` | `POST /auth/forgot-password` | 5 | 15 min | IP | – | Email spam — the tightest limit |
-| `confirmSignUp` | `POST /auth/signup/confirm` | 20 | 15 min | IP | – | Guessing the mailed registration code, over the flow's five-attempt cap |
-| `confirmPasswordReset` | `POST /auth/forgot-password/confirm` | 20 | 15 min | IP | – | The same guess on the reset, over its per-flow five-attempt cap |
-| `confirmAccount` | `POST /onboarding/confirm-account` | 20 | 15 min | proof | 200 | The same code on the onboarding route |
-| `householdInviteResolve` | `GET /household/invite` | 60 | 1 min | IP | – | Public invite landing lookup — token in the query, not an email |
-| `householdInviteSend` | `POST /household/invite` | 5 | 15 min | IP | – | Invite mail to any address the signed-in caller names — email spam |
-| `verifyEmail` | `POST /auth/verify-email` | 5 | 15 min | IP | – | Re-mailing an open registration's code — email spam |
-| `updateEmail` | `PATCH /auth/email` | 5 | 15 min | account | none | The other route that mails on a signed-in caller's behalf |
-| `confirmEmailChange` | `POST /auth/email/confirm-current`, `POST /auth/email/confirm` | 20 | 15 min | account | none | Outer bound over the per-flow five-attempt cap |
-| `updatePhone` | `PATCH /auth/phone` | 5 | 15 min | IP | – | Texting a code to a number on a signed-in caller's behalf |
-| `confirmPhoneChange` | `POST /auth/phone/confirm` | 20 | 15 min | IP | – | Outer bound over the per-flow five-attempt cap |
 | `submitLead` | `POST /onboarding/lead` | 5 | 1 min | IP | – | The initial lead, a public write into the CRM before any credential |
 | `listBanks` | `GET /onboarding/banks` | 40 | 1 min | IP | – | The bank list, which a request can refresh from HubSpot |
 | `estimateFixedExpenses` | `POST /onboarding/fixed-expenses-estimate` | 40 | 1 min | IP | – | Public because the expenses step comes before the phone check |
 | `meetingSlots` | `GET /meetings/slots` | 40 | 1 min | IP | – | The meeting link's free times, read from the scheduler per request |
 | `bookMeeting` | `POST /meetings/book` | 5 | 1 hour | proof | 50 | Writes into an adviser's calendar and mails from it |
-| `refinancingCalculator` | `POST /calculators/refinancing` | 20 | 15 min | account | none | A call can cost a Raadtilbolig rate request (C10) |
 
 **Key** is what the limit counts per. A policy keyed on the IP has no separate per-IP limit, since
 its own limit already is one.
-
-`updatePhone` is keyed on the client IP only, and the number is the caller's to choose, so a
-signed-in caller can text any Danish number, limited only per IP. René accepted that risk
-(2026-10-20, D190).
 
 The spread from 5 to 60 is why registration only *defines* the policies and an
 endpoint has to **name** one: a global limiter would apply a number chosen for one
@@ -76,32 +57,27 @@ endpoint to every other.
 
 ## Per-account and per-proof limits
 
-On the IP, everyone behind one address shares a bucket: an office, the VPN in front of dev and
-staging, a mobile network behind carrier-grade NAT. So where a route's guard establishes who is
-calling, the limit counts per caller instead. `updateEmail`, `confirmEmailChange` and
-`refinancingCalculator` are keyed on the signed-in account (`RateLimitKey.Account`), and
-`createAccount`, `confirmAccount`, `onboardingCalculation`, `economicCheck` and `bookMeeting` on the
-number the phone-verified proof carries (`RateLimitKey.PhoneVerifiedProof`). Counted per IP alone,
-one proof could store cases and queue HubSpot writes until it expires. For `refinancingCalculator`
-the cost follows the account too: 20 calculations a quarter hour hold one account to 20 Raadtilbolig
-rate requests, from however many IPs it calls.
+On the IP, everyone behind one address shares a bucket: an office, a mobile network behind
+carrier-grade NAT. So where a route's guard establishes who is calling, the limit counts per caller
+instead. `onboardingCalculation`, `economicCheck` and `bookMeeting` are keyed on the number the
+phone-verified proof carries (`RateLimitKey.PhoneVerifiedProof`). Counted per IP alone, one proof could
+store cases and queue HubSpot writes until it expires.
 
-A new number buys a new proof, so a proof policy also has a limit per IP, ten times its own:
-room for ten people in the same flow in the same window behind one address, and the most one
-client gets however many numbers it holds. The account policies have none: they count per
-account only, so one IP holding several accounts gets the limit once for each of them.
+A new number buys a new proof, so a proof policy also has a limit per IP, ten times its own: room for ten
+people in the same flow in the same window behind one address, and the most one client gets however many
+numbers it holds.
 
 The `bookMeeting` limit is the only bound on how many meetings one verified number books, because the
 booking's overlap guard is keyed on the email in the body and a caller can send a new one each time.
 The limiter counts requests, not bookings: a `409` on a taken time, a `400` and a failed booking each
 use one, so five leaves room for four failed attempts before the booking that succeeds.
 
-The limiter runs before the guards, so it cannot see an account or a proof. The narrow keys are
+The limiter runs before the guards, so it cannot see a proof. The narrow key is
 therefore counted by a second instance of the same limiter, `UsePlatformAccountRateLimiting`,
 mounted after `UsePlatformAuthorization`. Both instances register every policy name, since each
 refuses an endpoint naming a policy it lacks. The first counts an IP policy at its own limit and
 any other policy at its per-IP limit, or lets it through when it has none. The second counts the
-account and proof policies and lets the IP policies through. Neither key reaches the rejection
+proof policies and lets the IP policies through. Neither key reaches the rejection
 line.
 
 ## Per-replica, deliberately
@@ -125,17 +101,8 @@ design** and a replica multiplier breaks no *intended* guarantee. Redis in Stage
 would put a stateful dependency in the request path, and its availability would become
 the API's.
 
-**Decision re-confirmed on the corrected premise, René, 2026-08-23: N7 stands for
-Stage 1.** The topology is settled in slice 13 rather than bolted on now.
-
-**Revisit when** any of these is true, and the first is the one that matters:
-
-1. **`POST /otp/send` is reachable by real traffic.** It is the only limited endpoint
-   whose failure mode is a bill rather than a slow page, and per-phone counting is no
-   defence against SMS pumping, which varies the number. What stands between a script
-   and the inMobile invoice is one per-IP, per-replica limit. Prod's web app has been public since D197 (2026-11-18): N7's owner should check whether any public route reaches `/otp/send` through the web server.
-2. The API needs more than one replica.
-3. Observed abuse on any endpoint.
+The prototype uses one API instance. Its SMS adapter logs messages locally, and the per-replica
+limits still bound how much work one client can send to the API.
 
 The limiter is a policy seam: swapping the store later touches
 `PlatformRateLimitingStartup` and not the endpoints. `IOtpAttemptStore` is the
@@ -185,7 +152,7 @@ Two boundary behaviours worth knowing before changing either:
   is the obvious thing to reach for, so a test pins the behaviour that rules it out:
   `RateLimitingTests.Loses_a_header_set_before_a_throw` sets `Retry-After` on a probe
   and throws, and asserts the header is gone from the 429 the handler wrote.
-- **The rejection line never logs the key.** It is an IP, an account id or a phone
-  number, all personal data.
+- **The rejection line never logs the key.** It is an IP or a phone
+  number, both personal data.
   See [`logging.md`](telemetry/logging.md#what-carries-4xx-visibility) for what the line does
   carry.

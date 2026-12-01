@@ -10,7 +10,7 @@ Router rules for the file routes in this folder.
 tanstackIntent:
   - id: "@tanstack/router-core#router-core/auth-and-guards"
     run: "pnpm dlx @tanstack/intent@0.5.6 load @tanstack/router-core#router-core/auth-and-guards"
-    for: "Route protection with beforeLoad, redirect()/throw redirect(), isRedirect helper, authenticated layout routes (_authenticated), non-redirect auth (inline login), RBAC with roles and permissions, auth provider integration (Auth0, Clerk, Supabase), router context for auth state."
+    for: "Route protection with beforeLoad, redirect()/throw redirect(), isRedirect helper, router context."
   - id: "@tanstack/router-core#router-core/data-loading"
     run: "pnpm dlx @tanstack/intent@0.5.6 load @tanstack/router-core#router-core/data-loading"
     for: "Route loader option, loaderDeps for cache keys, staleTime/gcTime/ defaultPreloadStaleTime SWR caching, pendingComponent/pendingMs/ pendingMinMs, errorComponent/onError/onCatch, beforeLoad, router context and createRootRouteWithContext DI pattern, router.invalidate, Await component, deferred data loading with unawaited promises."
@@ -25,10 +25,10 @@ tanstackIntent:
 
 ## Router rules
 
-- Use official TanStack file-route concepts. Pathless `_` layouts own chrome and guards. `()` folders are organizational only and are **not** used here.
+- Use official TanStack file-route concepts. Pathless `_` layouts own chrome. `()` folders are organizational only and are **not** used here.
 - Place directional/page chrome in **route files**, not a root layout wrapping `{children}` in a way that blocks nested enter/exit.
-- Double auth: `beforeLoad` on `_app` **and** every authenticated server fn. There is no `_session` layout any more: its only child was the set-password page, and the password reset that used to land a customer there is now two steps on `/forgot-password` with no session at all.
-- Loaders and `beforeLoad` are isomorphic. Cookie/API work goes through `createServerFn` (see `session-guards.functions.ts`). Routes must not import `~/lib/auth/session` or other `@tanstack/react-start/server` modules.
+- There is no sign-in and no session guard. The onboarding steps are gated by the order the flow declares and by the API, which refuses a call without the phone-verified proof.
+- Loaders and `beforeLoad` are isomorphic. Cookie/API work goes through `createServerFn` (see `features/onboarding/onboarding.functions.ts`). Routes must not import `~/lib/onboarding-proof` or other `@tanstack/react-start/server` modules.
 - Do not name files `*.client.ts` or `*.server.ts` — Start's import-protection plugin denies those patterns across the isomorphic graph. Use `sentry-browser.ts` / `sentry-node.ts` instead.
 - Loaders call `ensureQueryData`. Do not prefetch in a Next-style `HydrationBoundary`.
 - `queryFn` goes through `createServerFn`. Client code never imports `apiFetch`.

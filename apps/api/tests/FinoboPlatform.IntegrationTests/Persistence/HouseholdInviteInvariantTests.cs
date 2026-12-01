@@ -1,5 +1,4 @@
 using FinoboPlatform.Core.Modules.Household;
-using FinoboPlatform.Core.ServiceTokens;
 using FinoboPlatform.IntegrationTests.Harness;
 using Microsoft.EntityFrameworkCore;
 using Npgsql;
@@ -81,7 +80,7 @@ public sealed class HouseholdInviteInvariantTests(PlatformDatabaseFixture databa
             HouseholdId = subject.HouseholdId,
             InvitedByPersonId = subject.PersonId,
             InvitedPersonId = subject.HouseholdMemberPersonId,
-            TokenHash = ServiceTokenSecret.Hash(ServiceTokenSecret.Generate()),
+            TokenHash = $"{Guid.NewGuid():N}{Guid.NewGuid():N}",
             ExpiresAt = DateTime.UtcNow.Add(HouseholdFieldRules.InviteTtl),
         };
         tweak(invite);

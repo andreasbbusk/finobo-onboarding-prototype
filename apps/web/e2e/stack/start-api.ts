@@ -13,7 +13,7 @@ const COMPOSE = [
   '--project-name',
   DATABASE.composeProject,
   '--file',
-  path.join(REPO_ROOT, '.devcontainer/docker-compose.yml'),
+  path.join(REPO_ROOT, 'docker-compose.yml'),
   '--profile',
   'database',
 ] as const
@@ -73,7 +73,7 @@ async function prepareDatabase(): Promise<void> {
     '--username',
     'postgres',
     '--command',
-    `insert into platform.bank (name, hubspot_value, updated_at) values ${banks}`,
+    `insert into platform.bank (name, hubspot_value, updated_at) values ${banks} on conflict (name) do update set hubspot_value = excluded.hubspot_value, updated_at = excluded.updated_at`,
   ])
 }
 

@@ -3,7 +3,6 @@ using System.Text.Json;
 using System.Text.Json.Nodes;
 using FinoboPlatform.Api.Modules.Onboarding.Requests;
 using FinoboPlatform.ContractTests.Support.Hosts;
-using FinoboPlatform.HubSpotUpload.Writes;
 using Xunit;
 using static FinoboPlatform.ContractTests.Support.RefinancingCalculatorBodies;
 
@@ -11,18 +10,6 @@ namespace FinoboPlatform.ContractTests.Modules.Onboarding;
 
 public sealed partial class OnboardingCalculationTests
 {
-    [Fact]
-    public async Task Expenses_are_stored_and_queued_as_sent()
-    {
-        await using var host = await OnboardingApiHost.StartAsync();
-
-        using var response = await SendAsync(host, Proved(WithFixedMonthlyExpenses("12500.01")));
-
-        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
-        Assert.Equal("12500.01", QueuedProperties(host)[ContactPropertyNames.FixedMonthlyExpenses]);
-        Assert.Equal(12_500.01m, host.Households.RequestedEconomy?.FixedMonthlyExpenses);
-    }
-
     [Fact]
     public async Task Expenses_with_three_decimals_are_a_bad_request_reported_under_them()
     {
@@ -37,17 +24,6 @@ public sealed partial class OnboardingCalculationTests
         Assert.Single(
             error.GetProperty("details").GetProperty(nameof(CalculateRefinancingRequest.FixedMonthlyExpenses)).EnumerateArray());
         Assert.Empty(host.HubSpotUpload.Calculations);
-    }
-
-    [Fact]
-    public async Task Without_expenses_none_are_queued()
-    {
-        await using var host = await OnboardingApiHost.StartAsync();
-
-        using var response = await SendAsync(host, Proved(WithFixedMonthlyExpenses("null")));
-
-        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
-        Assert.DoesNotContain(ContactPropertyNames.FixedMonthlyExpenses, QueuedProperties(host).Keys);
     }
 
     [Theory]

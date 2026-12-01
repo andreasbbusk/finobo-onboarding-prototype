@@ -202,7 +202,6 @@ function pinPattern(name, version) {
 
 const pinScope = (file) =>
   file.startsWith('.github/workflows/') ||
-  file.startsWith('.devcontainer/') ||
   /(^|\/)Dockerfile[^/]*$/.test(file) ||
   file.endsWith('.md')
 
@@ -295,9 +294,10 @@ export function mcpServers(file, text) {
     .sort()
 }
 
-// Root AGENTS.md, Agent config: all three carry the same servers and change together.
+// Standalone checkouts can omit MCP configuration. When configured, all three match.
 export function checkMcp(tracked, read) {
   const missing = MCP_CONFIGS.filter((file) => !tracked.includes(file))
+  if (missing.length === MCP_CONFIGS.length) return []
   if (missing.length)
     return missing.map((file) => `${file}: missing (root AGENTS.md, Agent config)`)
   const [first, ...rest] = MCP_CONFIGS.map((file) => [

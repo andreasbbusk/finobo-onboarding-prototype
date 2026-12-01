@@ -4,8 +4,7 @@
     Central package management: versions live here, never in a .csproj, and only packages
     the solution references are listed.
 
-    Azure.Extensions.AspNetCore.Configuration.Secrets and Azure.Identity are separate
-    release trains, so their versions are unrelated on purpose. Sentry, Sentry.Extensions.Logging
+    Sentry, Sentry.Extensions.Logging
     and Sentry.AspNetCore are one train and share SentryVersion: apart, they threw
     MissingMethodException while writing openapi.json.
 
@@ -24,10 +23,6 @@
     Microsoft.Extensions.Logging.Abstractions is Core's only package: abstractions only, so it
     costs Core nothing in host-agnosticism.
 
-    The IdentityModel family shares IdentityModelVersion. Microsoft.Identity.Web and
-    Microsoft.Graph ask for different floors, so the transitive members are pinned too, and one
-    property lets Dependabot move the whole family in one bump.
-
     Npgsql is listed although the EF Core provider carries it, because the persistence seam
     uses the Npgsql API directly (E11 chose Npgsql as the provider).
 
@@ -40,28 +35,20 @@
     System.Security.Cryptography.Pkcs and .Xml are transitive-only and pinned to the family, which
     must not drop below 10.0.13, the first release patched against the 2026-10-13 advisories on
     10.0.10.
-
-    Microsoft.AspNetCore.WebUtilities is transitive-only (Resend asks for 10.0.12) and pinned to
-    10.0.15, the first release patched against GHSA-x33c-w48q-qrgc. It has its own version
-    because the rest of the family is on 10.0.14.
   -->
   <PropertyGroup>
     <ManagePackageVersionsCentrally>true</ManagePackageVersionsCentrally>
     <CentralPackageTransitivePinningEnabled>true</CentralPackageTransitivePinningEnabled>
     <DotNetPackagesVersion>10.0.14</DotNetPackagesVersion>
-    <IdentityModelVersion>8.23.0</IdentityModelVersion>
     <SentryVersion>6.12.1</SentryVersion>
     <OpenTelemetryVersion>1.20.1</OpenTelemetryVersion>
   </PropertyGroup>
 
   <ItemGroup>
-    <PackageVersion Include="Azure.Extensions.AspNetCore.Configuration.Secrets" Version="1.5.2" />
     <PackageVersion Include="Azure.Identity" Version="1.21.0" />
-    <PackageVersion Include="Azure.Messaging.ServiceBus" Version="7.21.0" />
     <PackageVersion Include="dbup-core" Version="6.1.1" />
     <PackageVersion Include="dbup-postgresql" Version="7.0.1" />
     <PackageVersion Include="JsonSchema.Net" Version="9.5.0" />
-    <PackageVersion Include="Microsoft.AspNetCore.WebUtilities" Version="10.0.15" />
     <PackageVersion Include="Microsoft.AspNetCore.Mvc.Testing" Version="$(DotNetPackagesVersion)" />
     <PackageVersion Include="Microsoft.AspNetCore.OpenApi" Version="$(DotNetPackagesVersion)" />
     <PackageVersion Include="Microsoft.AspNetCore.TestHost" Version="$(DotNetPackagesVersion)" />
@@ -74,12 +61,6 @@
     <PackageVersion Include="Microsoft.Extensions.ApiDescription.Server" Version="$(DotNetPackagesVersion)" />
     <PackageVersion Include="Microsoft.Extensions.Http.Resilience" Version="10.11.0" />
     <PackageVersion Include="Microsoft.Extensions.Logging.Abstractions" Version="$(DotNetPackagesVersion)" />
-    <PackageVersion Include="Microsoft.Graph" Version="6.9.0" />
-    <PackageVersion Include="Microsoft.Identity.Web" Version="4.16.1" />
-    <PackageVersion Include="Microsoft.IdentityModel.JsonWebTokens" Version="$(IdentityModelVersion)" />
-    <PackageVersion Include="Microsoft.IdentityModel.LoggingExtensions" Version="$(IdentityModelVersion)" />
-    <PackageVersion Include="Microsoft.IdentityModel.Protocols.OpenIdConnect" Version="$(IdentityModelVersion)" />
-    <PackageVersion Include="Microsoft.IdentityModel.Validators" Version="$(IdentityModelVersion)" />
     <PackageVersion Include="Npgsql" Version="10.0.3" />
     <PackageVersion Include="Npgsql.EntityFrameworkCore.PostgreSQL" Version="10.0.3" />
     <PackageVersion Include="OpenTelemetry.Exporter.OpenTelemetryProtocol" Version="$(OpenTelemetryVersion)" />
@@ -87,12 +68,10 @@
     <PackageVersion Include="OpenTelemetry.Instrumentation.AspNetCore" Version="$(OpenTelemetryVersion)" />
     <PackageVersion Include="OpenTelemetry.Instrumentation.Http" Version="$(OpenTelemetryVersion)" />
     <PackageVersion Include="PostHog" Version="2.17.1" />
-    <PackageVersion Include="Resend" Version="0.24.0" />
     <PackageVersion Include="Sentry" Version="$(SentryVersion)" />
     <PackageVersion Include="Sentry.AspNetCore" Version="$(SentryVersion)" />
     <PackageVersion Include="Sentry.Extensions.Logging" Version="$(SentryVersion)" />
     <PackageVersion Include="Sentry.OpenTelemetry.Exporter" Version="$(SentryVersion)" />
-    <PackageVersion Include="System.IdentityModel.Tokens.Jwt" Version="$(IdentityModelVersion)" />
     <PackageVersion Include="System.Security.Cryptography.Pkcs" Version="$(DotNetPackagesVersion)" />
     <PackageVersion Include="System.Security.Cryptography.Xml" Version="$(DotNetPackagesVersion)" />
     <PackageVersion Include="Testcontainers" Version="4.16.0" />

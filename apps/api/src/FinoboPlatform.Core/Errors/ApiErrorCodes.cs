@@ -10,7 +10,6 @@ public static class ApiErrorCodes
     public static string WireValue(this ApiErrorCode code) => code switch
     {
         ApiErrorCode.BadRequest => "bad_request",
-        ApiErrorCode.Unauthorized => "unauthorized",
         ApiErrorCode.Forbidden => "forbidden",
         ApiErrorCode.NotFound => "not_found",
         ApiErrorCode.Conflict => "conflict",

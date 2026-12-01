@@ -6,9 +6,7 @@ using FinoboPlatform.Api.Errors;
 using FinoboPlatform.Api.Http;
 using FinoboPlatform.Api.Http.TrustedProxy;
 using FinoboPlatform.Api.Modules.Address;
-using FinoboPlatform.Api.Modules.Auth;
 using FinoboPlatform.Api.Modules.Calculators;
-using FinoboPlatform.Api.Modules.Household;
 using FinoboPlatform.Api.Modules.Onboarding;
 using FinoboPlatform.Api.OpenApi;
 using FinoboPlatform.Api.OpenApi.RequestValidation;
@@ -17,7 +15,6 @@ using FinoboPlatform.Api.Telemetry.Logging;
 using FinoboPlatform.Api.Telemetry.Sentry;
 using FinoboPlatform.Core.Auth.Interfaces;
 using FinoboPlatform.Core.Auth.Proofs;
-using FinoboPlatform.Core.Identity.Interfaces;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.TestHost;
 using Microsoft.Extensions.Configuration;
@@ -25,7 +22,7 @@ using Microsoft.Extensions.DependencyInjection;
 
 namespace FinoboPlatform.IntegrationTests.Harness;
 
-/// <summary>The real auth, onboarding and household endpoints against real Postgres; only the tenant is faked.</summary>
+/// <summary>The real onboarding endpoints against real Postgres.</summary>
 internal sealed class LiveOnboardingHost : IAsyncDisposable
 {
     /// <summary>
@@ -39,15 +36,11 @@ internal sealed class LiveOnboardingHost : IAsyncDisposable
 
     private readonly WebApplication _app;
 
-    private LiveOnboardingHost(WebApplication app, HarnessRegistration tenant)
+    private LiveOnboardingHost(WebApplication app)
     {
         _app = app;
-        Tenant = tenant;
         Client = app.GetTestClient();
     }
-
-    /// <summary>What the registration reached instead of the identity tenant.</summary>
-    internal HarnessRegistration Tenant { get; }
 
     /// <summary>An in-memory client over the running host.</summary>
     internal HttpClient Client { get; }
@@ -55,7 +48,7 @@ internal sealed class LiveOnboardingHost : IAsyncDisposable
     /// <summary>The host's own container, for reaching a service the endpoints use.</summary>
     internal IServiceProvider Services => _app.Services;
 
-    /// <summary>Starts the host against the fixture's database, with the tenant stood in for.</summary>
+    /// <summary>Starts the host against the fixture's database.</summary>
     /// <param name="settings">Configuration over the host's own, such as a market to calculate with.</param>
     /// <param name="services">Registrations over the modules', such as a provider stood in for.</param>
     internal static async Task<LiveOnboardingHost> StartAsync(
@@ -79,30 +72,19 @@ internal sealed class LiveOnboardingHost : IAsyncDisposable
         builder.AddPlatformErrorHandling();
         builder.AddPlatformOpenApi();
         builder.AddPlatformRequestValidation();
-        builder.AddPlatformIdentityAgainstTheHarnessTenant();
+        builder.AddPlatformIdentity();
         var databaseRegistered = builder.AddPlatformDatabase();
 
-        // Onboarding calls the calculator and the household; the order of the module
-        // registrations carries nothing.
         builder.AddCalculatorsModule();
-        builder.AddHouseholdModule();
-
-        // Onboarding delegates registration to the auth module. The calculator's live rates send through the
-        // Raadtilbolig transport the address module registers.
-        builder.AddAuthModule();
         builder.AddOnboardingModule(databaseRegistered);
         builder.AddAddressModule();
 
-        // After the modules, so the last registration wins.
-        var tenant = new HarnessRegistration();
-        builder.Services.AddSingleton<IIdentityRegistration>(tenant);
-        builder.Services.AddSingleton<IIdentityAdministration>(tenant);
         services?.Invoke(builder.Services);
 
         var app = Build(builder);
         await app.StartAsync();
 
-        return new LiveOnboardingHost(app, tenant);
+        return new LiveOnboardingHost(app);
     }
 
     /// <summary>A Danish mobile number no other subject in the collection holds.</summary>
@@ -158,8 +140,6 @@ internal sealed class LiveOnboardingHost : IAsyncDisposable
         {
             ["ConnectionStrings:Platform"] = database.ApplicationConnectionString,
             ["OnboardingProof:Secret"] = ProofSecret,
-            // Household invite mail builds its link from this. Unset, every send is a 500.
-            ["Auth:WebAppUrl"] = "https://app.finobo.test",
         };
 
     private static WebApplication Build(WebApplicationBuilder builder)
@@ -169,9 +149,7 @@ internal sealed class LiveOnboardingHost : IAsyncDisposable
         app.UsePlatformErrorHandling();
         app.UsePlatformAuthorization();
         app.UsePlatformResponseContract();
-        app.MapAuthEndpoints();
         app.MapOnboardingEndpoints();
-        app.MapHouseholdEndpoints();
         app.MapPlatformNotFound();
 
         return app;

@@ -1,4 +1,3 @@
-using FinoboPlatform.Core.Auth.Callers;
 using FinoboPlatform.Core.Auth.Proofs;
 using FinoboPlatform.Core.Errors;
 using Xunit;
@@ -6,8 +5,7 @@ using Xunit;
 namespace FinoboPlatform.UnitTests.Auth;
 
 /// <summary>
-/// The pre-account identity under <see cref="AuthContext"/>'s null-object rule: read before the
-/// guard ran, it refuses.
+/// The pre-account identity's null-object rule: read before the guard ran, it refuses.
 /// </summary>
 public sealed class PhoneVerifiedProofContextTests
 {

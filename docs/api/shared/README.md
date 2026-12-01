@@ -13,17 +13,13 @@ here; what belongs to none of them is in
 | ------------------------------------------- | ------------------------------------------------------------------------- |
 | [Error envelope](errors.md)                 | any `AppException`, a framework 4xx, an unmatched route, the rate limiter  |
 | [Rate limiting](rate-limiting.md)           | a route that opts into one of the named policies                       |
-| [Auth guards](auth-guards.md)               | a route that declares a credential — a session or a service token, before its body is bound |
+| [Auth guard](auth-guards.md)                | a route that declares the phone-verified proof, before its body is bound |
 | [The onboarding proof chain](proof-chain.md) | the pre-account credential the otp, onboarding and meetings routes share |
-| [Entra](entra.md)                           | a customer sign-in, a refresh, a token this API validates, a directory write |
-| [Email](email.md)                           | an email or phone change (the codes Finobo mails to the current and then the new address, or texts to the new number, and the confirm steps that redeem them) or an Entra sign-up or reset code, which the Entra mail router mails |
 | [Trusted-proxy client IP](client-ip.md)     | every request, before anything reads the connection IP                    |
 | [Sentry](telemetry/sentry/README.md)                       | a 5xx or genuinely unhandled exception — never a 4xx, nor a 503 whose cause already raised an issue |
 | [Logging](telemetry/logging.md)                     | every request but a healthy `/health`, opened on the way in and closed on the way out |
 | [Analytics (PostHog)](telemetry/analytics.md)       | a module raising a domain event                                           |
-| [HubSpot transport](hubspot.md)             | a feature calling HubSpot: the lead upload                                |
-| [HubSpot upload](hubspot-upload.md)         | an onboarding lead, queued on Service Bus                                 |
-| [Service tokens](service-tokens.md)         | the machine credential behind a purpose — verified per request, minted and revoked off the request path entirely |
+| [HubSpot transport](hubspot.md)             | a feature calling HubSpot: the bank list                                  |
 
 ## The request pipeline
 
@@ -63,13 +59,13 @@ The order is load-bearing at each of these points, and each one is a defect if r
    [the request-body limit](#the-request-body-limit).
 4. **The rate limiter sits inside the exception handler**, so a failure in the limiter
    itself still comes back as an envelope.
-5. **The guards sit after the limiter and before the endpoint**, so **401 precedes
+5. **The guards sit after the limiter and before the endpoint**, so **403 precedes
    400** and an unauthenticated caller never learns what the body has to contain. That
    is an information-disclosure property, not a cosmetic ordering, and it is why a
    guard is endpoint metadata read by middleware rather than an endpoint filter — a
    filter runs after model binding and after validation.
-6. **The second limiter sits after the guards**, because the signed-in account or the
-   phone proof it counts per is established only once a guard has verified it. It is the
+6. **The second limiter sits after the guards**, because the phone proof it counts per
+   is established only once a guard has verified it. It is the
    same limiter mounted a second time; see
    [`rate-limiting.md`](rate-limiting.md#per-account-and-per-proof-limits).
 
@@ -121,28 +117,23 @@ characters of `enrichmentData`, stays below roughly a quarter of the limit.
 A body over the limit is answered 413 with `bad_request` and `Request body too large`,
 whether `Content-Length` declares it or a chunked body crosses the limit while it is read. A
 chunked body's framing counts towards the limit, so its payload is refused slightly earlier.
-A route whose guard refuses the request never reads the body, so it answers 401 or 403
+A route whose guard refuses the request never reads the body, so it answers 403
 instead. `RequestBodyLimitTests` runs `Program.cs` on Kestrel, because `TestServer`
 enforces no body limit.
 
 ## Startup order
 
-`Program.cs` adds configuration first, because every later call binds its section as it
-runs. Logging comes next: it clears the default providers, and Sentry adds a provider of
-its own that has to survive that. Sentry then comes before everything else it might have
-to report on. The rest of the builder order is alphabet soup — only these three matter, plus one
-rule: an implementation registered with `TryAdd` goes before the module whose `TryAdd` default it
-replaces, as `AddHubSpotUpload` goes before `AddOnboardingModule`.
+`Program.cs` registers logging before Sentry so logging's provider reset leaves Sentry's provider in place.
+A test that replaces a `TryAdd` registration registers its replacement before the module.
 
 ## Where the code lives
 
 ```
-src/FinoboPlatform.Api/Auth/              the guards, their metadata and middleware
+src/FinoboPlatform.Api/Auth/              the phone-verified-proof policy and its handler
 src/FinoboPlatform.Api/Errors/            the envelope, the handler, the 404 fallback
 src/FinoboPlatform.Api/Http/              client IP, headers, rate-limit policies, the request-body limit
 src/FinoboPlatform.Api/Telemetry/         Sentry, logging and analytics wiring
-src/FinoboPlatform.Core/Auth/             the request identity and the person lookup port
-src/FinoboPlatform.Core/ServiceTokens/    the purposes, the hash, the verifier, the CLI's operations
+src/FinoboPlatform.Core/Auth/             the phone-verified proof and the person ports
 src/FinoboPlatform.Core/Errors/           the exception hierarchy and the error codes
 src/FinoboPlatform.Core/Telemetry/        the analytics interface
 src/FinoboPlatform.Infrastructure/        the PII scrubber, the PostHog client

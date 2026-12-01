@@ -12,9 +12,8 @@ for (const [home, bank] of [
   test(`a homeowner confirms ${bank} from the ${home} home's registered loans`, async ({
     page,
     customer,
-    sms,
   }) => {
-    await walkOnboarding({ page, customer, sms, home }, '/onboarding/bank')
+    await walkOnboarding({ page, customer, home }, '/onboarding/bank')
     const source = page.getByText(m.onboarding_bank_registered(), { exact: true })
     await expect(page.getByText(bank, { exact: true })).toBeVisible()
     await expect(source).toBeVisible()
@@ -31,9 +30,8 @@ for (const [home, bank] of [
 test('a homeowner replaces the suggested bank with their own choice', async ({
   page,
   customer,
-  sms,
 }) => {
-  await walkOnboarding({ page, customer, sms, home: 'complete' }, '/onboarding/bank')
+  await walkOnboarding({ page, customer, home: 'complete' }, '/onboarding/bank')
   await page
     .getByRole('button', {
       name: m.onboarding_bank_registered_change_label({ bank: SUGGESTED_BANK.complete }),
@@ -47,8 +45,8 @@ test('a homeowner replaces the suggested bank with their own choice', async ({
   await expect(page.getByText(m.onboarding_bank_registered(), { exact: true })).toHaveCount(0)
 })
 
-test("a confirmed suggestion gives way to the new home's bank", async ({ page, customer, sms }) => {
-  await walkOnboarding({ page, customer, sms, home: 'complete' }, '/onboarding/bank')
+test("a confirmed suggestion gives way to the new home's bank", async ({ page, customer }) => {
+  await walkOnboarding({ page, customer, home: 'complete' }, '/onboarding/bank')
   await page.getByRole('button', { name: m.onboarding_continue() }).click()
   await expect(page).toHaveURL('/onboarding/household')
 
@@ -65,7 +63,7 @@ test("a confirmed suggestion gives way to the new home's bank", async ({ page, c
   await pickAddress(page, HOMES.oneLoan.address)
   await page.getByRole('button', { name: m.onboarding_continue() }).click()
   await walkOnboardingFrom(
-    { page, customer, sms, home: 'oneLoan' },
+    { page, customer, home: 'oneLoan' },
     '/onboarding/purpose',
     '/onboarding/bank',
   )
@@ -75,8 +73,8 @@ test("a confirmed suggestion gives way to the new home's bank", async ({ page, c
   await expect(page.getByText(SUGGESTED_BANK.complete, { exact: true })).toHaveCount(0)
 })
 
-test('a homeowner can skip the suggested bank', async ({ page, customer, sms }) => {
-  await walkOnboarding({ page, customer, sms, home: 'complete' }, '/onboarding/bank')
+test('a homeowner can skip the suggested bank', async ({ page, customer }) => {
+  await walkOnboarding({ page, customer, home: 'complete' }, '/onboarding/bank')
   await expect(page.getByText(m.onboarding_bank_registered(), { exact: true })).toBeVisible()
   await page.getByRole('button', { name: m.onboarding_skip() }).click()
   await expect(page).toHaveURL('/onboarding/household')

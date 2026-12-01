@@ -8,7 +8,6 @@ import { z } from 'zod'
  */
 export const API_ERROR_CODES = [
   'bad_request',
-  'unauthorized',
   'forbidden',
   'not_found',
   'conflict',

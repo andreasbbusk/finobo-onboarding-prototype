@@ -1,4 +1,3 @@
-using FinoboPlatform.Core.Auth.Callers;
 using FinoboPlatform.Core.Auth.Interfaces;
 using FinoboPlatform.Core.Errors;
 
@@ -6,7 +5,7 @@ namespace FinoboPlatform.Core.Auth.Proofs;
 
 /// <summary>
 /// The request-scoped <see cref="IPhoneVerifiedProofContext"/>, filled in by the proof
-/// guard. Held to the same null-object rule as <see cref="AuthContext"/>.
+/// guard. Reading it before the guard ran is a 403, never a null.
 /// </summary>
 public sealed class PhoneVerifiedProofContext : IPhoneVerifiedProofContext
 {

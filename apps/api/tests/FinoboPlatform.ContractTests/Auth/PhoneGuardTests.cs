@@ -5,7 +5,6 @@ using FinoboPlatform.ContractTests.Support;
 using FinoboPlatform.ContractTests.Support.Doubles;
 using FinoboPlatform.ContractTests.Support.Hosts;
 using FinoboPlatform.ContractTests.Support.Probes;
-using FinoboPlatform.Core.Auth;
 using FinoboPlatform.Core.Auth.Proofs;
 using Xunit;
 
@@ -49,40 +48,7 @@ public sealed class PhoneGuardTests
         { "a signed cookie that has expired", ScriptedPhoneVerifiedProofReader.SignedToken, -1 },
     };
 
-    [Fact]
-    public async Task A_session_and_a_live_proof_reach_a_route_that_needs_both()
-    {
-        await using var host = await StartWithProofAsync(DateTimeOffset.UtcNow.AddMinutes(30));
-
-        using var response = await GetWithSessionAsync(host, ScriptedPhoneVerifiedProofReader.SignedToken);
-
-        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
-    }
-
-    [Fact]
-    public async Task A_session_without_the_proof_is_403_on_a_route_that_needs_both()
-    {
-        await using var host = await AuthProbeHost.StartAsync();
-
-        using var response = await GetWithSessionAsync(host, cookie: null);
-
-        Assert.Equal(HttpStatusCode.Forbidden, response.StatusCode);
-        Assert.Equal(("forbidden", "Phone verification required"), await ErrorAsync(response));
-    }
-
     // A floor an hour ahead refuses every token signed now.
-    [Fact]
-    public async Task A_session_below_the_floor_is_401_rather_than_403_for_the_missing_proof()
-    {
-        await using var host = await AuthProbeHost.StartAsync();
-        host.Floor.Floor = RevocationFloor.From(DateTimeOffset.UtcNow.AddHours(1));
-
-        using var response = await GetWithSessionAsync(host, cookie: null);
-
-        Assert.Equal(HttpStatusCode.Unauthorized, response.StatusCode);
-        Assert.Equal(("unauthorized", "Authentication required"), await ErrorAsync(response));
-    }
-
     [Theory]
     [InlineData("ONBOARDING_PHONE_VERIFIED_COOKIE", OnboardingCookies.PhoneVerified)]
     [InlineData("ONBOARDING_OTP_CHALLENGE_COOKIE", OnboardingCookies.OtpChallenge)]
@@ -118,15 +84,6 @@ public sealed class PhoneGuardTests
     private static async Task<HttpResponseMessage> GetWithCookieAsync(AuthProbeHost host, string? cookie)
     {
         using var request = WithProof(new HttpRequestMessage(HttpMethod.Get, AuthProbes.ProofProbe), cookie);
-
-        return await host.Client.SendAsync(request, Cancellation);
-    }
-
-    private static async Task<HttpResponseMessage> GetWithSessionAsync(AuthProbeHost host, string? cookie)
-    {
-        using var request = WithProof(
-            AuthProbeHost.Authenticated(HttpMethod.Get, AuthProbes.SessionAndProofProbe),
-            cookie);
 
         return await host.Client.SendAsync(request, Cancellation);
     }

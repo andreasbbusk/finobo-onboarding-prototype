@@ -22,16 +22,6 @@ public sealed class AppExceptionTests
     }
 
     [Fact]
-    public void Carries_the_unauthorized_default()
-    {
-        var error = new UnauthorizedException();
-
-        Assert.Equal("Authentication required", error.Message);
-        Assert.Equal(401, error.Status);
-        Assert.Equal(ApiErrorCode.Unauthorized, error.Code);
-    }
-
-    [Fact]
     public void Carries_the_defaults_from_forbidden_through_bad_gateway()
     {
         Assert.Equal("Forbidden", new ForbiddenException().Message);
@@ -71,20 +61,12 @@ public sealed class AppExceptionTests
     }
 
     [Fact]
-    public void Leaves_the_401s_details_absent_wherever_no_caller_passes_one()
-    {
-        Assert.Null(new UnauthorizedException().Details);
-        Assert.Null(new UnauthorizedException("refused").Details);
-    }
-
-    [Fact]
     public void Carries_details_on_the_three_errors_that_take_one()
     {
         var payload = new { challengeToken = "chal_1" };
 
         Assert.Same(payload, new BadRequestException("nope", payload).Details);
         Assert.Same(payload, new SchemaValidationException(payload).Details);
-        Assert.Same(payload, new UnauthorizedException("nope", payload).Details);
     }
 
     [Fact]

@@ -21,12 +21,4 @@ export {
   type OtpChallengePayload,
   type PhoneVerifiedPayload,
 } from './onboarding-cookies'
-export {
-  PASSWORD_CHARACTER_CLASSES,
-  PASSWORD_MAX_LENGTH,
-  PASSWORD_MIN_LENGTH,
-  PASSWORD_POLICY_MESSAGE,
-  PASSWORD_SYMBOLS,
-  meetsPasswordPolicy,
-} from './password'
 export { DANISH_PHONE_E164_REGEX, danishPhoneSchema, normalizeDanishPhone } from './phone'

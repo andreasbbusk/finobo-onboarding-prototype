@@ -92,7 +92,7 @@ startup anywhere**: every onboarding token silently reads as forged.
   hosts that send a real token (`PipelineCompositionTests`, `LiveOnboardingHost`) encode it
   with `Uri.EscapeDataString`.
 - **The web still verifies the proof itself.** D87 decided to move that check behind an API
-  call, so the secret would have one holder. It is not built: `apps/web/src/lib/auth/onboarding-proof.ts`
+  call, so the secret would have one holder. It is not built: `apps/web/src/lib/onboarding-proof.ts`
   checks the HMAC with Node's `crypto`, and `apps/web/src/lib/env.ts` reads the secret.
 - **The challenge cookie is an endpoint's input, not a credential.** `POST /otp/verify` reads
   `finobo_otp_challenge` itself, because it says what the caller is answering. Only

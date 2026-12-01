@@ -56,7 +56,7 @@ A car, consumer, student or family loan states its monthly payment instead of a 
 flowchart LR
     Rtb["RTB value ladder"] --> Sig["Value and signal:<br/>avm, last_sale or public_valuation"]
     Sig --> Web["Web store: user_input if the customer<br/>corrected the value, else the signal"]
-    Web --> P1["Calculation step and signed-in route:<br/>valueSource and the postcode in the body"]
+    Web --> P1["Calculation step:<br/>valueSource and the postcode in the body"]
     Web --> P2["Onboarding create-account:<br/>value, source and signal"]
     P1 --> Dir["RefinancingDirector"]
     P2 --> Dir
@@ -180,20 +180,20 @@ The amounts are rounded once, in the summary, each to the nearest whole krone af
 
 ## Settings
 
-Every `Calculators:Refinancing` key is required except `BondPrices` and `RaadtilboligRatesTimeout`, and only the timeout has a default in code. A missing or invalid value stops the host at startup and the message names the key (`RequiredSetting`, `SettingRefusal`). `appsettings.json` holds the values below; `bicep/api.bicep` overrides the keys marked, per environment, as env vars with `__` for `:` (D115).
+Every `Calculators:Refinancing` key is required except `BondPrices` and `RaadtilboligRatesTimeout`, and only the timeout has a default in code. A missing or invalid value stops the host at startup and the message names the key (`RequiredSetting`, `SettingRefusal`). `appsettings.json` holds the values below; an environment variable overrides a key, with `__` for `:` (D115).
 
-| Key | `appsettings.json` | Bicep |
-| --- | --- | --- |
-| `BenchmarkRatePercent` | 4 | `Calculators__Refinancing__BenchmarkRatePercent`, `'4'` in dev, staging and prod |
-| `LendingLimitPercent` | 80 | not set |
-| `UseRaadtilboligRates` | false | `Calculators__Refinancing__UseRaadtilboligRates`, from `refinancingMarkets` in `bicep/api.bicep` |
-| `RaadtilboligRatesTimeout` | not set, so 3 s from `Timeouts.RaadtilboligRates`; must be above zero | not set |
-| `BondPrices:<key>:RatePercent`, `Price` | none, so every price is par | not set |
-| `Zones:MajorCityUpliftPercent` | 13 | not set |
-| `Zones:UnknownUpliftPercent` | 8 | not set |
-| `Zones:MajorCityPostcodes` | `1000-2999,5000-5270,8000-8270,9000-9220` | not set |
+| Key | `appsettings.json` |
+| --- | --- |
+| `BenchmarkRatePercent` | 4 |
+| `LendingLimitPercent` | 80 |
+| `UseRaadtilboligRates` | false |
+| `RaadtilboligRatesTimeout` | not set, so 3 s from `Timeouts.RaadtilboligRates`; must be above zero |
+| `BondPrices:<key>:RatePercent`, `Price` | none, so every price is par |
+| `Zones:MajorCityUpliftPercent` | 13 |
+| `Zones:UnknownUpliftPercent` | 8 |
+| `Zones:MajorCityPostcodes` | `1000-2999,5000-5270,8000-8270,9000-9220` |
 
-The configured benchmark rate is also the fallback whenever RTB is on and fails, which is why bicep sets it (C21). The postcode list is one comma-separated string, so one env var replaces the whole list.
+The configured benchmark rate is also the fallback whenever RTB is on and fails (C21). The postcode list is one comma-separated string, so one env var replaces the whole list.
 
 ## Changing it
 

@@ -39,10 +39,10 @@ tanstackIntent:
 ## Stack
 
 - **Framework:** TanStack Start (Vite + Nitro v2 `node-server`). File routes in `src/routes/`. Do not switch to `nitro` 3.0.0 — its Vite 8 / Rolldown production server deadlocks on `fetch(req, { viteEnv: "ssr" })` and breaks CJS interop (`tslib`). Use `@tanstack/nitro-v2-vite-plugin` + `nitropack` until a later _stable_ Nitro 3 (not nightly/beta) is proven.
-- **Backend access:** **API-first** — the web app talks ONLY to the HTTP API at `API_URL`, typed through `@finobo/api-contracts`. It holds **no database client** and never accesses the database or the identity tenant directly.
+- **Backend access:** **API-first** — the web app talks ONLY to the HTTP API at `API_URL`, typed through `@finobo/api-contracts`. It holds **no database client** and never accesses the database directly.
 - **Server state / caching:** TanStack Query v5. Route loaders call `ensureQueryData`; route components use `useSuspenseQuery` / `useLoaderData`.
 - **UI state:** Zustand (wizard field persistence only — not the source of truth for the current onboarding step).
-- **Auth:** Bearer tokens issued by the API, stored in **httpOnly cookies**; refreshed in Start request middleware (`src/lib/auth/refresh-session.ts`).
+- **Auth:** none. There are no accounts or sessions. The only credential is the phone-verified proof: `POST /otp/verify` sets it, and the transport forwards its httpOnly cookies (`src/lib/onboarding-proof.ts`).
 - **Validation:** Zod request schemas from `@finobo/api-contracts` — always, no raw TypeScript-only validation at boundaries.
 - **Forms:** TanStack Form + Zod
 - **Styling:** Tailwind CSS v4 + `@finobo/tokens` + `@finobo/ui`. Layouts are
@@ -51,6 +51,7 @@ tanstackIntent:
 - **i18n:** Paraglide JS via the Vite plugin; catalog in `@finobo/i18n` (da + en). **No URL prefixes.** The app is Danish only for now: the strategy is `baseLocale` alone, so `en` is compiled but never served and there is no language switcher.
 - **Linting / Formatting:** ESLint (`@finobo/config-eslint/tanstack-start`) + Prettier
 - **Agent skills:** TanStack Intent (the `tanstackIntent` block at the top of this file). Before editing Start / Router / `createServerFn` code, run the matching load command. Do not follow Next.js skills.
+- **Hosting (planned):** Vercel. `vercel.json` disables Vercel's Git deployments.
 
 ### Code quality (DRY)
 
@@ -72,22 +73,20 @@ All code comments, inline documentation, and config descriptions must be written
 
 ```
 Browser
-  │  (httpOnly session cookie: finobo_at / finobo_rt)
+  │  (httpOnly proof cookies: the OTP challenge, then the phone-verified proof)
   ▼
-Start server functions + route loaders     ← the only place that holds the token
-  │  generated client attaches `Authorization: Bearer <access token>` (read from cookie)
+Start server functions + route loaders     ← the only place that talks to the API
+  │  generated client forwards the proof cookies and the proxy headers
   ▼
-apps/api (.NET)     ── validates token, runs business logic under RLS ──►  Postgres
+apps/api (.NET)     ── checks the proof, runs business logic under RLS ──►  Postgres
 ```
 
-- The browser never sees the access token (httpOnly) and never calls the database or the backend directly.
-- All server-to-API calls use the generated client from `@finobo/api-contracts`, configured by the web-owned transport.
-- Token refresh happens in Start **request middleware** (`src/start.ts`) so both document requests and server-fn POSTs see a fresh access token. JWT `exp` only — do not call `/auth/me` to time refresh.
+- The browser never calls the database or the backend directly.
+- All server-to-API calls use the generated client from `@finobo/api-contracts`, configured by the web-owned transport (`src/lib/api/configure-transport.ts`, installed by request middleware in `src/start.ts`).
 - Custom `createStart` **must** register `createCsrfMiddleware` (filtered to `handlerType === 'serverFn'`). Start only auto-installs CSRF when `src/start.ts` is absent.
-- After a refresh, write cookies on the response **and** expose the new access token on the same request via `runWithAccessToken` (`access-token-override.ts`).
 - **There is one backend, and it is .NET.** `API_URL` points at the **.NET host on 4001** (`apps/api`), which serves the whole product surface.
 - **`API_URL` is used verbatim.** It includes the mount point; `getApiBaseUrl()` appends nothing (decision D89), which keeps the published paths identical to the `*_ROUTE` constants in `@finobo/api-contracts`. The .NET host publishes at the root, so the value carries no prefix.
-- **Stack accuracy:** verify framework/stack claims in this file against actual `package.json` and imports before asserting them. This doc is a cross-agent (Cursor + Claude Code) source of truth; a wrong claim — assuming `apps/api` is TypeScript is the one to watch; it is C# — steers all future generations toward the wrong idioms.
+- **Stack accuracy:** verify framework/stack claims in this file against actual `package.json` and imports before asserting them. A wrong claim — assuming `apps/api` is TypeScript is the one to watch; it is C# — steers all future generations toward the wrong idioms.
 
 ---
 
@@ -97,29 +96,28 @@ apps/api (.NET)     ── validates token, runs business logic under RLS ──
 apps/web/src/
 ├── routes/
 │   ├── __root.tsx                 # html document, QueryClientProvider, head
-│   ├── index.tsx                  # / → /dashboard if signed in, else /onboarding
+│   ├── index.tsx                  # / → /onboarding
 │   ├── healthz.ts                 # GET /healthz — liveness, no API
-│   ├── _auth/                     # pathless chrome for login / signup / forgot-password
-│   ├── _app/                      # pathless: verifySession + AppShell
-│   └── onboarding/                # public onboarding
-├── features/[feature]/
-│   ├── [feature].functions.ts     # createServerFn — call the API via apiFetch
-│   ├── [feature].actions.ts       # thin wrappers: fn({ data }) for existing call sites
-│   ├── [feature].queries.ts       # TanStack Query queryOptions factories
-│   ├── [feature].store.ts         # optional — Zustand when the feature needs client state
+│   └── onboarding/                # the onboarding steps, one route file each
+├── features/onboarding/
+│   ├── onboarding.functions.ts    # createServerFn — call the API via the generated client
+│   ├── onboarding.queries.ts      # TanStack Query queryOptions factories
+│   ├── onboarding.store.ts        # Zustand: wizard field persistence
 │   ├── hooks/
-│   ├── lib/
-│   └── components/
+│   ├── lib/                       # steps.ts (the step order), formatters, step rules
+│   └── components/                # steps/ and result/
+├── components/                    # app shell, form, layout and ui pieces shared by routes
 ├── lib/
-│   ├── api/configure-transport.ts # wires apiFetch (@finobo/api-contracts/client), server-only
-│   ├── auth/                      # cookies, refresh middleware, verifySession
+│   ├── api/                       # configure-transport.ts wires the generated client, server-only
+│   ├── analytics/ observability/  # PostHog, GTM and Sentry; off until their keys are set
+│   ├── onboarding-proof.ts        # the proof cookies
 │   ├── query/client.ts            # QueryClient factory (provider lives in __root)
-│   └── env.ts                     # Zod-validated env (API_URL, VITE_*)
-├── start.ts                       # createStart({ requestMiddleware }) — CSRF + refresh
+│   └── env.ts                     # env resolution (API_URL, WEB_APP_URL, the two secrets, VITE_*)
+├── start.ts                       # createStart({ requestMiddleware }) — headers, CSRF, transport
 └── router.tsx                     # getRouter() + routeTree.gen.ts
 ```
 
-`routeTree.gen.ts` is generated by the Vite plugin and committed so CI typecheck
+`routeTree.gen.ts` is generated by the Vite plugin and committed so typecheck
 does not need a Vite run. Do not hand-edit it.
 
 ---
@@ -131,9 +129,15 @@ does not need a Vite run. Do not hand-edit it.
 | Server-only           | (none)  | `API_URL`         |
 | Public (browser-safe) | `VITE_` | `VITE_SENTRY_DSN` |
 
-`API_URL` is the base URL of the backend, **mount point included** (no trailing slash). It is used verbatim, and the .NET host publishes at the root, so nothing is appended and the value carries no path. All env validated with Zod in `lib/env.ts`. There are **no database or identity-tenant env vars** in this app.
+The server-only variables are `API_URL`, `WEB_APP_URL`, `TRUSTED_PROXY_SECRET` and
+`ONBOARDING_PROOF_SECRET`; outside development all four are required, and the two secrets must equal
+the API's `TrustedProxy__Secret` and `OnboardingProof__Secret`. `API_URL` is the base URL of the
+backend, **mount point included** (no trailing slash). It is used verbatim, and the .NET host
+publishes at the root, so nothing is appended and the value carries no path. `lib/env.ts` resolves
+them, with development defaults, and validates the rest with Zod. There are **no database env vars**
+in this app.
 
-**Locally, put these values in `apps/web/.env.local`, not in your shell.** `pnpm dev:web` runs through Turborepo in its default strict env mode, and the `dev` task declares no `env` or `passThroughEnv`, so a shell-exported `API_URL`, `TRUSTED_PROXY_SECRET` or `ONBOARDING_PROOF_SECRET` never reaches Vite (`turbo run dev --filter=@finobo/web --dry=json` reports `passthrough: null`); Vite reads `.env.local` from disk itself. A pass-through entry is deliberately not added: the devcontainer loads a copy of `.env.local` into the container environment at creation, and Vite ranks existing process variables above `.env` files, so that stale copy would then override later edits to the file.
+**Locally, put these values in `apps/web/.env.local`, not in your shell.** `pnpm dev:web` runs through Turborepo in its default strict env mode, and the `dev` task declares no `env` or `passThroughEnv`, so a shell-exported `API_URL`, `TRUSTED_PROXY_SECRET` or `ONBOARDING_PROOF_SECRET` never reaches Vite (`turbo run dev --filter=@finobo/web --dry=json` reports `passthrough: null`); Vite reads `.env.local` from disk itself.
 
 ---
 
@@ -141,19 +145,19 @@ does not need a Vite run. Do not hand-edit it.
 
 | Kind | Where | What it covers |
 | ---- | ----- | -------------- |
-| Integration | `src/**/tests/` (Vitest + Node) | Server-fn collaborators with a mocked API: `apiFetch`, `verifySession`, redirects, search-param validation, `ActionResult` mapping. |
+| Integration | `src/**/tests/` (Vitest + Node) | Server-fn collaborators with a mocked API: `apiFetch`, redirects, search-param validation, `ActionResult` mapping. |
 | Unit | `src/**/tests/` (Vitest + Node) | Pure `lib/` helpers: step order, formatters, cookie decode. |
 | Journey | `e2e/<suite>/*.spec.ts` (Playwright) | A customer's path through a feature in a real browser, against the real web build, the real .NET API and a fresh Postgres. |
 
-**Green CI means:** BFF auth wiring is correct (cookies, `/auth/me` redirects, `apiFetch` error mapping), and onboarding and auth routing cannot silently skip a gate. It does **not** mean every form or component is covered. `packages/ui` owns presentational tests and `apps/api` owns business and endpoint tests. Do not re-test those here.
+**Green tests mean:** the transport wiring is correct (proof cookies, `apiFetch` error mapping), and onboarding routing cannot silently skip a gate. They do **not** mean every form or component is covered. `packages/ui` owns presentational tests and `apps/api` owns business and endpoint tests. Do not re-test those here.
 
 Rules:
 
-- Vitest specs sit in a `tests/` folder beside the source (`lib/auth/tests/verify-session.test.ts`). Shared harness lives in `src/test/`, which Vitest does not pick up as specs.
+- Vitest specs sit in a `tests/` folder beside the source (`lib/api/tests/api-fetch.test.ts`). Shared harness lives in `src/test/`, which Vitest does not pick up as specs.
 - Vitest specs mock `apiFetch` (or `fetch`) and never boot the API.
 - `pnpm test` runs Vitest only. Journeys have their own rules and how-to in [`e2e/AGENTS.md`](e2e/AGENTS.md), including what to update when an onboarding step changes.
 - Do not add React Testing Library unless a feature helper is genuinely UI-stateful and is not a `@finobo/ui` primitive.
-- Do not invoke `createServerFn` in Vitest. Test the plain functions the handlers call (`verifySession`, `mapApiError`, `parseOnboardingSearch`). Server-fn wrappers stay thin.
+- Do not invoke `createServerFn` in Vitest. Test the plain functions the handlers call (`mapApiError`, `parseOnboardingSearch`). Server-fn wrappers stay thin.
 
 
 ---
@@ -163,8 +167,7 @@ Rules:
 - ❌ Import `next/*` or `@sentry/nextjs`. Sentry in this app is `@sentry/react` + `@sentry/node` (`sentry-browser.ts` / `sentry-node.ts`). The Sentry plugin's `sentry-instrument` skill (`references/sdks/tanstack-start/`) documents `@sentry/tanstackstart-react` (alpha) — do not migrate onto it unless explicitly asked. If you do, still obey BFF/cookie rules and never name files `*.client.ts` / `*.server.ts`.
 - ❌ Call an API endpoint that has no contract in `@finobo/api-contracts`.
 - ❌ Call `apiFetch` from a client component.
-- ❌ Store auth tokens in localStorage/sessionStorage, or expose them to the browser.
-- ❌ Use the layout `beforeLoad` as the only protection for a server fn.
+- ❌ Store the proof or any credential in localStorage/sessionStorage, or expose it to the browser.
 - ❌ Skip Zod parsing in server fns that accept input.
 - ❌ Use `redirect()` inside try/catch.
 - ❌ Manually edit `paraglide/` or `routeTree.gen.ts`.
@@ -177,8 +180,8 @@ Rules:
 - ❌ Assume Start server functions or routes can hold backend logic beyond calling the API — `apps/api` is the only place business logic, persistence, and integrations run.
 - ❌ React to a user action in a `useEffect` — move the logic to the event handler.
 - ❌ Commit `.env` — only `.env.example` is committed.
-- ❌ Render a person's name, email, phone number or address as text without the `ph-no-capture` class on the element around it — autocapture and session replay would otherwise record its text ([`docs/posthog.md`](../../docs/posthog.md)).
-- ❌ `captureEvent` an outcome the API decides (a lead, a booking, an answer it stores) or an event the API already sends — send the context on the request and let the API capture it (D199, [`docs/posthog.md`](../../docs/posthog.md#how-the-web-side-works)).
+- ❌ Render a person's name, email, phone number or address as text without the `ph-no-capture` class on the element around it: autocapture and session replay would otherwise record its text.
+- ❌ `captureEvent` an outcome the API decides (a lead, a booking, an answer it stores) or an event the API already sends: send the context on the request and let the API capture it (D199).
 
 ## Nested AGENTS.md
 
@@ -187,6 +190,5 @@ Folder-specific rules live next to the code they govern:
 - [`src/routes/AGENTS.md`](src/routes/AGENTS.md) — router rules and router Intent skills.
 - [`src/features/AGENTS.md`](src/features/AGENTS.md) — server function rules, worst-case UI check, multi-step composition, server-fn Intent skills.
 - [`src/lib/api/AGENTS.md`](src/lib/api/AGENTS.md) — API client (`apiFetch`) rules.
-- [`src/lib/auth/AGENTS.md`](src/lib/auth/AGENTS.md) — authentication and session rules.
 - [`src/lib/query/AGENTS.md`](src/lib/query/AGENTS.md) — TanStack Query rules.
 - [`e2e/AGENTS.md`](e2e/AGENTS.md) — Playwright journey rules and how to run, debug and add them.

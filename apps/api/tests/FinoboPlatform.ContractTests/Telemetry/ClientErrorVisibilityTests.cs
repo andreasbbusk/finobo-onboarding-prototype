@@ -22,13 +22,13 @@ public sealed class ClientErrorVisibilityTests
     [Fact]
     public async Task Logs_an_expected_client_error_as_a_warning_carrying_its_code()
     {
-        var records = await ProbeAsync($"{PlatformTestHost.ErrorProbe}?code=unauthorized");
+        var records = await ProbeAsync($"{PlatformTestHost.ErrorProbe}?code=forbidden");
 
         var line = Assert.Single(records, record => record.Category == HandlerCategory);
 
         Assert.Equal(LogLevel.Warning, line.Level);
-        Assert.Equal("unauthorized", line.Fields["ErrorCode"]);
-        Assert.Equal(401, line.Fields["StatusCode"]);
+        Assert.Equal("forbidden", line.Fields["ErrorCode"]);
+        Assert.Equal(403, line.Fields["StatusCode"]);
         Assert.Equal(PlatformTestHost.ErrorProbe, line.Fields["Path"]);
         Assert.NotNull(line.Fields["RequestId"]);
     }
@@ -59,7 +59,7 @@ public sealed class ClientErrorVisibilityTests
     [Fact]
     public async Task Does_not_leave_the_frameworks_own_error_line_behind()
     {
-        var records = await ProbeAsync($"{PlatformTestHost.ErrorProbe}?code=unauthorized");
+        var records = await ProbeAsync($"{PlatformTestHost.ErrorProbe}?code=forbidden");
 
         Assert.DoesNotContain(records, record => record.Category == FrameworkCategory);
     }

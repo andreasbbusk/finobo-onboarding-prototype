@@ -12,7 +12,6 @@
   <ItemGroup>
     <ProjectReference Include="../../src/FinoboPlatform.Api/FinoboPlatform.Api.csproj" />
     <!-- The Entra mail router is a second host whose tests need it in memory, as the API's do. -->
-    <ProjectReference Include="../../src/FinoboPlatform.EntraMailRouter/FinoboPlatform.EntraMailRouter.csproj" />
   </ItemGroup>
 
   <ItemGroup>
@@ -23,7 +22,6 @@
     <Compile Include="../FinoboPlatform.UnitTests/Support/Doubles/TestZones.cs" Link="Support/TestZones.cs" />
     <Compile Include="../FinoboPlatform.UnitTests/Support/Doubles/RecordingCalculatorRunner.cs" Link="Support/RecordingCalculatorRunner.cs" />
     <Compile Include="../FinoboPlatform.UnitTests/Support/Doubles/ScriptedMarketAssumptionsSource.cs" Link="Support/ScriptedMarketAssumptionsSource.cs" />
-    <Compile Include="../FinoboPlatform.UnitTests/Support/Doubles/ScriptedEmailChangeFlowRepository.cs" Link="Support/ScriptedEmailChangeFlowRepository.cs" />
     <Compile Include="../FinoboPlatform.UnitTests/Support/Doubles/ManualClock.cs" Link="Support/ManualClock.cs" />
     <Compile Include="../FinoboPlatform.UnitTests/Support/Doubles/RecordingCronMonitor.cs" Link="Support/RecordingCronMonitor.cs" />
     <Compile Include="../FinoboPlatform.UnitTests/Support/Doubles/RecordingLogger.cs" Link="Support/RecordingLogger.cs" />

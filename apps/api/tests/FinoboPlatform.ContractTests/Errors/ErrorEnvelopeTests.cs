@@ -19,7 +19,6 @@ public sealed class ErrorEnvelopeTests
     private static readonly Dictionary<ApiErrorCode, int> ExpectedStatuses = new()
     {
         [ApiErrorCode.BadRequest] = 400,
-        [ApiErrorCode.Unauthorized] = 401,
         [ApiErrorCode.Forbidden] = 403,
         [ApiErrorCode.NotFound] = 404,
         [ApiErrorCode.Conflict] = 409,
@@ -68,11 +67,11 @@ public sealed class ErrorEnvelopeTests
     {
         await using var host = await PlatformTestHost.StartAsync();
 
-        var (status, body) = await GetAsync(host, $"{PlatformTestHost.ErrorProbe}?code=unauthorized");
+        var (status, body) = await GetAsync(host, $"{PlatformTestHost.ErrorProbe}?code=forbidden");
 
-        Assert.Equal(401, status);
+        Assert.Equal(403, status);
         Assert.Equal(
-            """{"error":{"code":"unauthorized","message":"Authentication required"}}""",
+            """{"error":{"code":"forbidden","message":"Forbidden"}}""",
             body);
     }
 

@@ -10,9 +10,8 @@ and where the grants actually stand. Household provisioning is not among them â€
 
 The connection and the scope those wrappers run inside are
 [the data layer](data-layer.md) and [the RLS scope](rls-scope.md). What the modules do
-with the results is [`calculators`](../modules/calculators.md),
-[`onboarding`](../modules/onboarding.md) and [`person`](../modules/person.md). Household
-writes are in [`household`](../modules/household.md).
+with the results is [`calculators`](../modules/calculators.md)
+and [`onboarding`](../modules/onboarding.md).
 
 ```mermaid
 flowchart TD

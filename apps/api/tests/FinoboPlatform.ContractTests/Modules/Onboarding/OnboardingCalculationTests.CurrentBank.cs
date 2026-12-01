@@ -6,7 +6,6 @@ using FinoboPlatform.ContractTests.Support.Hosts;
 using FinoboPlatform.Core.Errors;
 using FinoboPlatform.Core.Modules.Onboarding;
 using FinoboPlatform.Core.Modules.Onboarding.Banks;
-using FinoboPlatform.HubSpotUpload.Writes;
 using Microsoft.Extensions.Logging;
 using Xunit;
 using static FinoboPlatform.ContractTests.Support.RefinancingCalculatorBodies;
@@ -15,33 +14,6 @@ namespace FinoboPlatform.ContractTests.Modules.Onboarding;
 
 public sealed partial class OnboardingCalculationTests
 {
-    [Fact]
-    public async Task A_bank_is_queued_and_stored_as_its_HubSpot_value()
-    {
-        await using var host = await OnboardingApiHost.StartAsync();
-
-        using var response = await SendAsync(host, Proved(WithBank("\"SJF Bank\"")));
-
-        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
-        Assert.Equal("Sparekassen Sjælland-Fyn", QueuedProperties(host)[ContactPropertyNames.CurrentBank]);
-        Assert.Equal("Sparekassen Sjælland-Fyn", host.Households.RequestedEconomy?.CurrentBank);
-        Assert.Empty(DroppedBankLines(host));
-    }
-
-    // An unreadable list would log a drop if the list were read without a bank.
-    [Fact]
-    public async Task Without_a_bank_none_is_queued_and_the_bank_list_is_not_read()
-    {
-        await using var host = await OnboardingApiHost.StartAsync();
-        host.Banks.ReadFailure = new InternalErrorException(OnboardingMessages.BanksReadFailed);
-
-        using var response = await SendAsync(host, Proved(WithBank("null")));
-
-        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
-        Assert.DoesNotContain(ContactPropertyNames.CurrentBank, QueuedProperties(host).Keys);
-        Assert.Empty(DroppedBankLines(host));
-    }
-
     [Theory]
     [InlineData("\"Sparekassen Sjælland-Fyn\"")]
     [InlineData("\"sjf bank\"")]
@@ -115,11 +87,9 @@ public sealed partial class OnboardingCalculationTests
         Assert.Empty(host.Issues.Captured);
     }
 
-    /// <summary>Calculated, queued and stored without the bank, and the drop logged once without it.</summary>
     private static void AssertBankDropped(OnboardingApiHost host, HttpResponseMessage response, string reason)
     {
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
-        Assert.DoesNotContain(ContactPropertyNames.CurrentBank, QueuedProperties(host).Keys);
         Assert.NotNull(host.Households.RequestedSize);
         Assert.Null(host.Households.RequestedEconomy?.CurrentBank);
         var line = Assert.Single(DroppedBankLines(host));

@@ -1,6 +1,5 @@
 using System.Net;
 using FinoboPlatform.Api;
-using FinoboPlatform.Api.Configuration;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Mvc.Testing;
 using Xunit;
@@ -15,14 +14,7 @@ public sealed class HealthEndpointTests : IClassFixture<WebApplicationFactory<Pr
     // Pinned to Test: as Development the fixture reads the gitignored appsettings.Development.json
     // and would depend on a local database.
     public HealthEndpointTests(WebApplicationFactory<Program> factory) =>
-        _factory = factory.WithWebHostBuilder(Configure);
-
-    // Blanked so an exported KeyVault__Uri cannot fail this host.
-    private static void Configure(IWebHostBuilder builder)
-    {
-        builder.UseEnvironment(PlatformEnvironments.Test);
-        builder.UseSetting(PlatformConfigurationStartup.VaultAddressKey, string.Empty);
-    }
+        _factory = factory.WithWebHostBuilder(builder => builder.UseEnvironment(PlatformEnvironments.Test));
 
     [Fact]
     public async Task Health_reports_ok()

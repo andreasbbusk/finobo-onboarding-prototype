@@ -18,15 +18,6 @@ This skill answers one question well: **where does this test file go?** It compl
 **Match the convention already in force where you are editing.** There is no monorepo-wide
 rule, and imposing one is not the job of a task that happens to add a test.
 
-> **History, so you don't reinstate a dead rule.** This skill used to encode one rule for
-> `apps/api-fastify`: every spec in a `tests/` folder beside the code it covered, no
-> colocated exceptions. PLAT-330 deleted that app, and measured after the deletion, that
-> rule governs **zero** backend files — `packages/api-contracts` colocates and
-> `packages/ui` uses component folders, so applying it there would contradict both. If
-> you find prose telling you to put a **backend** spec in a `tests/` folder, it is
-> talking about an app that no longer exists. `apps/web` later chose sibling `tests/`
-> for its Vitest specs; that is a web convention, not a revival of the Fastify rule.
-
 ## `apps/api` — three test projects, each mirroring `src/`
 
 The .NET solution splits by what a test needs, not by what it covers:
@@ -67,11 +58,6 @@ graph is a web (one host builds on another; one double serves several features),
 feature partition would turn each shared fixture into an import from one feature folder
 into another, which is precisely the coupling a feature folder exists to deny. Grouping
 by kind never depends on how many consumers a fixture has.
-
-**`Harness/` may not be renamed or moved.** `.github/workflows/mirror-test-images.yml`
-hardcodes `Harness/HarnessImages.cs` in a `paths:` trigger, which would not error on a
-rename — it would just stop firing, and a later image-tag bump would silently stop
-mirroring.
 
 A new endpoint needs a contract test. `apps/api/AGENTS.md` has the layout and the
 per-project settings; `apps/api/src/AGENTS.md` has the folder convention with the reason behind each rule.
@@ -132,8 +118,7 @@ Before reporting a task that adds or moves a test:
 - [ ] Inside that project it is in the folder mirroring the `src/` folder that owns its
       subject (or `Architecture/`), and any shared fixture went to `Support/`/`Harness/`
       rather than beside it. Not at the project root — none of the three is flat.
-- [ ] A new endpoint in `apps/api` gained a contract test, and the `.bru` request that
-      goes with it (see the `api-bruno-sync` skill).
+- [ ] A new endpoint in `apps/api` gained a contract test.
 - [ ] `packages/ui` specs were left inside their component folders; `api-contracts` specs
       beside their sources.
 - [ ] New `apps/web` Vitest specs sit in a sibling `tests/` folder; harness-only files stay in

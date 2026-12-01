@@ -23,12 +23,11 @@ Why each rule holds, and the failure it prevents:
    should print nothing.
 
 4. **A port over the database is `I*Repository`, and its implementation is `*Repository`.**
-   Deliberately outside the rule: `IPersonDirectory`, `IServiceTokenVerificationStore`,
-   `IServiceTokenAdministrationStore`, `IOtpAttemptStore`, `IEnrichmentCache`,
+   Deliberately outside the rule: `IPersonDirectory`, `IOtpAttemptStore`, `IEnrichmentCache`,
    `ICalculatorRunner` (implemented by `CalculatorsService`) and the `Core/Auth` interfaces
-   (`IPersonAccountLookup`, `IPersonContactLookup`, `IPersonContactMirror`,
-   `IPersonProvisioner`, `IRevocationFloorReader`, `IRevocationFloorWriter`), each named for the
-   role or question it answers rather than the table it reads. The list is not exhaustive.
+   (`IPersonProvisioner`, `IPhoneVerifiedProofContext`, `IPhoneVerifiedProofReader`,
+   `IPhoneVerifiedProofWriter`), each named for the role or question it answers rather than the
+   table it reads. The list is not exhaustive.
 
    There is deliberately no solution-wide suffix rule for `*Service` or `*Extensions`. A service
    names module-level use-case orchestration. An extension class names the type or concern it
@@ -49,8 +48,7 @@ Why each rule holds, and the failure it prevents:
    `AddPlatformSms`/`SmsStartup`, `AddPlatformRaadtilbolig`/`RaadtilboligStartup`,
    `AddPlatformHubSpot`/`HubSpotStartup`,
    `AddPlatformOtpAttempts`/`OtpStartup`, `AddPlatformIssueReporting`/`IssueReportingStartup`,
-   `AddPlatformCronMonitoring`/`CronMonitoringStartup`,
-   `AddPlatformEntra`/`EntraStartup` and `AddPlatformAnalytics`/`PostHogAnalyticsStartup`.
+   `AddPlatformCronMonitoring`/`CronMonitoringStartup` and `AddPlatformAnalytics`/`PostHogAnalyticsStartup`.
    The last one cannot be renamed at all: `FinoboPlatform.Api.Telemetry.PlatformAnalyticsStartup`
    also publishes an `AddPlatformAnalytics`, so the pair is `CS0104` at a call site that imports
    both namespaces.
@@ -94,20 +92,16 @@ Four traps:
 
 ## The reference rule
 
-| Project          | May reference        | Must never reference                                    |
+| Project          | May reference       | Must never reference                                    |
 | ---------------- | ------------------- | ------------------------------------------------------- |
-| `Api`            | Core, Email, HubSpotUpload, Infrastructure | —                                |
-| `EntraMailRouter`  | Core, Email, Infrastructure | `FinoboPlatform.Api`                            |
+| `Api`            | Core, Infrastructure | —                                                      |
 | `Calculator`     | `System.*` only     | `FinoboPlatform.*`, `Microsoft.Extensions.*`, `Microsoft.AspNetCore.*`, `Microsoft.EntityFrameworkCore.*`, `Npgsql*` |
 | `Core`           | Calculator, `Microsoft.Extensions.Logging.Abstractions` | `Microsoft.AspNetCore.*`, `Microsoft.EntityFrameworkCore.*`, `Npgsql*` |
-| `Email`          | Core, `Resend`, `Microsoft.Extensions.*`, Polly | Api, Infrastructure, `Microsoft.EntityFrameworkCore.*`, `Npgsql*` |
-| `HubSpotUpload`  | Core, Infrastructure, `Azure.Messaging.ServiceBus` | `FinoboPlatform.Api`, `Microsoft.AspNetCore.*` |
-| `Infrastructure` | Core, and Calculator through it | `Microsoft.AspNetCore.*`, Email             |
-| `Tools`          | Core, Infrastructure | `Microsoft.AspNetCore.*`                               |
+| `Infrastructure` | Core, and Calculator through it | `Microsoft.AspNetCore.*`                    |
 | `Migrator`       | Core, Infrastructure | `Microsoft.AspNetCore.*`                               |
-| `UnitTests`      | Calculator, Core, Email, HubSpotUpload, Infrastructure, Tools, Migrator | —   |
+| `UnitTests`      | Calculator, Core, Infrastructure, Migrator | —                                |
 | `IntegrationTests` | Api, Infrastructure, Migrator | —                                           |
-| `ContractTests`  | Api, EntraMailRouter | —                                                       |
+| `ContractTests`  | Api                 | —                                                       |
 
 
 `Core` and `Infrastructure` stay host-agnostic so that a host other than ASP.NET Core can
@@ -116,5 +110,5 @@ A breach fails the build (`FINOBO001`). Do not relax `MustNotReference` to make 
 
 There is no Application layer (N5), because for most modules it would be pass-through, and no
 `Shared` project, because `Core` already is the layer every host shares (D98); add a layer only
-when it earns itself. Why the seven projects are cut this way:
+when it earns itself. Why the projects are cut this way:
 [the source layout](../../../docs/api/reference/source-layout.md#the-reference-rule).

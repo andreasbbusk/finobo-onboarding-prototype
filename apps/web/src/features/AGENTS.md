@@ -37,8 +37,7 @@ Enforced by ESLint (`apps/web/eslint.config.mjs`): server-function placement, a 
 
 ## Server function rules
 
-- Authenticated server fns call `await verifySession()` as the **first statement**.
-- **Pre-auth onboarding exception:** onboarding server fns do **not** call `verifySession()`. The API calls that need phone proof get the signed proof cookies forwarded by the transport (`configure-transport.ts`); authorization lives in the API.
+- Server fns hold no authorization. The API calls that need phone proof get the signed proof cookies forwarded by the transport (`configure-transport.ts`); the API refuses a call without them.
 - Validate input with the relevant `@finobo/api-contracts` request schema (via `.validator()`).
 - **Error handling:** never return a raw/hardcoded string as the error. Return a stable code via `ActionResult<T>` and resolve copy with Paraglide at render time.
 
@@ -46,8 +45,8 @@ Enforced by ESLint (`apps/web/eslint.config.mjs`): server-function placement, a 
 
 ## Worst-case UI check
 
-A PR that adds a screen or reworks one runs the [`break-ui`](../../../../.agents/skills/break-ui/SKILL.md)
-skill on it before review and puts the "What broke" table in the PR description. Copy-only or
+A change that adds a screen or reworks one runs the [`break-ui`](../../../../.agents/skills/break-ui/SKILL.md)
+skill on it before review and keeps the "What broke" table with the change. Copy-only or
 spacing-only changes skip it.
 
 How it applies here:
@@ -56,11 +55,10 @@ How it applies here:
   accepts, Danish compound words that don't wrap (`Låneomlægningsberegner`), names with æ, ø and å,
   the English text where it runs longer than the Danish, and a count of exactly 1. Take limits from
   `@finobo/api-contracts`, not from guesses.
-- **Swap the data where it enters the screen**: the stub endpoint, the query mock or the props. The
+- **Swap the data where it enters the screen**: the query mock or the props. The
   `?data=worst` toggle is dev-only (`import.meta.env.DEV`) and never ships. Commit the fixes; leave
-  the fixture and the toggle out of the PR.
-- **Shared components are tested in Storybook.** When a break is in `@finobo/ui`, the fixture becomes a
-  `WorstCase` story (see `apps/storybook/AGENTS.md`) and the fix lands in `packages/ui`.
+  the fixture and the toggle out.
+- **Shared components live in `@finobo/ui`.** When a break is in one, the fix lands in `packages/ui` and its Vitest test covers the worst case.
 
 ---
 

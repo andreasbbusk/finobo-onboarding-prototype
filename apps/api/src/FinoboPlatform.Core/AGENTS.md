@@ -8,13 +8,11 @@ The domain, application services and ports: its folder layout and the placement 
 FinoboPlatform.Core/            domain, application services, port interfaces
   Modules/<Module>/             service, domain types, validators, the module's ports
     Calculators/Refinancing/    the Director, the loan mapper and the market port, around the engine
-  Auth/                         the request identity (Callers/), the phone-verified proof (Proofs/),
-                                the person ports and the revocation floor
-  Identity/                     the Entra ports, with Failures/ Results/ Sessions/
+  Auth/                         the phone-verified proof (Proofs/) and the person ports
   Contracts/                    the C# half of packages/api-contracts/shared
   Errors/                       the error codes and the typed exception hierarchy
-  Email/ Sms/ Telemetry/        the outbound ports; Email/Templates/ holds the mail bodies
-  ServiceTokens/                purposes, hash, Verification/, Administration/
+  HubSpotUpload/                the lead-upload port and the stand-in that drops every upload
+  Email/ Sms/ Telemetry/        the outbound ports
   Primitives/ Security/         feature-neutral building blocks; the constant-time comparer
   Timeouts.cs                   the value of every timeout in apps/api; a new timeout's value goes here
 ```

@@ -2,6 +2,7 @@ import * as m from '~/paraglide/messages.js'
 
 import { expect, test } from '../fixtures/test.ts'
 import { codeField, sendPhoneCode } from './fillers.ts'
+import { OTP_CODE } from '../stack/settings.ts'
 import { walkOnboarding, walkOnboardingFrom } from './walk.ts'
 
 /** The sent code with its last digit changed, so it can never match by chance. */
@@ -13,19 +14,17 @@ function wrongCodeFor(code: string): string {
 test('a wrong phone code says so, the right one moves on, and declining the economic check shows the declined booking', async ({
   page,
   customer,
-  sms,
 }) => {
-  const context = { page, customer, sms, home: 'complete' } as const
+  const context = { page, customer, home: 'complete' } as const
   await walkOnboarding(context, '/onboarding/contact')
   await sendPhoneCode(context)
-  const code = await sms.nextCode()
 
-  await codeField(page).fill(wrongCodeFor(code))
+  await codeField(page).fill(wrongCodeFor(OTP_CODE))
   await expect(
     page.getByRole('alert').filter({ hasText: m.onboarding_error_invalid_verification_code() }),
   ).toBeVisible()
 
-  await codeField(page).fill(code)
+  await codeField(page).fill(OTP_CODE)
   await expect(page, 'the right code opens the next step').toHaveURL('/onboarding/economic-check')
 
   await page.getByRole('button', { name: m.onboarding_economic_check_decline() }).click()
@@ -36,12 +35,8 @@ test('a wrong phone code says so, the right one moves on, and declining the econ
 })
 
 // Here, since the code view is the one reload that has to survive more than answers: the sent code it waits for.
-test('a reload mid-flow, and on the code view, keeps the answers', async ({
-  page,
-  customer,
-  sms,
-}) => {
-  const context = { page, customer, sms, home: 'complete' } as const
+test('a reload mid-flow, and on the code view, keeps the answers', async ({ page, customer }) => {
+  const context = { page, customer, home: 'complete' } as const
   await walkOnboarding(context, '/onboarding/income')
 
   await page.reload()
@@ -55,7 +50,7 @@ test('a reload mid-flow, and on the code view, keeps the answers', async ({
   await expect(page, 'the reload stays on the code view').toHaveURL(
     /\/onboarding\/contact\?view=code/,
   )
-  await codeField(page).fill(await sms.nextCode())
+  await codeField(page).fill(OTP_CODE)
   await expect(page, 'the code sent before the reload still opens the next step').toHaveURL(
     '/onboarding/economic-check',
   )

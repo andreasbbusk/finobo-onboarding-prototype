@@ -12,10 +12,8 @@ refuses a caller on the tables with no policy of their own. The runner itself is
 ## The one switch: an external server
 
 By default the harness raises its own container. **Setting `FINOBO_HARNESS_SERVER` points the
-whole suite at a server it does not own**: the Azure Flexible Server, reached from inside its
-network. [`Dockerfile.isolation`](../../../apps/api/Dockerfile.isolation) builds the image for
-that; the Container Apps Job and the workflow that would run it do not exist yet. The
-environment is read in one place, `HarnessTarget`, once per run: `HarnessServer.Create` takes
+whole suite at a server it does not own**, a managed Postgres whose logins are Entra
+identities. The environment is read in one place, `HarnessTarget`, once per run: `HarnessServer.Create` takes
 its settings from there and the skips below ask its `IsExternal`, so the fixture and the skip
 conditions cannot disagree.
 
@@ -33,8 +31,8 @@ fails at fixture start, naming the missing one. The rehearsal password also drop
 host, and refused for any other; `ExternalServerGuardTests` pins that. The fixture prints the
 mode it runs in when it starts.
 
-**Why it has to be this shape.** `bicep/modules/postgres.bicep` sets `passwordAuth: 'Disabled'`,
-so the three password logins the container mode uses cannot exist there. External mode has two
+**Why it has to be this shape.** A server with password authentication disabled cannot hold the
+three password logins the container mode uses. External mode has two
 logins, both Entra identities presenting tokens through the production `EntraDatabaseToken`,
 and the fixture's own providers go through `AddPlatformPersistence`'s token path. The owner
 connection is the administrator with `Options=-c role=finobo_owner`: the administrator is a
@@ -105,8 +103,7 @@ All eleven keep running in container mode, which is where they prove anything.
 **Rehearsing it locally.** Against a plain `postgres:17.11`, create a
 `LOGIN NOSUPERUSER CREATEDB CREATEROLE` administrator with a password and a `platform` database
 it owns, and run the migrator there **as that administrator** with
-`--grant-principal <runtime login>`, so the administrator creates the runtime login as on
-Azure; created by the superuser instead, the suite's grants to it fail with `42501`. Give that
+`--grant-principal <runtime login>`, so the administrator creates the runtime login as a managed server would; created by the superuser instead, the suite's grants to it fail with `42501`. Give that
 login the same password, then run the suite against `127.0.0.1:<port>` with the four variables
 and `FINOBO_HARNESS_REHEARSAL_PASSWORD`. That exercises everything except token acquisition,
 TLS and the token data source: in a rehearsal the fixture's providers log in by password,

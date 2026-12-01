@@ -1,6 +1,5 @@
 using System.ComponentModel.DataAnnotations;
 using System.Globalization;
-using System.Text;
 using System.Text.RegularExpressions;
 using FinoboPlatform.Api.Http;
 using FinoboPlatform.Api.Http.RateLimiting;
@@ -9,7 +8,6 @@ using FinoboPlatform.ContractTests.Support;
 using FinoboPlatform.Core.Contracts;
 using FinoboPlatform.Core.Errors;
 using FinoboPlatform.Core.Modules.Address.Enrichment;
-using FinoboPlatform.Core.Modules.Auth;
 using FinoboPlatform.Core.Modules.Person;
 using FinoboPlatform.Core.Telemetry;
 using Xunit;
@@ -79,30 +77,15 @@ public sealed class CrossLanguageContractTests
         {
             ["addressSearch"] = (60, TimeSpan.FromMinutes(1), RateLimitKey.ClientIp, null),
             ["addressEnrich"] = (15, TimeSpan.FromMinutes(1), RateLimitKey.ClientIp, null),
-            ["createAccount"] = (10, TimeSpan.FromMinutes(15), RateLimitKey.PhoneVerifiedProof, 100),
             ["onboardingCalculation"] = (10, TimeSpan.FromMinutes(15), RateLimitKey.PhoneVerifiedProof, 100),
             ["economicCheck"] = (10, TimeSpan.FromMinutes(15), RateLimitKey.PhoneVerifiedProof, 100),
             ["otpSend"] = (15, TimeSpan.FromMinutes(15), RateLimitKey.ClientIp, null),
             ["otpVerify"] = (30, TimeSpan.FromMinutes(15), RateLimitKey.ClientIp, null),
-            ["login"] = (20, TimeSpan.FromMinutes(15), RateLimitKey.ClientIp, null),
-            ["signup"] = (15, TimeSpan.FromMinutes(15), RateLimitKey.ClientIp, null),
-            ["forgotPassword"] = (5, TimeSpan.FromMinutes(15), RateLimitKey.ClientIp, null),
-            ["confirmSignUp"] = (20, TimeSpan.FromMinutes(15), RateLimitKey.ClientIp, null),
-            ["confirmPasswordReset"] = (20, TimeSpan.FromMinutes(15), RateLimitKey.ClientIp, null),
-            ["confirmAccount"] = (20, TimeSpan.FromMinutes(15), RateLimitKey.PhoneVerifiedProof, 200),
-            ["householdInviteResolve"] = (60, TimeSpan.FromMinutes(1), RateLimitKey.ClientIp, null),
-            ["householdInviteSend"] = (5, TimeSpan.FromMinutes(15), RateLimitKey.ClientIp, null),
-            ["verifyEmail"] = (5, TimeSpan.FromMinutes(15), RateLimitKey.ClientIp, null),
-            ["updateEmail"] = (5, TimeSpan.FromMinutes(15), RateLimitKey.Account, null),
-            ["updatePhone"] = (5, TimeSpan.FromMinutes(15), RateLimitKey.ClientIp, null),
-            ["confirmEmailChange"] = (20, TimeSpan.FromMinutes(15), RateLimitKey.Account, null),
-            ["confirmPhoneChange"] = (20, TimeSpan.FromMinutes(15), RateLimitKey.ClientIp, null),
             ["submitLead"] = (5, TimeSpan.FromMinutes(1), RateLimitKey.ClientIp, null),
             ["listBanks"] = (40, TimeSpan.FromMinutes(1), RateLimitKey.ClientIp, null),
             ["estimateFixedExpenses"] = (40, TimeSpan.FromMinutes(1), RateLimitKey.ClientIp, null),
             ["meetingSlots"] = (40, TimeSpan.FromMinutes(1), RateLimitKey.ClientIp, null),
             ["bookMeeting"] = (5, TimeSpan.FromHours(1), RateLimitKey.PhoneVerifiedProof, 50),
-            ["refinancingCalculator"] = (20, TimeSpan.FromMinutes(15), RateLimitKey.Account, null),
         };
 
         var enforced = RateLimits.All.ToDictionary(
@@ -142,33 +125,6 @@ public sealed class CrossLanguageContractTests
         Assert.True(
             exported == enforced,
             $"Run `pnpm --filter @finobo/api-contracts generate`.\nLoanFieldRules:\n{enforced}\ngenerated/loan-limits.ts:\n{exported}");
-    }
-
-    // Nothing else fails if the client drifts: the revoke lands for a password never set.
-    [Theory]
-    [InlineData("PASSWORD_MIN_LENGTH", AuthFieldRules.PasswordMinimumLength)]
-    [InlineData("PASSWORD_MAX_LENGTH", AuthFieldRules.PasswordMaximumLength)]
-    [InlineData("PASSWORD_CHARACTER_CLASSES", AuthFieldRules.PasswordCharacterClasses)]
-    public void Bounds_a_password_where_both_contract_halves_bound_it(string exportName, int value)
-    {
-        var declared = RepositorySources.Read(RepositorySources.PasswordPolicy).ReplaceLineEndings("\n");
-
-        // The newline stops 256 matching a needle for 25.
-        Assert.Contains(
-            string.Create(CultureInfo.InvariantCulture, $"export const {exportName} = {value}\n"),
-            declared,
-            StringComparison.Ordinal);
-    }
-
-    [Fact]
-    public void Spells_the_password_symbol_class_and_its_refusal_key_the_way_the_contract_does()
-    {
-        Assert.Equal(
-            AuthFieldRules.PasswordSymbols,
-            DeclaredString(RepositorySources.PasswordPolicy, "PASSWORD_SYMBOLS"));
-        Assert.Equal(
-            AuthFieldRules.PasswordPolicyMessage,
-            DeclaredString(RepositorySources.PasswordPolicy, "PASSWORD_POLICY_MESSAGE"));
     }
 
     [Fact]
@@ -263,44 +219,6 @@ public sealed class CrossLanguageContractTests
             .. Regex.Matches(items, item, RegexOptions.None, TimeSpan.FromSeconds(5))
                 .Select(match => match.Groups["value"].Value)
         ];
-    }
-
-    /// <summary>The value of one <c>export const</c> string, whichever quote it uses.</summary>
-    private static string DeclaredString(string repositoryRelativePath, string exportName)
-    {
-        var declaration = Regex.Match(
-            RepositorySources.Read(repositoryRelativePath),
-            $@"export const {exportName} = (?<quote>['""])(?<literal>(?:\\.|(?!\k<quote>).)*)\k<quote>",
-            RegexOptions.None,
-            TimeSpan.FromSeconds(5));
-
-        Assert.True(declaration.Success, $"{repositoryRelativePath} declares no string {exportName}.");
-
-        return Unescaped(declaration.Groups["literal"].Value, exportName);
-    }
-
-    /// <summary>A TypeScript literal's characters, so Prettier's quote choice does not matter.</summary>
-    private static string Unescaped(string literal, string exportName)
-    {
-        var characters = new StringBuilder(literal.Length);
-
-        for (var index = 0; index < literal.Length; index++)
-        {
-            if (literal[index] != '\\')
-            {
-                characters.Append(literal[index]);
-                continue;
-            }
-
-            index++;
-            Assert.True(index < literal.Length, $"{exportName} ends in a lone backslash.");
-            Assert.True(
-                literal[index] is '\'' or '"' or '\\',
-                $@"{exportName} carries the escape \{literal[index]}, which this does not resolve.");
-            characters.Append(literal[index]);
-        }
-
-        return characters.ToString();
     }
 
     /// <summary>One <c>category=limit</c> line per category, sorted, so a failure shows the whole table.</summary>

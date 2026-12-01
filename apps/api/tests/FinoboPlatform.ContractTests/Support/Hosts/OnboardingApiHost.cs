@@ -5,9 +5,7 @@ using FinoboPlatform.Api.Http;
 using FinoboPlatform.Api.Http.RateLimiting;
 using FinoboPlatform.Api.Http.TrustedProxy;
 using FinoboPlatform.Api.Modules.Address;
-using FinoboPlatform.Api.Modules.Auth;
 using FinoboPlatform.Api.Modules.Calculators;
-using FinoboPlatform.Api.Modules.Household;
 using FinoboPlatform.Api.Modules.Onboarding;
 using FinoboPlatform.Api.OpenApi;
 using FinoboPlatform.Api.OpenApi.RequestValidation;
@@ -15,27 +13,20 @@ using FinoboPlatform.Api.Telemetry.Logging;
 using FinoboPlatform.Api.Telemetry.Sentry;
 using FinoboPlatform.ContractTests.Auth;
 using FinoboPlatform.ContractTests.Support.Doubles;
-using FinoboPlatform.Core.Auth;
 using FinoboPlatform.Core.Auth.Interfaces;
 using FinoboPlatform.Core.Auth.Proofs;
-using FinoboPlatform.Core.Email.Interfaces;
 using FinoboPlatform.Core.HubSpotUpload.Interfaces;
-using FinoboPlatform.Core.Identity.Interfaces;
-using FinoboPlatform.Core.Invites.Interfaces;
 using FinoboPlatform.Core.Modules.Address.Interfaces;
-using FinoboPlatform.Core.Modules.Auth.Interfaces;
 using FinoboPlatform.Core.Modules.Calculators.Interfaces;
 using FinoboPlatform.Core.Modules.Calculators.Refinancing.Interfaces;
 using FinoboPlatform.Core.Modules.Household.Interfaces;
 using FinoboPlatform.Core.Modules.Onboarding.Banks;
 using FinoboPlatform.Core.Modules.Onboarding.Banks.Interfaces;
 using FinoboPlatform.Core.Modules.Onboarding.Interfaces;
-using FinoboPlatform.Core.Modules.Onboarding.Recall;
-using FinoboPlatform.Core.Modules.Onboarding.Registration;
 using FinoboPlatform.Core.Telemetry.Interfaces;
+using FinoboPlatform.UnitTests.Support.Examples;
 using FinoboPlatform.Infrastructure.Raadtilbolig;
 using FinoboPlatform.UnitTests.Support.Doubles;
-using FinoboPlatform.UnitTests.Support.Examples;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.TestHost;
 using Microsoft.Extensions.DependencyInjection;
@@ -43,7 +34,7 @@ using Microsoft.Extensions.Logging;
 
 namespace FinoboPlatform.ContractTests.Support.Hosts;
 
-/// <summary>The real onboarding endpoints, guards and pipeline over a scripted tenant; <see cref="OnboardingProofVectorTests"/> pins the proof.</summary>
+/// <summary>The real onboarding endpoints, guards and pipeline over scripted stores; <see cref="OnboardingProofVectorTests"/> pins the proof.</summary>
 internal sealed class OnboardingApiHost : IAsyncDisposable
 {
     /// <summary>The calculation step.</summary>
@@ -55,15 +46,6 @@ internal sealed class OnboardingApiHost : IAsyncDisposable
     /// <summary>The secret that lets a request's forwarded client IP stand.</summary>
     internal const string ProxySecret = "onboarding-proxy-secret";
 
-    /// <summary>The address the registration is made with.</summary>
-    internal const string ContactEmail = "ny.kunde@finobo.dk";
-
-    /// <summary>The account the tenant's registration answers with.</summary>
-    internal static readonly Guid AuthUserId = Guid.Parse("6f1b0f24-6b8a-4a54-9f2c-1d0b6d9a4c11");
-
-    /// <summary>The bearer token an authenticated request presents.</summary>
-    internal static readonly string BearerToken = SyntheticCustomers.TokenFor(AuthUserId);
-
     /// <summary>The person row the provisioner answers with.</summary>
     internal static readonly Guid PersonId = Guid.Parse("aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa");
 
@@ -73,9 +55,6 @@ internal sealed class OnboardingApiHost : IAsyncDisposable
     /// <summary>The bank list stored by default: one bank whose HubSpot value is its label, and one whose value differs.</summary>
     internal static readonly BankOption[] OfferedBanks =
         [new("Danske Bank", "Danske Bank"), new("SJF Bank", "Sparekassen Sjælland-Fyn")];
-
-    /// <summary>One stored run's figures and two goal kinds, which is what the recall serves by default.</summary>
-    internal static readonly OnboardingRecall RecalledRun = new(SpecExampleFigures.One, [GoalKind.Renovation, GoalKind.Other]);
 
     private readonly WebApplication _app;
 
@@ -93,15 +72,6 @@ internal sealed class OnboardingApiHost : IAsyncDisposable
     /// <summary>Everything this host scripted, read through the properties below.</summary>
     private OnboardingSeams Seams { get; }
 
-    /// <inheritdoc cref="OnboardingSeams.Identity"/>
-    internal ScriptedNativeAuthentication Identity => Seams.Identity;
-
-    /// <inheritdoc cref="OnboardingSeams.Accounts"/>
-    internal ScriptedIdentityAdministration Accounts => Seams.Accounts;
-
-    /// <inheritdoc cref="OnboardingSeams.Flows"/>
-    internal ScriptedSignUpFlowRepository Flows => Seams.Flows;
-
     /// <inheritdoc cref="OnboardingSeams.OnboardingRepository"/>
     internal ScriptedOnboardingRepository OnboardingRepository => Seams.OnboardingRepository;
 
@@ -110,10 +80,6 @@ internal sealed class OnboardingApiHost : IAsyncDisposable
 
     /// <inheritdoc cref="OnboardingSeams.Households"/>
     internal ScriptedHouseholdRepository Households => Seams.Households;
-
-    /// <inheritdoc cref="OnboardingSeams.OnboardingRecallRepository"/>
-    internal ScriptedOnboardingRecallRepository OnboardingRecallRepository =>
-        Seams.OnboardingRecallRepository;
 
     /// <inheritdoc cref="OnboardingSeams.Calculator"/>
     internal RecordingCalculatorRunner Calculator => Seams.Calculator;
@@ -163,13 +129,9 @@ internal sealed class OnboardingApiHost : IAsyncDisposable
         builder.WebHost.UseTestServer();
 
         var seams = new OnboardingSeams(
-            new ScriptedNativeAuthentication(SyntheticCustomers.Tenant, AuthUserId, ContactEmail, next: null),
-            new ScriptedIdentityAdministration(),
-            new ScriptedSignUpFlowRepository(),
             new ScriptedOnboardingRepository(),
             new ScriptedPersonProvisioner(PersonId),
             new ScriptedHouseholdRepository(),
-            new ScriptedOnboardingRecallRepository(),
             new RecordingCalculatorRunner(),
             new ScriptedMarketAssumptionsSource(SpecExample.Market),
             new RecordingAnalyticsClient(),
@@ -208,15 +170,6 @@ internal sealed class OnboardingApiHost : IAsyncDisposable
         return request;
     }
 
-    /// <summary>A request carrying the session bearer token.</summary>
-    internal static HttpRequestMessage Authenticated(HttpMethod method, string path)
-    {
-        var request = Anonymous(method, path, body: null);
-        request.Headers.TryAddWithoutValidation("Authorization", $"Bearer {BearerToken}");
-
-        return request;
-    }
-
     /// <summary>A request with no credential at all.</summary>
     internal static HttpRequestMessage Anonymous(HttpMethod method, string path, string? body = null)
     {
@@ -249,12 +202,8 @@ internal sealed class OnboardingApiHost : IAsyncDisposable
         builder.AddPlatformErrorHandling();
         builder.AddPlatformOpenApi();
         builder.AddPlatformRequestValidation();
-        builder.AddPlatformIdentityAgainstTheSyntheticTenant();
-
-        // Onboarding delegates registration to the auth module.
-        builder.AddAuthModule();
+        builder.AddPlatformIdentity();
         builder.AddOnboardingModule(databaseRegistered: false);
-        builder.AddHouseholdModule();
 
         // The calculation runs the calculator module's Director and reads property facts through the address module.
         builder.AddCalculatorsModule();
@@ -267,28 +216,12 @@ internal sealed class OnboardingApiHost : IAsyncDisposable
         builder.Services.AddSingleton<IEnrichmentCache>(seams.EnrichmentCache);
         builder.Services.AddSingleton<IBankRepository>(seams.Banks);
         builder.Services.AddSingleton(bankSource);
-        // Always succeeds, so create-account never 500s here.
         builder.Services.AddSingleton<IHouseholdRepository>(seams.Households);
-        // Confirm asks whether an invite still names the person. None does, so the link is allowed.
-        builder.Services.AddSingleton<IInviteeRepository>(new ScriptedInviteeRepository());
         builder.Services.AddSingleton<IOnboardingRepository>(seams.OnboardingRepository);
         builder.Services.AddSingleton<IPersonProvisioner>(seams.People);
-        builder.Services.AddSingleton<IOnboardingRecallRepository>(seams.OnboardingRecallRepository);
         builder.Services.AddSingleton<ICalculatorRunner>(seams.Calculator);
         builder.Services.AddSingleton<IMarketAssumptionsSource>(seams.Market);
         builder.Services.AddSingleton<IPhoneVerifiedProofReader>(new ScriptedPhoneVerifiedProofReader(proof));
-        builder.Services.AddSingleton<ISignUpFlowRepository>(seams.Flows);
-        builder.Services.AddSingleton<IIdentityAdministration>(seams.Accounts);
-        builder.Services.AddSingleton<IPersonContactMirror>(new RecordingPersonContactMirror());
-        builder.Services.AddSingleton<IPersonContactLookup>(
-            new ScriptedPersonContactLookup(new PersonContact(ContactEmail, ProofPhone)));
-        builder.Services.AddSingleton<IEmailChangeFlowRepository>(new ScriptedEmailChangeFlowRepository());
-        builder.Services.AddSingleton<IEmailClient>(new ScriptedEmailClient());
-
-        // The handler stands in for the socket, so everything above the transport —
-        // the client, the resilience pipeline and the classifier — is the real thing.
-        builder.Services.ConfigureHttpClientDefaults(
-            http => http.ConfigurePrimaryHttpMessageHandler(() => seams.Identity));
     }
 
     private static WebApplication Build(WebApplicationBuilder builder, bool guarded)

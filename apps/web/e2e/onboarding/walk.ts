@@ -5,14 +5,13 @@ import { ONBOARDING_STEPS, type OnboardingRoutePath } from '~/features/onboardin
 
 import type { HomeName } from '../fakes/homes/index.ts'
 import type { Customer } from '../fixtures/customer.ts'
-import { expect, type Sms } from '../fixtures/test.ts'
+import { expect } from '../fixtures/test.ts'
 import { FILLERS } from './fillers.ts'
 
 /** Everything a filler may read. A field joins when a test needs a different answer. */
 export interface JourneyContext {
   page: Page
   customer: Customer
-  sms: Sms
   /** Which Raadtilbolig home the customer's address search finds. */
   home: HomeName
 }

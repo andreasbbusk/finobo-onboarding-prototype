@@ -40,12 +40,8 @@ async function changeAddress(page: Page, address: string): Promise<void> {
   await page.getByRole('button', { name: m.onboarding_continue() }).click()
 }
 
-test('a home with no registered loans opens the debt step empty', async ({
-  page,
-  customer,
-  sms,
-}) => {
-  await walkOnboarding({ page, customer, sms, home: 'noLoans' }, '/onboarding/debt')
+test('a home with no registered loans opens the debt step empty', async ({ page, customer }) => {
+  await walkOnboarding({ page, customer, home: 'noLoans' }, '/onboarding/debt')
 
   await expect(
     page.getByRole('heading', { name: m.onboarding_debt_loan_title({ number: 1 }), exact: true }),
@@ -57,9 +53,8 @@ test('a home with no registered loans opens the debt step empty', async ({
 test('switching address after the debt step swaps the registered loans and keeps the typed ones', async ({
   page,
   customer,
-  sms,
 }) => {
-  const context = { page, customer, sms, home: 'complete' } as const
+  const context = { page, customer, home: 'complete' } as const
   await walkOnboarding(context, '/onboarding/debt')
   await addCarLoan(page)
 
@@ -79,12 +74,8 @@ test('switching address after the debt step swaps the registered loans and keeps
   ).toBeVisible()
 })
 
-test('a corrected registered loan is the debt the result counts', async ({
-  page,
-  customer,
-  sms,
-}) => {
-  const context = { page, customer, sms, home: 'complete' } as const
+test('a corrected registered loan is the debt the result counts', async ({ page, customer }) => {
+  const context = { page, customer, home: 'complete' } as const
   await walkOnboarding(context, '/onboarding/bank')
   await page.getByRole('button', { name: m.onboarding_back() }).click()
   await expect(page).toHaveURL('/onboarding/debt')

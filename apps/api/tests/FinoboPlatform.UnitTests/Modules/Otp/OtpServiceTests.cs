@@ -491,8 +491,30 @@ public sealed class OtpServiceTests
         Assert.Equal(0, flow.Attempts.VerifyAttempts(Phone, Day));
     }
 
+    [Fact]
+    public async Task A_fixed_code_is_the_code_sent_and_the_code_that_proves_the_number()
+    {
+        var flow = new OtpFlow(fixedCode: "4321");
+
+        var challenge = await flow.IssueAsync(Phone);
+
+        Assert.Contains("4321", Assert.Single(flow.Sms.Sent).Body, StringComparison.Ordinal);
+        Assert.Contains(Phone, flow.Service.Verify(challenge, "4321").PhoneVerifiedToken, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public async Task A_fixed_code_is_the_same_on_every_send()
+    {
+        var flow = new OtpFlow(fixedCode: "4321");
+
+        await flow.IssueAsync(Phone);
+        await flow.IssueAsync(Phone);
+
+        Assert.All(flow.Sms.Sent, message => Assert.Contains("4321", message.Body, StringComparison.Ordinal));
+    }
+
     /// <summary>The service and its collaborators, wired the way the host wires them.</summary>
-    private sealed class OtpFlow(SmsDelivery? delivery = null, bool staleReads = false)
+    private sealed class OtpFlow(SmsDelivery? delivery = null, bool staleReads = false, string? fixedCode = null)
     {
         /// <summary>The clock every expiry and quota window is measured against.</summary>
         internal MovableClock Clock { get; } = new(Now);
@@ -511,7 +533,7 @@ public sealed class OtpServiceTests
 
         /// <summary>The service under test, built once per flow.</summary>
         internal OtpService Service =>
-            field ??= new OtpService(Attempts, Codec, Codec, Sms, Clock);
+            field ??= new OtpService(Attempts, Codec, Codec, Sms, Clock, fixedCode);
 
         /// <summary>Sends a code and answers with the challenge it produced.</summary>
         internal async Task<string> IssueAsync(string phone) =>

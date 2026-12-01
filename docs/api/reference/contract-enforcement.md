@@ -7,7 +7,7 @@ publishes in the first place is [schema emission](schema-emission.md).
 
 | Half | What the framework does | What supplies the guarantee |
 | ---- | ----------------------- | --------------------------- |
-| **Response** | serializes whatever the handler returns and checks nothing against the published schema | `ResponseContractTests` against the **committed** document, primary; `ResponseContractMiddleware` against the in-process document outside Production, secondary. **No** per-request validation in production |
+| **Response** | serializes whatever the handler returns and checks nothing against the published schema | `ResponseContractTests` against the **committed** document, primary; `ResponseContractMiddleware` against the in-process document outside Production, secondary: the `Prototype` environment is not Production, so the prototype validates every response. **No** per-request validation in production |
 | **Request** | minimal API model binding does not run DataAnnotations: an annotated body answering `{"email":"not-an-email"}` gets a 200 | `AddPlatformRequestValidation`: .NET 10's `AddValidation()` plus `RequestValidationProblemTranslator`, which throws a classified `bad_request` rather than writing `ProblemDetails` |
 
 ## The response half
@@ -39,7 +39,7 @@ shape would become part of the generated contract.
 `UsePlatformResponseContract` call from `PlatformPipeline` passes the whole suite
 ([`shared/README.md`](../shared/README.md#what-this-sequence-is-actually-pinned-by-and-what-it-is-not)).
 So layer 2 is a developer-experience mechanism a refactor can silently remove, and **layer 1 is
-the only part of the response half CI holds**. Closing that needs an endpoint that answers
+the only part of the response half the test run holds**. Closing that needs an endpoint that answers
 off-contract on purpose, which the real host cannot have.
 
 - **The lookup key is the operation id**, taken from the endpoint name rather than the route

@@ -17,7 +17,7 @@ namespace FinoboPlatform.ContractTests.Http;
 /// <summary>
 /// The rate limiter: the numbers, the envelope it rejects with, and the key it
 /// partitions on. Each client-IP policy is attached to a probe the suite owns, so these prove a
-/// policy is enforced with its number; the account and proof policies need a credential, so they
+/// policy is enforced with its number; the proof policies need a credential, so they
 /// are counted on their own routes. <see cref="LimitedOperations"/> is what proves a real endpoint
 /// asks for each. The limiter is in-memory and per-process, so every host built here gets its own
 /// counters.
@@ -39,8 +39,7 @@ public sealed class RateLimitingTests
     /// Which of the application's operations opt into a limit, and into which — compared
     /// as a set, so attaching the wrong policy or forgetting one fails here rather than
     /// shipping an unlimited public route, and a limit added where none belongs fails
-    /// too. <c>POST /auth/refresh</c> is not rate limited; see <c>docs/api/modules/auth.md</c>.
-    /// The person module's four routes and three more of auth's are behind guards instead.
+    /// too.
     /// </summary>
     private static readonly string[] LimitedOperations =
     [
@@ -48,20 +47,6 @@ public sealed class RateLimitingTests
         "searchAddress -> addressSearch",
         "sendOtp -> otpSend",
         "verifyOtp -> otpVerify",
-        "login -> login",
-        "signup -> signup",
-        "signupWithInvite -> signup",
-        "forgotPassword -> forgotPassword",
-        "confirmSignUp -> confirmSignUp",
-        "confirmPasswordReset -> confirmPasswordReset",
-        "verifyEmail -> verifyEmail",
-        "updateEmail -> updateEmail",
-        "updatePhone -> updatePhone",
-        "confirmCurrentEmail -> confirmEmailChange",
-        "confirmEmailChange -> confirmEmailChange",
-        "confirmPhoneChange -> confirmPhoneChange",
-        "createAccount -> createAccount",
-        "confirmAccount -> confirmAccount",
         "calculateRefinancing -> onboardingCalculation",
         "acceptEconomicCheck -> economicCheck",
         "submitLead -> submitLead",
@@ -69,11 +54,6 @@ public sealed class RateLimitingTests
         "estimateFixedExpenses -> estimateFixedExpenses",
         "getMeetingSlots -> meetingSlots",
         "bookMeeting -> bookMeeting",
-        "resolveHouseholdInvite -> householdInviteResolve",
-        "createHouseholdInvite -> householdInviteSend",
-
-        // Behind a session, so counted per account rather than per IP.
-        "refinancingCalculator -> refinancingCalculator",
     ];
 
     // The probes carry no session, so only the client-IP policies can be counted on them.
@@ -103,50 +83,7 @@ public sealed class RateLimitingTests
         Assert.Equal(HttpStatusCode.TooManyRequests, await HitAsync(host, policy, "198.51.100.7"));
     }
 
-    // One connection IP throughout, so the second account's allowance shows the bucket is the account's.
-    [Fact]
-    public async Task Counts_an_account_policy_per_signed_in_account_and_rejects_with_the_standard_429()
-    {
-        var policy = RateLimits.RefinancingCalculator;
-        await using var host = await CalculatorsApiHost.StartAsync();
-
-        for (var attempt = 0; attempt < policy.PermitLimit; attempt++)
-        {
-            Assert.Equal(HttpStatusCode.OK, await CalculateAsAsync(host, CalculatorsApiHost.AuthUserId));
-        }
-
-        using var refused = await SendCalculationAsync(host, CalculatorsApiHost.AuthUserId);
-
-        Assert.Equal(HttpStatusCode.TooManyRequests, refused.StatusCode);
-        Assert.Equal(ExhaustedEnvelope, await refused.Content.ReadAsStringAsync(TestContext.Current.CancellationToken));
-        Assert.True(refused.Headers.Contains("Retry-After"));
-        Assert.Equal(HttpStatusCode.OK, await CalculateAsAsync(host, Guid.NewGuid()));
-        Assert.Equal(policy.PermitLimit + 1, host.Calculator.Runs.Count);
-    }
-
-    // TestServer gives every request one connection IP, so the second account's allowance shows the
-    // bucket is the account's.
     [Theory]
-    [InlineData("updateEmail", "PATCH", "/auth/email")]
-    [InlineData("confirmEmailChange", "POST", "/auth/email/confirm")]
-    public async Task Counts_an_account_policy_per_account_behind_one_ip(string policyName, string method, string path)
-    {
-        var policy = RateLimits.All.Single(candidate => candidate.Name == policyName);
-        await using var host = await AuthApiHost.StartAsync();
-        var account = Guid.NewGuid();
-
-        for (var attempt = 0; attempt < policy.PermitLimit; attempt++)
-        {
-            Assert.Equal(HttpStatusCode.BadRequest, await AsAccountAsync(host, method, path, account));
-        }
-
-        Assert.Equal(HttpStatusCode.TooManyRequests, await AsAccountAsync(host, method, path, account));
-        Assert.Equal(HttpStatusCode.BadRequest, await AsAccountAsync(host, method, path, Guid.NewGuid()));
-    }
-
-    [Theory]
-    [InlineData("createAccount", "/onboarding/create-account")]
-    [InlineData("confirmAccount", "/onboarding/confirm-account")]
     [InlineData("onboardingCalculation", "/onboarding/calculate")]
     [InlineData("economicCheck", "/onboarding/economic-check")]
     public async Task Counts_a_proof_policy_per_phone_behind_one_ip(string policyName, string path)
@@ -157,8 +94,6 @@ public sealed class RateLimitingTests
     }
 
     [Theory]
-    [InlineData("createAccount", "/onboarding/create-account")]
-    [InlineData("confirmAccount", "/onboarding/confirm-account")]
     [InlineData("onboardingCalculation", "/onboarding/calculate")]
     [InlineData("economicCheck", "/onboarding/economic-check")]
     public async Task Holds_one_ip_to_its_own_limit_across_many_proofs(string policyName, string path)
@@ -211,11 +146,11 @@ public sealed class RateLimitingTests
     public async Task Returns_the_standard_429_envelope_once_the_limit_is_exceeded()
     {
         await using var host = await StartAsync();
-        await ExhaustAsync(host, RateLimits.ForgotPassword, "198.51.100.7");
+        await ExhaustAsync(host, RateLimits.OtpSend, "198.51.100.7");
 
         using var response = await SendAsync(
             host,
-            RateLimits.ForgotPassword,
+            RateLimits.OtpSend,
             (PlatformTestHost.RemoteIpHeader, "198.51.100.7"));
         var body = await response.Content.ReadAsStringAsync(TestContext.Current.CancellationToken);
 
@@ -229,7 +164,7 @@ public sealed class RateLimitingTests
     {
         await using var host = await StartAsync();
 
-        for (var attempt = 0; attempt < RateLimits.ForgotPassword.PermitLimit; attempt++)
+        for (var attempt = 0; attempt < RateLimits.OtpSend.PermitLimit; attempt++)
         {
             Assert.Equal(HttpStatusCode.OK, await AsClientAsync(host, "203.0.113.1", ProxySecret));
         }
@@ -247,11 +182,11 @@ public sealed class RateLimitingTests
     {
         await using var host = await StartAsync();
 
-        for (var attempt = 0; attempt <= RateLimits.ForgotPassword.PermitLimit; attempt++)
+        for (var attempt = 0; attempt <= RateLimits.OtpSend.PermitLimit; attempt++)
         {
             var status = await SendStatusAsync(
                 host,
-                RateLimits.ForgotPassword,
+                RateLimits.OtpSend,
                 (PlatformTestHost.RemoteIpHeader, $"203.0.113.{10 + attempt}"),
                 (PlatformHeaders.ClientIp, "198.51.100.99"),
                 (PlatformHeaders.ProxySecret, "wrong-secret"));
@@ -265,7 +200,7 @@ public sealed class RateLimitingTests
     {
         await using var host = await StartAsync();
 
-        for (var attempt = 0; attempt < RateLimits.ForgotPassword.PermitLimit; attempt++)
+        for (var attempt = 0; attempt < RateLimits.OtpSend.PermitLimit; attempt++)
         {
             Assert.Equal(HttpStatusCode.OK, await WithoutSecretAsync(host));
         }
@@ -280,32 +215,14 @@ public sealed class RateLimitingTests
         var provider = new CapturingLoggerProvider();
         await using var host = await StartAsync("Staging", provider);
 
-        await ExhaustAsync(host, RateLimits.ForgotPassword, ConnectionIp);
-        Assert.Equal(HttpStatusCode.TooManyRequests, await HitAsync(host, RateLimits.ForgotPassword, ConnectionIp));
+        await ExhaustAsync(host, RateLimits.OtpSend, ConnectionIp);
+        Assert.Equal(HttpStatusCode.TooManyRequests, await HitAsync(host, RateLimits.OtpSend, ConnectionIp));
 
         var line = Assert.Single(provider.Records, record => record.Category == "FinoboPlatform.Api.Http.RateLimiter");
         var flattened = $"{line.Message} {string.Join(' ', line.Fields.Select(field => $"{field.Key}={field.Value}"))}";
 
         Assert.Equal(LogLevel.Warning, line.Level);
         Assert.DoesNotContain(ConnectionIp, flattened, StringComparison.Ordinal);
-    }
-
-    [Fact]
-    public async Task Logs_an_account_rejection_without_the_account_it_partitioned_on()
-    {
-        var provider = new CapturingLoggerProvider();
-        await using var host = await CalculatorsApiHost.StartAsync(logs: provider);
-
-        for (var attempt = 0; attempt <= RateLimits.RefinancingCalculator.PermitLimit; attempt++)
-        {
-            await CalculateAsAsync(host, CalculatorsApiHost.AuthUserId);
-        }
-
-        var line = Assert.Single(provider.Records, record => record.Category == "FinoboPlatform.Api.Http.RateLimiter");
-        var flattened = $"{line.Message} {string.Join(' ', line.Fields.Select(field => $"{field.Key}={field.Value}"))}";
-
-        Assert.Equal(LogLevel.Warning, line.Level);
-        Assert.DoesNotContain(CalculatorsApiHost.AuthUserId.ToString(), flattened, StringComparison.OrdinalIgnoreCase);
     }
 
     [Fact]
@@ -324,7 +241,7 @@ public sealed class RateLimitingTests
     private static Task<HttpStatusCode> AsClientAsync(PlatformTestHost host, string clientIp, string secret) =>
         SendStatusAsync(
             host,
-            RateLimits.ForgotPassword,
+            RateLimits.OtpSend,
             (PlatformTestHost.RemoteIpHeader, "198.51.100.60"),
             (PlatformHeaders.ClientIp, clientIp),
             (PlatformHeaders.ProxySecret, secret));
@@ -332,21 +249,9 @@ public sealed class RateLimitingTests
     private static Task<HttpStatusCode> WithoutSecretAsync(PlatformTestHost host) =>
         SendStatusAsync(
             host,
-            RateLimits.ForgotPassword,
+            RateLimits.OtpSend,
             (PlatformTestHost.RemoteIpHeader, "198.51.100.50"),
             (PlatformHeaders.ClientIp, "203.0.113.77"));
-
-    private static async Task<HttpStatusCode> AsAccountAsync(AuthApiHost host, string method, string path, Guid accountId)
-    {
-        using var request = AuthApiHost.Presenting(
-            new HttpMethod(method),
-            path,
-            SyntheticCustomers.TokenFor(accountId),
-            EmptyBody);
-        using var response = await host.Client.SendAsync(request, TestContext.Current.CancellationToken);
-
-        return response.StatusCode;
-    }
 
     private static RateLimitPolicy PolicyNamed(string name) => RateLimits.All.Single(policy => policy.Name == name);
 
@@ -388,23 +293,6 @@ public sealed class RateLimitingTests
     }
 
     private static string Phone(int index) => string.Create(CultureInfo.InvariantCulture, $"+4520{index:D6}");
-
-    private static async Task<HttpStatusCode> CalculateAsAsync(CalculatorsApiHost host, Guid accountId)
-    {
-        using var response = await SendCalculationAsync(host, accountId);
-        return response.StatusCode;
-    }
-
-    private static async Task<HttpResponseMessage> SendCalculationAsync(CalculatorsApiHost host, Guid accountId)
-    {
-        using var request = CalculatorsApiHost.Presenting(
-            HttpMethod.Post,
-            CalculatorsApiHost.RefinancingCalculatorPath,
-            SyntheticCustomers.TokenFor(accountId),
-            RefinancingCalculatorBodies.Valid);
-
-        return await host.Client.SendAsync(request, TestContext.Current.CancellationToken);
-    }
 
     private static Task<HttpStatusCode> HitAsync(PlatformTestHost host, RateLimitPolicy policy, string connectionIp) =>
         SendStatusAsync(host, policy, (PlatformTestHost.RemoteIpHeader, connectionIp));

@@ -3,7 +3,8 @@
 RaadtilBolig is the external property-data provider. The API calls it for two things: address
 autocomplete and property enrichment (the [address module](../modules/address.md)), and live
 mortgage rates for the [refinancing calculator](../modules/calculators.md). The code is
-`apps/api/src/FinoboPlatform.Infrastructure/Raadtilbolig/`.
+`apps/api/src/FinoboPlatform.Infrastructure/Raadtilbolig/`. The prototype answers it from [a
+seeded stand-in](../modules/address.md#seeded-mode) instead.
 
 ```mermaid
 flowchart LR
@@ -50,9 +51,7 @@ back to v2.
 `property: null` is a miss whatever the status and takes the address-only fallback, as does a 404.
 Loans are never taken from an unresolved link, so a customer never gets another household's debt.
 `property_candidates` are read for logging only: a candidate may be the whole building or another unit, so
-none feeds the facts, the loans or the enrich answer. A miss carries whether the link was `unresolved` and
-the candidates' known types, which only the calculation's
-[incomplete-facts warning](../shared/hubspot-upload.md#the-incomplete-facts-warning) reads.
+none feeds the facts, the loans or the enrich answer.
 
 Only `registry_kind: property` loans count. `main_property` debt belongs to the association or the
 building, not to the customer's home, and a wrong prefilled debt is worse than none. An andelsbolig
@@ -69,7 +68,7 @@ Search sends no `owner_only`, so renters and andelsbolig owners can still find t
 Rates send no `property_type`, so the provider's default (`house`) prices every property.
 
 **Auth.** Cognito client credentials, with the id and token URL from `Raadtilbolig__CognitoClientId`
-and `Raadtilbolig__CognitoTokenUrl` and the secret from Key Vault (`Raadtilbolig--CognitoClientSecret`).
+and `Raadtilbolig__CognitoTokenUrl` and the secret from `Raadtilbolig__CognitoClientSecret`. With `Raadtilbolig__Seeded=true` none of the three is read.
 The credentials go in the form body. Two of the three settings count as none, and an
 unconfigured client fails every call as `not_configured`, which the address module reports as a
 502 for a search and answers with the picked address alone for a lookup, each with a Sentry Issue.
@@ -138,13 +137,12 @@ at most 100 % (`Rates/CheapestQuote.cs`). The result is the all-in rate.
   stored, whatever the code ([the address module](../modules/address.md#when-the-provider-has-no-answer)).
   `message` is provider text and is never bound.
 
-## Switch and fallback per environment
+## Switch and fallback
 
-`refinancingMarkets` in `bicep/api.bicep` sets `Calculators__Refinancing__UseRaadtilboligRates` and the
-benchmark fallback rate for each environment.
-
-The same file sets `Raadtilbolig__CognitoClientId` and `Raadtilbolig__CognitoTokenUrl` in every
-environment, so every environment uses one Cognito client. `appsettings.json` defaults the switch to off.
+`Calculators:Refinancing:UseRaadtilboligRates` is `false` in `appsettings.json`, so the calculator prices
+from the configured benchmark rate and never asks the provider for rates. Setting it to `true` takes the
+live rates through the same transport, and the seeded stand-in has no rates endpoint, so only turn it on
+against the real provider.
 
 Whenever live rates are on and anything fails, the configured rate applies and the calculation
 answers normally. That covers a refused call, a timeout, no usable quote, and a rate the engine
@@ -232,7 +230,7 @@ Each row below is one Raadtilbolig case and the test level that covers it. Chang
 | R11 | Loans come only from a `matched` answer's records of kind `property`: none from an `unresolved` or `not_found` link, an ideal share, a cooperative or a main property. | .NET unit, e2e journey (the matched case only) |
 | A1 | The street, postcode and city are read from the provider's text. | .NET unit |
 | A2, A3 | The other ways the address parts are read, for display only. | .NET unit |
-| F1 | Valuation year, last purchase date and construction year are sent to HubSpot only. | .NET unit |
+| F1 | Valuation year, last purchase date and construction year are mapped internally. The prototype discards the upload submission. | .NET unit |
 | C1 to C4 | The 30-day cache reuses a fresh answer, and fetches again an old one, one in an outdated format, or a blob stored before registered loans were stored. An empty `registeredLoans` list is a hit. | .NET unit, .NET integration |
 
 ## Open questions for RTB

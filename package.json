@@ -8,12 +8,11 @@
     "node": ">=26"
   },
   "scripts": {
-    "dev": "./scripts/dev.sh",
-    "dev:web": "./scripts/dev.sh --filter=...@finobo/web",
-    "dev:storybook": "./scripts/dev.sh --filter=...@finobo/storybook",
+    "dev": "turbo dev",
+    "dev:web": "turbo dev --filter=...@finobo/web",
     "dev:infra": "./scripts/local-database.sh",
-    "dev:infra:down": "docker compose --file .devcontainer/docker-compose.yml --profile database down",
-    "dev:reset": "docker compose --file .devcontainer/docker-compose.yml --profile database down --volumes && ./scripts/local-database.sh",
+    "dev:infra:down": "docker compose --file docker-compose.yml --profile database down",
+    "dev:reset": "docker compose --file docker-compose.yml --profile database down --volumes && ./scripts/local-database.sh",
     "build": "turbo build",
     "sync-brand": "turbo run sync-brand",
     "lint": "turbo lint",

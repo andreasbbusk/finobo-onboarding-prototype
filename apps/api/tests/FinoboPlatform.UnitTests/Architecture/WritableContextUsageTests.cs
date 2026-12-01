@@ -1,5 +1,4 @@
 using System.Text.RegularExpressions;
-using FinoboPlatform.Core.Auth.Callers;
 using FinoboPlatform.Core.Auth.Proofs;
 using FinoboPlatform.UnitTests.Support;
 using Xunit;
@@ -15,11 +14,10 @@ public sealed class WritableContextUsageTests
         var sources = ApiSourceTree.CSharpSources();
 
         // A discovery or a path filter that matched nothing would pass the fence vacuously.
-        Assert.Contains(typeof(AuthContext), WritableContexts.All);
         Assert.Contains(typeof(PhoneVerifiedProofContext), WritableContexts.All);
         Assert.Contains(sources, file => IsOutsideTheAuthCode(file.RelativePath));
 
-        // Whole words, or every IAuthContext would count as an AuthContext.
+        // Whole words, or every IPhoneVerifiedProofContext would count as a PhoneVerifiedProofContext.
         List<string> offenders =
         [
             .. from file in sources

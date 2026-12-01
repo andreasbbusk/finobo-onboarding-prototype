@@ -1,16 +1,7 @@
-using System.Globalization;
 using System.Net;
-using FinoboPlatform.Core.Modules.Meetings.Interfaces;
-using FinoboPlatform.Core.Telemetry.Interfaces;
-using FinoboPlatform.HubSpotUpload;
-using FinoboPlatform.HubSpotUpload.HubSpot;
-using FinoboPlatform.HubSpotUpload.ServiceBus;
 using FinoboPlatform.Infrastructure.HubSpot;
-using FinoboPlatform.Infrastructure.Meetings;
 using FinoboPlatform.UnitTests.Support.Doubles;
-using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
-using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Logging;
 
 namespace FinoboPlatform.UnitTests.Support.Hosts;
@@ -33,9 +24,6 @@ internal sealed class HubSpotTestHost : IDisposable, IAsyncDisposable
     /// <summary>Where the portal guard asks which portal the token belongs to.</summary>
     internal const string AccountDetailsUrl = "https://api.hubapi.com/account-info/2026-03/details";
 
-    /// <summary>The <c>maxDeliveryCount</c> the test queue is configured with.</summary>
-    internal const int MaxDeliveryCount = 6;
-
     private readonly ServiceProvider _provider;
 
     private HubSpotTestHost(ServiceProvider provider, RecordingHttpHandler handler)
@@ -56,20 +44,6 @@ internal sealed class HubSpotTestHost : IDisposable, IAsyncDisposable
 
     /// <summary>How many times the portal guard asked HubSpot.</summary>
     internal int PortalChecks => Handler.Requests.Count(request => request.Uri.AbsoluteUri == AccountDetailsUrl);
-
-    /// <summary>The upload's settlement, on a host from <see cref="Uploading"/>.</summary>
-    internal ServiceBusSettlement Settlement => _provider.GetRequiredService<ServiceBusSettlement>();
-
-    /// <summary>The upload's processor, on a host from <see cref="Uploading"/>; dispose the host async after it.</summary>
-    internal ServiceBusUploadProcessor Processor =>
-        _provider.GetServices<IHostedService>().OfType<ServiceBusUploadProcessor>().Single();
-
-    /// <summary>The call budget the upload and the consultant sync share, on a host from <see cref="Uploading"/> or <see cref="Syncing"/>.</summary>
-    internal HubSpotCallBudget Budget => _provider.GetRequiredService<HubSpotCallBudget>();
-
-    /// <summary>The consultant sync, on a host from <see cref="Syncing"/>; dispose the host async after it.</summary>
-    internal ConsultantSync ConsultantSync =>
-        _provider.GetServices<IHostedService>().OfType<ConsultantSync>().Single();
 
     /// <summary>
     /// A host over the real registration with zero retry delay: the tests count attempts, and the backoff
@@ -120,79 +94,6 @@ internal sealed class HubSpotTestHost : IDisposable, IAsyncDisposable
         return new HubSpotTestHost(provider, handler);
     }
 
-    /// <summary>The upload as <c>AddHubSpotUpload</c> registers it over the transport; its processor is never started.</summary>
-    /// <param name="logger">Collects what the settlement logs.</param>
-    /// <param name="clock">What the settlement backs off on; the system clock by default.</param>
-    /// <param name="issues">Collects the issues the upload raises.</param>
-    /// <param name="consultants">The consultant table the owner lookup reads and writes; an empty one by default.</param>
-    internal static HubSpotTestHost Uploading(
-        RecordingHttpHandler handler,
-        RecordingLogger<ServiceBusSettlement> logger,
-        TimeProvider? clock = null,
-        RecordingIssueReporter? issues = null,
-        ScriptedFinoboConsultantRepository? consultants = null) =>
-        WithUpload(
-            handler,
-            graphSettings: [],
-            services => services
-                .AddSingleton<ILogger<ServiceBusSettlement>>(logger)
-                .AddSingleton(clock ?? TimeProvider.System)
-                .AddSingleton<IIssueReporter>(issues ?? new RecordingIssueReporter())
-                .AddSingleton<IFinoboConsultantRepository>(consultants ?? new ScriptedFinoboConsultantRepository()));
-
-    /// <summary>The upload as <c>AddHubSpotUpload</c> registers it with both Graph keys set, so with the consultant sync, never started.</summary>
-    /// <param name="scheduler">Lists the group's members.</param>
-    internal static HubSpotTestHost Syncing(
-        RecordingHttpHandler handler,
-        IMeetingScheduler scheduler,
-        ScriptedFinoboConsultantRepository consultants,
-        RecordingIssueReporter issues,
-        TimeProvider clock,
-        bool activateConsultants = false,
-        RecordingLogger<ConsultantSync>? logger = null) =>
-        WithUpload(
-            handler,
-            new Dictionary<string, string?>(StringComparer.Ordinal)
-            {
-                [$"{MeetingsGraphOptions.SectionName}:{nameof(MeetingsGraphOptions.ManagedIdentityClientId)}"] = "4b2f1c0e-5d6a-4e7b-8c9d-0a1b2c3d4e5f",
-                [$"{MeetingsGraphOptions.SectionName}:{nameof(MeetingsGraphOptions.ConsultantGroupId)}"] = "8f6c1e52-3a4b-4c7d-9e0f-112233445566",
-                [$"{MeetingsGraphOptions.SectionName}:{nameof(MeetingsGraphOptions.ActivateConsultants)}"] = activateConsultants.ToString(),
-            },
-            services => services
-                .AddSingleton<ILogger<ConsultantSync>>(logger ?? new RecordingLogger<ConsultantSync>())
-                .AddSingleton(scheduler)
-                .AddSingleton(clock)
-
-                // Scoped, as the application registers them, so a sync that takes either from the root fails here.
-                .AddScoped<IIssueReporter>(_ => issues)
-                .AddScoped<IFinoboConsultantRepository>(_ => consultants));
-
-    /// <summary>A host over <c>AddHubSpotUpload</c> with a test queue, <paramref name="graphSettings"/> and what <paramref name="register"/> adds first.</summary>
-    private static HubSpotTestHost WithUpload(
-        RecordingHttpHandler handler,
-        Dictionary<string, string?> graphSettings,
-        Action<IServiceCollection> register) =>
-        With(
-            handler,
-            register: services =>
-            {
-                register(services);
-
-                // Ahead of the upload's own, so the dead-letter purge resolves without a Sentry hub.
-                services.AddSingleton<ICronMonitor>(new RecordingCronMonitor());
-                services.AddHubSpotUpload(
-                    new ConfigurationBuilder()
-                        .AddInMemoryCollection(new Dictionary<string, string?>(graphSettings, StringComparer.Ordinal)
-                        {
-                            ["HubSpotUpload:ServiceBusNamespace"] = "sbns-test-platform-finobo.servicebus.windows.net",
-                            ["HubSpotUpload:QueueName"] = "sbq-hubspot-upload",
-                            ["HubSpotUpload:MaxDeliveryCount"] = MaxDeliveryCount.ToString(CultureInfo.InvariantCulture),
-                        })
-                        .Build(),
-                    new ScriptedCredential("token"),
-                    hubSpotTransportRegistered: true);
-            });
-
     /// <summary>A handler that names <paramref name="portalId"/> as the token's portal and answers every call the same way.</summary>
     internal static RecordingHttpHandler Answering(
         HttpStatusCode status,
@@ -219,6 +120,6 @@ internal sealed class HubSpotTestHost : IDisposable, IAsyncDisposable
     /// <summary>Disposes the container the transport came from.</summary>
     public void Dispose() => _provider.Dispose();
 
-    /// <summary>Disposes it async, as the Service Bus client behind <see cref="Processor"/> requires.</summary>
+    /// <summary>Disposes it async.</summary>
     public ValueTask DisposeAsync() => _provider.DisposeAsync();
 }

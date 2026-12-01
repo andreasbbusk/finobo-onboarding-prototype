@@ -1,14 +1,12 @@
 # AGENTS.md — packages/tokens
 
-Shared design tokens (CSS custom properties + JS exports) consumed by `ui`, web,
-and storybook.
+Shared design tokens (CSS custom properties + JS exports) consumed by `ui` and web.
 
 - Keep naming consistent and platform-agnostic.
 - This is the home for design **values**. Flag hardcoded colours, spacing, or
   type elsewhere that should become tokens here.
 - No business logic, no app/API imports.
-- WCAG 2.1 AA is the floor. Contrast and axe checks run through Storybook
-  addon-a11y in Vitest (`pnpm --filter @finobo/storybook test`).
+- WCAG 2.1 AA is the floor.
 
 ## Rules
 
@@ -23,10 +21,6 @@ Layout, sizing and the Tailwind scale are in
 
 ## Catalog
 
-Which surface gets which radius, and which type role maps to which size and
-weight, lives in Storybook — not here.
-
-- Shape: `apps/storybook/src/stories/Shape.stories.tsx`
-- Type: `apps/storybook/src/stories/Typography.stories.tsx`
-- Colour: `apps/storybook/src/stories/Colors.stories.tsx`
-- Values: `packages/tokens/src/tokens.css`
+The values are in `packages/tokens/src/tokens.css`. Which surface gets which radius, and which
+type role maps to which size and weight, follows from those values and from the `@finobo/ui`
+components that use them.

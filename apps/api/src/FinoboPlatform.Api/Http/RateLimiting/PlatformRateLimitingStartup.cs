@@ -35,7 +35,7 @@ public static partial class PlatformRateLimitingStartup
         app.UseRateLimiter();
     }
 
-    /// <summary>Mounts the limiter for the account and proof keys. Must run after authorization.</summary>
+    /// <summary>Mounts the limiter for the proof key. Must run after authorization.</summary>
     public static void UsePlatformAccountRateLimiting(this IApplicationBuilder app)
     {
         ArgumentNullException.ThrowIfNull(app);
@@ -90,13 +90,10 @@ public static partial class PlatformRateLimitingStartup
             });
 
     /// <summary>The client half of the bucket key.</summary>
-    /// <exception cref="UnauthorizedException">An account policy is on a route no session guard established a caller on.</exception>
     /// <exception cref="ForbiddenException">A proof policy is on a route no proof guard established a proof on.</exception>
     private static string ClientKey(HttpContext context, RateLimitKey key) => key switch
     {
         RateLimitKey.ClientIp => context.RequestServices.GetRequiredService<ClientIpResolver>().Resolve(context),
-        RateLimitKey.Account => context.RequestServices.GetRequiredService<IAuthContext>().Caller.User.Id
-            .ToString("D", CultureInfo.InvariantCulture),
         RateLimitKey.PhoneVerifiedProof => context.RequestServices.GetRequiredService<IPhoneVerifiedProofContext>()
             .Proof.Phone,
         _ => throw new ArgumentOutOfRangeException(nameof(key), key, "Unmapped rate limit key."),

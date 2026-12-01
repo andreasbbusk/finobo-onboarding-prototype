@@ -9,9 +9,6 @@ public enum ApiErrorCode
     /// <summary>400.</summary>
     BadRequest,
 
-    /// <summary>401. No usable credentials.</summary>
-    Unauthorized,
-
     /// <summary>403. Credentials that do not permit this.</summary>
     Forbidden,
 

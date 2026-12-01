@@ -1,10 +1,9 @@
 # Logging
 
 Structured JSON on stdout, written by the built-in `Microsoft.Extensions.Logging`
-JSON console formatter rather than Serilog: Container Apps ingests stdout into Log
-Analytics, which is where the lines are queried, and the built-in formatter puts the
-same shape there with one fewer dependency. Serilog gets added the day a concrete
-sink needs it, not before. The same lines also go to Sentry through OpenTelemetry,
+JSON console formatter rather than Serilog: the platform collects stdout, and the built-in
+formatter puts the same shape there with one fewer dependency. Serilog gets added the day a
+concrete sink needs it, not before. The same lines also go to Sentry through OpenTelemetry,
 scrubbed and without their scopes ([`sentry/logs.md`](sentry/logs.md)).
 
 ```mermaid
@@ -19,7 +18,7 @@ flowchart LR
     end
     Proxy --> Arrive
     Done --> Out["JSON console formatter<br/>stdout"]
-    Out --> LA[("Log Analytics")]
+    Out --> LA[("The host's log collector")]
 ```
 
 One middleware writes both lines: the arrival line, then a `Stopwatch` start, then
@@ -33,8 +32,7 @@ are `Information`, so the `Test` environment, whose catch-all level is `None`, d
 Named categories in `appsettings.json` still win there, so their `Warning` and above is written. `/health` is the one path that does not get them
 ([below](#the-health-check)).
 
-To read these lines in a deployed environment, use the `ApiLogs` workspace function
-([`bicep/README.md`](../../../../bicep/README.md#reading-the-logs)).
+Locally the lines are on the terminal that runs `dotnet run`. On a hosted API, read the platform's log stream.
 
 ## The fields
 
@@ -70,8 +68,8 @@ answers at all.
 
 An expected client error raises no Issue, so the place a 4xx trend is visible is **a
 structured warning line**: one per expected client error carrying `RequestId`,
-`StatusCode`, `ErrorCode`, `Method`, `Path` and the message. It reaches Log Analytics
-from stdout and Sentry's logs through the [scrubbing export](sentry/logs.md), so a 4xx
+`StatusCode`, `ErrorCode`, `Method`, `Path` and the message. It reaches stdout
+and Sentry's logs through the [scrubbing export](sentry/logs.md), so a 4xx
 trend is a query over `ErrorCode` in either. Our own failures stay at `Error` and keep
 their Sentry Issue.
 
@@ -94,14 +92,13 @@ The level is `Information` in every environment except `Test`, where it is `None
 `Microsoft.AspNetCore`: `Microsoft.EntityFrameworkCore`, `System.Net.Http`, `Polly` and
 `Sentry`. That removes EF Core's "Executed DbCommand" lines, the `HttpClient` start, send,
 receive and end lines, and the SDK's "Event '…' queued." lines. It keeps Polly's retry
-warnings. Measured on the Release build as Staging, startup went from 47 lines to 5, and
+warnings. Measured on the Release build, startup went from 47 lines to 5, and
 a 502 from a Raadtilbolig outage went from 22 lines to 7.
 
-`Microsoft.AspNetCore.DataProtection` goes to `Error`, in `appsettings.json` and in the
-Entra mail router's `EntraMailRouterLoggingStartup`, which sets its levels in code.
+`Microsoft.AspNetCore.DataProtection` goes to `Error`, in `appsettings.json`.
 Authentication registers Data Protection, which warns at every start that its new key is
-unencrypted and not persisted. Neither host protects anything with it, since every scheme
-verifies its token without it, so the warnings go and its errors still show.
+unencrypted and not persisted. The host protects nothing with it, since the proof cookie
+is verified without it, so the warnings go and its errors still show.
 
 **Debug is opened for one category at a time, through configuration.** A named category
 in `Logging:LogLevel` is more specific than the code's catch-all rule, so
@@ -150,13 +147,12 @@ rule added afterwards is the later of the two and wins, while configuration for 
   failure line. When live rates fail, the
   refinancing calculator logs one `Warning`, `Raadtilbolig rates unavailable, so the configured
   rate applies {Reason} {Status}`, and answers from the configured rate. It has no rate, amount
-  or property value ([the provider](../../reference/raadtilbolig.md#switch-and-fallback-per-environment)).
+  or property value ([the provider](../../reference/raadtilbolig.md#switch-and-fallback)).
 - `System.Console` is banned in `src/` by `Microsoft.CodeAnalysis.BannedApiAnalyzers`
   (`src/BannedSymbols.txt`, wired in `src/Directory.Build.props`) — the C# form of the
-  `console.*` ban in the `error-handling` skill. Console output is unstructured in Log
-  Analytics and skips every redaction the logging pipeline applies. Test projects are
+  `console.*` ban in the `error-handling` skill. Console output is unstructured and skips every redaction the logging pipeline applies. Test projects are
   deliberately out of scope.
 - An `ILogger<T>` category is the type's full name. Moving a type to another
   namespace silently renames the category on every log line it writes, so a saved
-  Log Analytics query or alert keyed on the old name stops matching, while build and
+  log query or alert keyed on the old name stops matching, while build and
   suite stay green.

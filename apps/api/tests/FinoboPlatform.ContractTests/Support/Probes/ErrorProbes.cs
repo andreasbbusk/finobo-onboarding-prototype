@@ -33,7 +33,6 @@ internal static class ErrorProbes
     internal static AppException ForCode(string wireCode) => wireCode switch
     {
         "bad_request" => new BadRequestException(ProbeMessage),
-        "unauthorized" => new UnauthorizedException(),
         "forbidden" => new ForbiddenException(),
         "not_found" => new NotFoundException(),
         "conflict" => new ConflictException(),

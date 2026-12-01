@@ -13,15 +13,14 @@ file with no namespace declaration presents nothing to report. The two top-level
 namespace gets through. Why plain `dotnet format` cannot fix one is in
 [the toolchain](toolchain.md#ide0130-and-dotnet-format).
 
-**Rule 2, folders group by concern.** A `Models/` folder under `Core/Identity/` would absorb its
-results and sessions and recreate the flat listing the concern folders replaced. `Failures/`,
-`Results/`, `Sessions/` and `Interfaces/` each answer a question a reader arrives with.
+**Rule 2, folders group by concern.** A `Models/` folder under `Core/Auth/` would absorb its
+proofs and contexts and recreate the flat listing the concern folders replaced. `Proofs/`,
+`Banks/` and `Interfaces/` each answer a question a reader arrives with.
 `Models/`, `Helpers/` and `Types/` answer none.
 
 **Rule 3, interfaces in an `Interfaces/` subfolder** of the folder they belong to, was René's
 call. One project-wide `Interfaces/` bucket would be rule 2's kind-grouping at project scale.
-`IIdentityProvider` sits in `Core/Identity/Interfaces/`, beside the session it returns and the
-failures it raises. Every interface in `src/` is in `Core` or `Calculator`, as the reference
+`IOtpAttemptStore` sits in `Core/Modules/Otp/Interfaces/`, beside the service that uses it. Every interface in `src/` is in `Core` or `Calculator`, as the reference
 rule predicts: `Core` owns the ports and `Infrastructure` implements them, and `Calculator`
 owns the interfaces its calculation steps vary by.
 
@@ -59,12 +58,11 @@ why-only rule governs inline `//` comments, not a short `<summary>`.
 ## The reference rule
 
 `Core` and `Infrastructure` stay host-agnostic so that a host other than ASP.NET Core can
-reference them unchanged. The schema runner and the service-token CLI already do. `Core` also
+reference them unchanged. The schema runner already does. `Core` also
 owns no persistence, so EF Core and Npgsql are forbidden there too.
 
-`src/` holds seven projects: `Api` and `EntraMailRouter`, the two hosts, over `Core` and
-`Infrastructure` (N5), the mail library `Email`, the engine `Calculator` (D183) and the temporary
-[`HubSpotUpload`](../shared/hubspot-upload.md), which only the API references. There is no
+`src/` holds four projects: the host `Api` over `Core` and `Infrastructure` (N5), and the engine
+`Calculator` (D183). There is no
 Application layer (N5), because for most modules that layer would be pass-through. There is no
 `Shared` project either: `Core` already is the layer every host shares (D98). `Calculator` is not
 a shared layer: it exists so the build fences the engine off from everything but `System.*`

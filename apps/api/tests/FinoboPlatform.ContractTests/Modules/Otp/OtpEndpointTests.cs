@@ -397,19 +397,6 @@ public sealed class OtpEndpointTests
     }
 
     [Fact]
-    public async Task Verify_accepts_a_plus_lead_address_that_create_account_refuses()
-    {
-        await using var host = await OtpApiHost.StartAsync();
-        var challenge = await IssueAsync(host);
-
-        using var response = await host.Client.SendAsync(
-            OtpApiHost.Post(VerifyPath, ContactBody(Code(host), PlusAddressCases.ForeignPlusAddress), challenge),
-            Cancellation);
-
-        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
-    }
-
-    [Fact]
     public async Task A_body_that_fails_validation_costs_no_attempt()
     {
         await using var host = await OtpApiHost.StartAsync();

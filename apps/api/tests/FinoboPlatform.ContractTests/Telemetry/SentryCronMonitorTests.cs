@@ -5,7 +5,6 @@ using FinoboPlatform.ContractTests.Support.Doubles;
 using FinoboPlatform.ContractTests.Support.Hosts;
 using FinoboPlatform.Core.Telemetry;
 using FinoboPlatform.Core.Telemetry.Interfaces;
-using FinoboPlatform.Infrastructure.Meetings;
 using FinoboPlatform.Infrastructure.Telemetry.Sentry;
 using Microsoft.Extensions.DependencyInjection;
 using Sentry.AspNetCore;
@@ -39,21 +38,6 @@ public sealed class SentryCronMonitorTests
         Assert.Equal(
             """{"schedule":{"type":"interval","value":1,"unit":"day"},"checkin_margin":120,"max_runtime":8}""",
             checkIns[0].GetProperty("monitor_config").GetRawText());
-    }
-
-    [Fact]
-    public async Task The_free_times_refresh_checks_in_on_its_quarter_hour_schedule()
-    {
-        var transport = new CapturingSentryTransport();
-        await using var host = await StartAsync("Production", transport);
-
-        await MonitorAsync(host, MeetingFreeTimesRefresh.Schedule, () => Task.FromResult(true));
-
-        // The runtime grows with the horizon, and a part of a minute rounds up so the limit never lands under it.
-        var maxRuntime = (int)Math.Ceiling(MeetingFreeTimesRefresh.Schedule.MaxRuntime.TotalMinutes);
-        Assert.Equal(
-            $$"""{"schedule":{"type":"interval","value":15,"unit":"minute"},"checkin_margin":5,"max_runtime":{{maxRuntime}}}""",
-            transport.Items("check_in")[0].GetProperty("monitor_config").GetRawText());
     }
 
     // A deploy or restart stops a run mid-way; left open, its check-in would be reported timed out.

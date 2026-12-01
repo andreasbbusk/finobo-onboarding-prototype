@@ -3,7 +3,6 @@ using Azure.Identity;
 using FinoboPlatform.Api.Configuration;
 using FinoboPlatform.Infrastructure.Persistence;
 using FinoboPlatform.Infrastructure.Persistence.Connection;
-using FinoboPlatform.Infrastructure.Persistence.Households;
 using FinoboPlatform.Infrastructure.Persistence.Scopes;
 
 namespace FinoboPlatform.Api.Database;
@@ -31,24 +30,13 @@ internal static class PlatformDatabaseStartup
 
         var credential = Credential(builder.Configuration, connectionString);
 
-        // Bind the one key, not the section: Get<HouseholdOptions>() would leave
-        // InviteTtl at TimeSpan.Zero whenever Household exists without that key.
-        var householdOptions = new HouseholdOptions();
-        if (builder.Configuration.GetValue<TimeSpan?>(
-                $"{HouseholdOptions.SectionName}:{nameof(HouseholdOptions.InviteTtl)}") is { } lifetime
-            && lifetime > TimeSpan.Zero)
-        {
-            householdOptions.InviteTtl = lifetime;
-        }
-
         // Development only, which is narrower than "not production" on purpose: every
         // other environment, Staging included, is a rehearsal for production and should
         // show the same bare 42501 production will.
         builder.Services.AddPlatformPersistence(
             connectionString,
             builder.Environment.IsDevelopment() ? ScopeTripwire.Armed : ScopeTripwire.Disarmed,
-            credential,
-            householdOptions);
+            credential);
 
         // Before the connected-role check, so a missing token is not reported as a failed connection.
         if (credential is not null)

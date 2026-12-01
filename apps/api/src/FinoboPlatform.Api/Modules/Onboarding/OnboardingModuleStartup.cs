@@ -1,19 +1,16 @@
-using FinoboPlatform.Api.Auth;
 using FinoboPlatform.Api.OpenApi;
 using FinoboPlatform.Api.Telemetry;
 using FinoboPlatform.Core.Auth.Interfaces;
-using FinoboPlatform.Core.Auth.PlusAddresses;
 using FinoboPlatform.Core.HubSpotUpload;
 using FinoboPlatform.Core.HubSpotUpload.Interfaces;
-using FinoboPlatform.Core.Modules.Auth;
 using FinoboPlatform.Core.Modules.Calculators.Interfaces;
+using FinoboPlatform.Core.Modules.Household;
 using FinoboPlatform.Core.Modules.Household.Interfaces;
 using FinoboPlatform.Core.Modules.Onboarding;
 using FinoboPlatform.Core.Modules.Onboarding.Banks;
 using FinoboPlatform.Core.Modules.Onboarding.Banks.Interfaces;
 using FinoboPlatform.Core.Modules.Onboarding.Interfaces;
 using FinoboPlatform.Core.Telemetry;
-using FinoboPlatform.Core.Telemetry.Interfaces;
 using FinoboPlatform.Infrastructure.HubSpot.Banks;
 using FinoboPlatform.Infrastructure.Telemetry.Sentry;
 using Microsoft.AspNetCore.OpenApi;
@@ -53,7 +50,6 @@ internal static class OnboardingModuleStartup
         builder.Services.AddPlatformIssueReporting();
         builder.Services.AddRequestAnalytics();
         builder.Services.AddPlatformCronMonitoring();
-        builder.AddPlatformPlusAddressPolicy();
 
         // TryAdd, so a real upload registered ahead of the module replaces the one that drops every lead.
         builder.Services.TryAddSingleton<IHubSpotUpload, NullHubSpotUpload>();
@@ -63,6 +59,9 @@ internal static class OnboardingModuleStartup
 
         // Factories because ValidateOnBuild resolves every visible implementation type, and the tenant
         // and store collaborators exist only where configured. See docs/api/reference/cross-cutting.md.
+        builder.Services.AddScoped<IHouseholdService>(scope => new HouseholdService(
+            scope.GetRequiredService<IHouseholdRepository>()));
+
         builder.Services.AddScoped(scope => new OnboardingCaseService(
             scope.GetRequiredService<IPersonProvisioner>(),
             scope.GetRequiredService<IOnboardingRepository>(),
@@ -75,15 +74,6 @@ internal static class OnboardingModuleStartup
             scope.GetRequiredService<TimeProvider>()));
 
         builder.Services.AddScoped(scope => new OnboardingService(
-            scope.GetRequiredService<Registration>(),
-            scope.GetRequiredService<IPersonProvisioner>(),
-            scope.GetRequiredService<IHouseholdService>(),
-            scope.GetRequiredService<PlusAddressPolicy>(),
-            scope.GetRequiredService<OnboardingCaseService>(),
-            scope.GetRequiredService<IOnboardingRepository>(),
-            scope.GetRequiredService<IOnboardingRecallRepository>(),
-            scope.GetRequiredService<ICalculatorRunner>(),
-            scope.GetRequiredService<IAnalyticsClient>(),
             scope.GetRequiredService<RequestAnalyticsService>(),
             scope.GetRequiredService<ILogger<OnboardingService>>()));
     }

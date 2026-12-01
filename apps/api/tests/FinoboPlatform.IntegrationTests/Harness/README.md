@@ -38,12 +38,8 @@ end. See
 | `PlatformGrants`, `PlatformPolicies`        | Take one grant or one policy away for one assertion         |
 | `PlatformSubject`, `PlatformSeeding`        | A subject owning one row in every table that has a policy   |
 | `PlatformPerson`                            | The pair of ids a subject carries: account and person        |
-| `ExpiredAuthFlows`                          | Writes and reads `platform.auth_flow` rows past the stores   |
-| `MailedInvites`                             | A live household invite through the port, with no mailer     |
 | `LiveOnboardingHost`                        | The real API host, wired to these containers                |
 | `RecordedRaadtilbolig`                      | Raadtilbolig at the socket: a token and M1's recorded rate quotes |
-| `HarnessTenant`, `HarnessRegistration`      | A tenant this assembly signs tokens for, and its registration port |
-| `UnreachableIdentityProvider`, `WrongCodeRegistration` | Identity ports that throw on any call, or refuse every code |
 | `PlatformScaffold`, `ScaffoldOutput`        | Re-runs the EF scaffold for the drift gate, and its output  |
 | `RepositoryLayout`                          | Finds the repository-relative paths the rest need            |
 
@@ -74,7 +70,7 @@ end. See
   grant fails the seeding rather than passing the test.
 - **`auth.users` is never written at all, and nothing needs it written.**
   `platform.person` carries no foreign key to it, so `NewPersonAsync` draws an account
-  id locally and makes the person row through the provisioner the API calls. Nothing in
+  id locally and makes the person row through the persistence provisioner. Nothing in
   the schema can tell that id from one an identity provider issued.
 
 The long version — the runner, the role model, the registry seam — is in

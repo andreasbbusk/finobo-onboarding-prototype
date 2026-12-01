@@ -7,8 +7,8 @@ using FinoboPlatform.Core.Modules.Onboarding.Registration;
 namespace FinoboPlatform.ContractTests.Support.Doubles;
 
 /// <summary>
-/// Stands in for the onboarding write functions, so no privileged write is refused here;
-/// <c>OnboardingCreateAccountTests</c> runs them against a real database.
+/// Stands in for the onboarding write functions, so no privileged write is refused here; the integration
+/// tests run them against a real database.
 /// </summary>
 internal sealed class ScriptedOnboardingRepository : IOnboardingRepository
 {
@@ -19,12 +19,6 @@ internal sealed class ScriptedOnboardingRepository : IOnboardingRepository
 
     /// <summary>The property id the session write answers with.</summary>
     internal Guid PropertyId { get; set; } = OnboardingApiHost.PropertyId;
-
-    /// <summary>Whether the contact write found a person row — false is its <c>P0002</c>.</summary>
-    internal bool ContactWritten { get; set; } = true;
-
-    /// <summary>Whether the completion stamp found a person row.</summary>
-    internal bool RegistrationCompleted { get; set; } = true;
 
     /// <summary>The step that throws <see cref="Failure"/> instead of answering.</summary>
     internal OnboardingWrite? FailsAt { get; set; }
@@ -47,24 +41,6 @@ internal sealed class ScriptedOnboardingRepository : IOnboardingRepository
 
     /// <summary>The loans the loan write was given.</summary>
     internal IReadOnlyList<OnboardingLoan>? Loans { get; private set; }
-
-    /// <summary>The contact the contact write was given.</summary>
-    internal OnboardingContact? Contact { get; private set; }
-
-    /// <summary>The consent provenance the contact write was given.</summary>
-    internal string? ConsentSource { get; private set; }
-
-    /// <summary>The row the address lookup answers with; null is a free address.</summary>
-    internal ExistingPerson? EmailHolder { get; set; }
-
-    public Task<ExistingPerson?> FindByEmailAsync(string email, CancellationToken cancellationToken) =>
-        Task.FromResult(EmailHolder);
-
-    public Task<ExistingPerson?> FindAsync(Guid personId, CancellationToken cancellationToken) =>
-        Task.FromResult<ExistingPerson?>(null);
-
-    public Task DeleteAbandonedAsync(Guid personId, string verifiedPhone, CancellationToken cancellationToken) =>
-        Task.CompletedTask;
 
     public async Task<int> DeleteUnclaimedCasesAsync(DateTimeOffset claimExpiredBefore, CancellationToken cancellationToken)
     {
@@ -104,21 +80,6 @@ internal sealed class ScriptedOnboardingRepository : IOnboardingRepository
 
         return Answer(OnboardingWrite.Loans, true);
     }
-
-    public Task<bool> SaveContactAsync(
-        Guid personId,
-        OnboardingContact contact,
-        string source,
-        CancellationToken cancellationToken)
-    {
-        Contact = contact;
-        ConsentSource = source;
-
-        return Answer(OnboardingWrite.Contact, ContactWritten);
-    }
-
-    public Task<bool> CompleteRegistrationAsync(Guid personId, CancellationToken cancellationToken) =>
-        Answer(OnboardingWrite.Completion, RegistrationCompleted);
 
     private Task<T> Answer<T>(OnboardingWrite write, T value)
     {

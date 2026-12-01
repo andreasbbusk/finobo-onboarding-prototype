@@ -12,6 +12,7 @@ import {
 } from '../fakes/homes/index.ts'
 import { expect } from '../fixtures/test.ts'
 import { BANKS } from '../stack/settings.ts'
+import { OTP_CODE } from '../stack/settings.ts'
 import type { JourneyContext, StepFillers } from './walk.ts'
 
 function pressContinue(page: Page): Promise<void> {
@@ -118,7 +119,7 @@ export const FILLERS = {
 
   '/onboarding/contact': async (context) => {
     await sendPhoneCode(context)
-    await codeField(context.page).fill(await context.sms.nextCode())
+    await codeField(context.page).fill(OTP_CODE)
   },
 
   '/onboarding/economic-check': async ({ page }) => {

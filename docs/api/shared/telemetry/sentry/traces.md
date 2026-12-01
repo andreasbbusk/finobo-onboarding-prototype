@@ -1,6 +1,6 @@
 # Traces
 
-The request spans of the API and the Entra mail router come from OpenTelemetry's ASP.NET Core
+The request spans of the API come from OpenTelemetry's ASP.NET Core
 instrumentation and go to Sentry's OTLP traces endpoint through `SentryTraceExporter`, which scrubs
 them on the batch export thread, so redaction never holds up a response. The Sentry SDK still owns
 errors, because Sentry builds Issues only from its own error events, and in each host `UseOtlp()`
@@ -16,33 +16,30 @@ flowchart LR
     Scrub -->|"no"| Drop["Dropped"]
 ```
 
-Both hosts call `AddPlatformTracing` in `TracingStartup`, which sets the resource, the sampler and
+The host calls `AddPlatformTracing` in `TracingStartup`, which sets the resource, the sampler and
 the exporter from the resolved Sentry options, registers `NoIncomingTraceContext`, and adds
 `TraceSampleRateProcessor`, which tags every span that starts its trace in the host with the
-host's `TracesSampleRate` and every span with a local parent with its parent's rate. Each host adds
+host's `TracesSampleRate` and every span with a local parent with its parent's rate. The host adds
 the ASP.NET Core instrumentation with its health filter, because `Infrastructure` may not reference
-ASP.NET Core, and decides which requests continue a trace: the API in `PlatformSentryStartup`, the
-router in `EntraMailRouterSentryStartup`.
+ASP.NET Core, and decides which requests continue a trace, in `PlatformSentryStartup`.
 
 | Setting | How |
 | ------- | --- |
 | Endpoint and auth | Derived from the DSN, as the SDK does: `{scheme}://{host}{path}/api/{project}/integration/otlp/v1/traces`, with `X-Sentry-Auth: sentry sentry_key={public key}`, on OTLP options the exporter owns. Without a DSN no exporter is added |
-| Sampling | Parent-based over `TracesSampleRate`, so a request from the web keeps the decision of the trace it arrived in. The router continues no trace, so it always decides at `TracesSampleRate` |
-| Sample rate on the span | `sentry.client_sample_rate`, which Sentry scales span counts by. `TraceSampleRateProcessor` in the shared setup gives every span that starts a trace in the process the host's `TracesSampleRate`: a request the host decided, which for the router is every request, a background job's call and a startup check. An API request that continues the web's trace takes the web's baggage `sentry-sample_rate` instead, since that is the probability its span was kept, and a web rate that is missing or outside (0, 1] leaves it unset. `TraceSampleRateProcessor` gives each HTTP call and database command its parent's rate, so a whole trace carries one rate |
-| `/health` | Filtered out by each host's instrumentation, so a probe is never recorded |
-| An incoming trace | In the API, `WebTracePropagator` reads `sentry-trace` and `baggage` through the SDK's `SentryPropagator`, and only when the request presents the proxy secret. The router reads no trace header, because Entra is its only caller. In both, `NoIncomingTraceContext` stops ASP.NET Core reading a `traceparent` |
-| An outgoing call | An `HttpClient` call carries no trace header. An Azure SDK call, such as a token request to Microsoft's identity endpoints, Key Vault or Service Bus, still sends `traceparent`, the trace id with no baggage ([outgoing calls](#outgoing-calls)) |
-| `service.name` | `finobo-api`, and `entra-mail-router` for the router |
+| Sampling | Parent-based over `TracesSampleRate`, so a request from the web keeps the decision of the trace it arrived in. |
+| Sample rate on the span | `sentry.client_sample_rate`, which Sentry scales span counts by. `TraceSampleRateProcessor` in the shared setup gives every span that starts a trace in the process the host's `TracesSampleRate`: a request the host decided, a background job's call and a startup check. An API request that continues the web's trace takes the web's baggage `sentry-sample_rate` instead, since that is the probability its span was kept, and a web rate that is missing or outside (0, 1] leaves it unset. `TraceSampleRateProcessor` gives each HTTP call and database command its parent's rate, so a whole trace carries one rate |
+| `/health` | Filtered out by the host's instrumentation, so a probe is never recorded |
+| An incoming trace | In the API, `WebTracePropagator` reads `sentry-trace` and `baggage` through the SDK's `SentryPropagator`, and only when the request presents the proxy secret. `NoIncomingTraceContext` stops ASP.NET Core reading a `traceparent` |
+| An outgoing call | An `HttpClient` call carries no trace header. An Azure SDK call, such as a token request to Microsoft's identity endpoints, still sends `traceparent`, the trace id with no baggage ([outgoing calls](#outgoing-calls)) |
+| `service.name` | `finobo-api` |
 
 **Only our web continues a trace.** Any other caller could force tracing with a sampled flag, which
 costs quota, suppress it with an unsampled one, or scale Sentry's span counts with its rate. So a
 request without the proxy secret starts a trace of its own at `TracesSampleRate`, whatever trace
-headers it carries, and `sentry.client_sample_rate` is ours. In every Azure environment, previews
-included, the web and the API read `TrustedProxy--Secret` from the environment's vault, and an API
-revision without it fails its startup check ([client IP](../../client-ip.md)). Locally the API trusts the
-web only when both set the same value, and the web sends the proxy secret only together with the client
-IP it reads from `X-Real-IP` or `X-Forwarded-For`. Locally no proxy sets either header, so a request
-the web sends without them starts a trace of its own instead of continuing the web's. A `sentry-trace` without the flag is not traced, where the SDK sampled it at
+headers it carries, and `sentry.client_sample_rate` is ours. The API trusts the
+web only when both set the same `TrustedProxy` secret ([client IP](../../client-ip.md)), and the web sends the proxy secret only together with the client
+IP it reads from `X-Forwarded-For`. Locally no proxy sets that header, so a request
+the web sends without it starts a trace of its own instead of continuing the web's. A `sentry-trace` without the flag is not traced, where the SDK sampled it at
 `TracesSampleRate`: OpenTelemetry has no deferred decision, so it reads as not sampled.
 
 **The scrub is the same rule set.** `SentrySpanScrubber` applies the rules to the span's name, every
@@ -71,23 +68,18 @@ environment, and nothing to the release, so the exporter writes `sentry.environm
 startup, because the SDK otherwise resolves it on the first event: `Sentry:Release`, then the
 `SENTRY_RELEASE` variable, each passed over when empty or whitespace, then the entry assembly's
 name, such as `FinoboPlatform.Api`. It never falls back to the SDK's `FinoboPlatform.Api@1.0.0+<sha>`,
-a semver release, which would stop the latest-release alert firing ([alerts](alerts.md)).
+a semver release, which Sentry would read as a release of its own.
 
 `SentryTraceExportTests` drives all of this through the real pipeline against a capturing OTLP
 handler, including the thread a scrub runs on; `SentrySpanScrubberTests` covers the name, the status
-description, the query, the trace state, repeated keys and arrays. `EntraMailRouterTraceExportTests`
-does the same for the router: a callout's span carries the router's own sample rate and starts its own
-trace whatever `traceparent` or `sentry-trace` it carries, `/health` leaves no span, the Issue for a
-code it could not mail carries
-the span's trace, and neither the code nor the recipient ships.
+description, the query, the trace state, repeated keys and arrays.
 
 ## Outgoing calls
 
-`AddPlatformTracing` adds `OutgoingCallTracing.AddPlatformOutgoingCalls` in both hosts, which records a
+`AddPlatformTracing` adds `OutgoingCallTracing.AddPlatformOutgoingCalls`, which records a
 span per HTTP call and per database command, each with its duration, through the same exporter and
-scrub. OpenTelemetry's HttpClient instrumentation covers every `HttpClient`, so Microsoft Graph,
-HubSpot, Raadtilbolig and its token endpoint, InMobile, Resend, the router's included, and Entra's
-native authentication all appear, and Npgsql's own `Npgsql` activity source covers every command, EF
+scrub. OpenTelemetry's HttpClient instrumentation covers every `HttpClient`, so HubSpot,
+Raadtilbolig and its token endpoint all appear, and Npgsql's own `Npgsql` activity source covers every command, EF
 Core's included. A call made outside a request, by a background job or a startup check, starts a trace
 of its own at `TracesSampleRate` and carries that rate. The Sentry SDK's own envelope sends are left out by the
 `X-Sentry-Auth` header they carry, since each would start a trace of its own.
@@ -106,9 +98,7 @@ nothing out of a trace. So the caller marks such a request with `UrlTemplate.Set
 instrumentation's enrich hook writes the template as `url.template` and puts it in `url.full` in
 place of the path and the query. Raadtilbolig's transport sets `/v3/autocomplete/{query}` and
 `/v3/bolig/{slug}`, and a HubSpot request with an id in its path sets `HubSpotRequest.PathTemplate`,
-as `crm/v3/objects/contacts/{id}` does. The Entra directory client's Graph pipeline ends in
-`AccountPathTemplateHandler`, which shows a call to one customer's account as `/v1.0/users/{id}`. The
-meetings' Graph paths carry a consultant's id and stay as sent. A new client whose paths carry such
+as `crm/v3/objects/contacts/{id}` does. A new client whose paths carry such
 data sets a template too.
 
 **SQL text ships, scrubbed like any string.** EF Core and the persistence seam pass every value as a
@@ -121,7 +111,7 @@ ship it wherever no rule recognises it.
 
 **Sentry filters more after the export.** Its default server-side data scrubbing replaces a span
 attribute's whole value when the value contains `auth`, in any case. So `url.full` for
-`auth.raadtilbolig.dk` or an Entra `oauth2` path and `url.path` `/auth/refresh` arrive as
+`auth.raadtilbolig.dk` arrives as
 `[Filtered]`, and so does the description Sentry builds from `url.full`. It
 does the same to a value holding `password`, `secret`, `passwd`, `apikey`, `credentials` or
 `private_key`, and its documented list also covers keys holding those words, `auth` or `token`. A
@@ -131,23 +121,12 @@ and `pii-redaction.cases.json` pins that.
 
 SQL is the exception. The project's Security & Privacy settings list two Safe Fields,
 `'db.query.text'` and `'db.query.text'.**`. A key that contains dots must be quoted in Sentry's
-selector syntax: the unquoted `db.query.text` was tried first and changed nothing. Since 2026-11-20
-about 10:20 UTC SQL arrives whole, including the `platform.person` SELECT and INSERT that name
-`auth_user_id`, and the span description Sentry derives from it is kept too (the last `[Filtered]`
-SQL span was 10:06:34 UTC, the first clear one 10:23 UTC). That is safe because this exporter's
+selector syntax: the unquoted `db.query.text` was tried first and changed nothing. SQL arrives whole, including the `platform.person` SELECT and INSERT that name
+`auth_user_id`, and the span description Sentry derives from it is kept too. That is safe because this exporter's
 scrub, in the paragraph above, still runs, and SQL carries parameters, not values.
 
-The full list of Safe Fields is those two plus `cause`, `graphMessage`, `GraphMessage` and `Reason`,
-added 2026-11-25. They carry Graph's message on consultant-side calls: the consultant sync issue's
-`extra.cause`, the unanswered-calendar log line's `GraphMessage` and the free times refresh's
-`Reason`. `graphMessage` no longer appears on an issue event, since the free times issue names only
-faults that come with no Graph message, while `GraphMessage` on the unanswered-calendar warning still
-carries it. Sentry's default scrubbing blanks a
-whole value that contains `auth`, so a message naming `Authorization_RequestDenied` arrived as
-`[Filtered]`. On a preview at 10:03 UTC that day, the same Graph 403 arrived whole in `cause` and
-`Reason`, after arriving as `[Filtered]` at 09:40. Our own scrub still runs on these keys
-project-wide. They are added by hand in Project Settings, Security & Privacy, Safe Fields, and are not
-in the repo.
+Our own scrub still runs on these keys project-wide. Safe Fields are set by hand in Sentry's Project
+Settings, Security & Privacy, and are not in the repo.
 
 **An `HttpClient` call carries no trace header.** Three things would put one on it, and each is
 turned off: `WebTracePropagator` injects nothing, though it still reads the web's `sentry-trace` and
@@ -155,12 +134,12 @@ turned off: `WebTracePropagator` injects nothing, though it still reads the web'
 `baggage`; and .NET's process-wide `DistributedContextPropagator.Current` is its own no-output
 propagator, which a handler built after `AddPlatformTracing` writes `traceparent` through. Otherwise a
 call made for a request that continues the web's trace would carry the web's trace id and its whole
-`baggage` to HubSpot, Graph, Raadtilbolig and InMobile.
+`baggage` to HubSpot and Raadtilbolig.
 
 An Azure SDK call still sends `traceparent`, the trace id and the call's span id with no baggage,
-because Azure.Core writes it itself: the token requests to Microsoft's identity endpoints, Key Vault
-and Service Bus. So does a handler built before `AddPlatformTracing`, such as Key Vault's shared
-transport, which keeps .NET's W3C propagator.
+because Azure.Core writes it itself: the token requests to Microsoft's identity endpoints, which only
+the passwordless database path makes. So does a handler built before `AddPlatformTracing`, which keeps
+.NET's W3C propagator.
 
 **`server.address` ships.** It names the host a call went to, so the personal `address` key pattern
 passes the one key that normalizes to exactly `serveraddress` and filters every other address key.
@@ -169,8 +148,7 @@ passes the one key that normalizes to exactly `serveraddress` and filters every 
 against Postgres and a Raadtilbolig on a loopback socket, and reads the exported trace: the database
 and provider spans are the request span's children, the provider's path is its template, and neither
 the address nor the query's email ships. Its contract-test namesake sends an envelope through the SDK's
-own transport and finds no span for it, and `EntraMailRouterTraceExportTests` finds the router's
-Resend call under its callout's span, with neither the code nor the recipient in the export. The
+own transport and finds no span for it. The
 integration test also continues the web's trace and finds no trace header on Raadtilbolig's token call,
 whose client keeps Sentry's handler, or on its housing call, whose client drops it.
 

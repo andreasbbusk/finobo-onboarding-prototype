@@ -1,7 +1,8 @@
 # address
 
 Danish address autocomplete, and what Raadtilbolig knows about the address the customer picked.
-Two endpoints, no session, and one third party on the critical path of onboarding.
+Two endpoints, no session, and one third party on the critical path of onboarding. In the prototype
+that third party is [a seeded stand-in](#seeded-mode).
 
 ```mermaid
 flowchart TD
@@ -39,6 +40,25 @@ characters. A search query may hold letters (accents included), digits, whitespa
 `` . , - ' ’ ‘ ´ ` – & ( ) ½ ``, and needs a letter or digit. An enrich slug, checked before the cache,
 may hold lowercase `a-z`, digits and hyphens, the alphabet every slug search returns is in, and needs a
 letter or digit.
+
+## Seeded mode
+
+`Raadtilbolig:Seeded=true` makes the prototype run with no provider credentials. `SeededRaadtilboligHandler`
+is the HTTP socket under both clients, and it answers three calls from the embedded
+`Raadtilbolig/Seed/homes.json`, five invented homes with their loans:
+
+| Call | The seeded answer |
+| --- | --- |
+| the Cognito token call (`/oauth2/token`) | a token valid for an hour |
+| `GET /v3/autocomplete/{query}` | a row per home whose address contains the typed text (case and repeated spaces ignored), or the provider's 404 when none does |
+| `GET /v3/bolig/{slug}` | the home with that slug as a `matched` answer, its loans on one `property` registry object, or 404 for an unknown slug |
+
+Everything above the socket runs as it does against the real provider: the token holder, the resilience
+pipeline, the transport, the mapper, the cache, the registered-loans rules and [the bank
+suggestion](#the-suggested-bank). A home is therefore found by typing part of its address, and its
+loans point at the seeded banks' CVRs where `development_banks.sql` lists them. The seeded Cognito
+settings replace the configured ones, so none is needed. `Seeded=false` with `Raadtilbolig:CognitoClientSecret`
+set calls the real provider; with neither, search answers 502.
 
 ## The Cognito token is held for the whole process
 
@@ -121,7 +141,7 @@ and the slug, which an error event may keep
 ([what an error event may keep](../shared/telemetry/sentry/pii-scrubber.md#what-an-error-event-may-keep)). A timeout, no connection and a 5xx are Råd til Bolig's outage
 and raise nothing beyond the adapter's log line, and a miss raises nothing. The service says beside the
 fallback whether the provider failed or missed, and only `POST /onboarding/calculate` reads it, for its
-[incomplete-facts warning](../shared/hubspot-upload.md#the-incomplete-facts-warning). Where neither the label
+incomplete-facts warning. Where neither the label
 nor the slug reads as an address the contract takes, enrich answers as before: 502 for a failure,
 404 for a miss. Search answers 502 for any failure. A 502 that is Råd til Bolig's outage raises no
 Issue ([the seam](../shared/telemetry/sentry/issues.md#the-4xx-versus-5xx-seam-and-the-one-thing-it-also-catches)).
@@ -130,11 +150,8 @@ When Tinglysning is down, `/v3/bolig` still answers 200 with the facts, `registr
 `error` that names the missing data. Enrich then answers 200 with the property as usual and
 `registeredLoans: []`. Every error code is read this way, and any loans sent beside one are dropped,
 since they may be incomplete. The answer is never stored, so the loans come back as soon as
-Tinglysning does, and until then each lookup calls Råd til Bolig again. `POST /onboarding/calculate`
-gets the same answer, so the facts still reach HubSpot. The adapter logs one `Warning` with the
-error code as `ProviderErrorCode` and nothing else, since the provider's message is its own text.
-The line reaches Log Analytics and Sentry's logs and raises no Issue: an outage at Tinglysning is
-not ours to act on, so nothing alerts on it.
+Tinglysning does, and until then each lookup calls Råd til Bolig again. The adapter reports the
+provider error code in a warning. A Tinglysning outage raises no Sentry Issue.
 
 ## The cache
 
@@ -147,8 +164,8 @@ and raises no Sentry Issue, because Postgres's `Detail` carries row values.
 
 A row also holds the provider's facts the contract does not publish: the public valuation and its
 year, the last purchase date and the construction year. The enrich response never carries them.
-`POST /onboarding/calculate` reads them by the slug the caller echoes, for the
-[HubSpot upload](../shared/hubspot-upload.md#the-mapping).
+`POST /onboarding/calculate` reads them by the slug the caller echoes and hands them to the upload port.
+The prototype's `NullHubSpotUpload` discards the submission.
 
 The row holds the registered loans too, and lives 30 days because of them. The property shares
 that lifetime rather than the row carrying a second expiry. A row stored without the loans is a
@@ -157,7 +174,7 @@ miss, so it is fetched again.
 ## The registered loans
 
 The enrich response carries `registeredLoans` beside `property` rather than inside it, because the
-client echoes `property` back into registration. The loans come from `/v3/bolig`'s
+client sends `property` and the selected loans separately to the calculation endpoint. The loans come from `/v3/bolig`'s
 `registry_objects[]`, and only from a `matched` answer's records of kind `property`, in the
 provider's order. An `unresolved` or `not_found` link may be another household's, so that answer
 publishes its facts with no loans and is stored like any other. An ideal share's, a cooperative's or
@@ -197,12 +214,12 @@ that refuses the key. The client also fills a null `interestRate` and a null or 
 
 A loan that does not bind, a rate sent as text for instance, fails the whole property answer as a
 shape that moved. `/address/enrich` then answers with the picked address alone, and
-`POST /onboarding/calculate` leaves the property facts out of the HubSpot upload.
+`POST /onboarding/calculate` leaves the property facts out of its upload submission.
 
 ## The suggested bank
 
 `suggestedBank` sits beside `registeredLoans`: the bank from
-[`GET /onboarding/banks`](onboarding.md#the-bank-list) the loans point to, as `{ name }`, so the web
+[`GET /onboarding/banks`](onboarding.md#get-onboardingbanks) the loans point to, as `{ name }`, so the web
 can preselect it, or `null`. It is worked out on every answer, a cached one included, from the loans
 and `platform.bank` as stored, and is never stored itself, because the bank list is replaced every day
 while a cache row lasts 30 days. Enrich never refreshes the list and never calls HubSpot.

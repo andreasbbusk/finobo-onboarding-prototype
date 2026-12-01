@@ -11,16 +11,13 @@ The stack:
 
 - A journey boots the real stack through `stack/` and never mocks a server function or an API
   call.
-- Two providers are faked, inMobile (SMS) and Raadtilbolig (address lookup), by one server in
-  `fakes/`. A new call to either gets a fake route, not a mock in the spec. The fake answers 501 to
-  a call it does not know, and that rule covers only providers whose base address points at it.
-- A fake's failure is keyed by its input (a Raadtilbolig home's `housingStatus`), never a switch on
-  the fake, because journeys share it in parallel.
-- The other providers are not faked. HubSpot, Resend, PostHog and the meetings calendar run as the
-  API's own stand-ins in `Test` (no keys), and Entra still points at the dev tenant from
-  `appsettings.json` (no onboarding call uses it). The bank list comes from HubSpot, which `Test`
-  lacks, so `stack/start-api.ts` inserts the banks from `settings.ts` into `platform.bank` at the
-  start of each run.
+- The API issues the fixed code from `stack/settings.ts`. Journeys submit the code through
+  the real OTP endpoint and check both wrong-code and successful verification.
+- The Raadtilbolig test server under `fakes/` supplies cases such as a failed lookup. Failures
+  are keyed by fixture input, so journeys can run in parallel. Unknown calls return 501.
+  The standalone demo's embedded homes are covered separately by the API unit tests.
+- The test database gets the schema and seed, then the fixture banks in `stack/settings.ts`
+  are refreshed for the run. Booking uses the API's stub scheduler.
 - Every journey runs in WebKit (`phone-webkit`), since most customers are on an iPhone. Chromium
   (`desktop`, `phone`) runs only the happy path, by `testMatch` in `playwright.config.ts`.
 - Journeys run against a plain-http build, which sets no `Secure` cookie or https-only header,
@@ -58,14 +55,14 @@ pnpm --filter @finobo/web test:e2e onboarding/             # one suite
 pnpm --filter @finobo/web test:e2e --project desktop --ui  # one project, watch it
 ```
 
-Each run removes the `finobo-e2e` compose project and its volume, then builds fresh. Ports
-(3100, 4101, 4102, 8522), Postgres and the fake are separate from the dev stack. Build output
+Each run removes the `finobo-e2e` compose project and its volume, then builds fresh. The ports in `stack/settings.ts`,
+Postgres and the fake are separate from the dev stack. Build output
 (`apps/api/**/bin`, `apps/web/.output`, `src/paraglide`) is shared with the checkout, so run from
 a worktree when a dev stack is up. Two e2e runs at once replace each other's database.
 
-The Postgres container stays up after the run so you can look inside it on port 8522; the next
+The Postgres container stays up after the run so you can look inside it on the test database port; the next
 run removes it. If a run says a port "is already used", a crashed run left a process behind.
-Find it with `lsof -i :4101` (or 3100, 4102) and stop that PID.
+Find it with `lsof -i :<port>` using the port in the error.
 
 ## Debug a failure
 

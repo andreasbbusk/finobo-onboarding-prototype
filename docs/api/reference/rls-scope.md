@@ -6,9 +6,8 @@ enforceable one-liner; what follows is why it holds and where it is easy to lose
 five types named below are `Infrastructure/Persistence/Scopes/`.
 
 Every unit of work runs inside exactly one `PlatformScope`: one transaction, one
-role, one identity. Outside a scope the connected role — `finobo_app` locally and in the
-harness, the API identity's own principal on Azure, carrying exactly the same two
-memberships — owns nothing and inherits nothing, so Postgres answers
+role, one identity. Outside a scope the connected role — `finobo_app` locally, in the
+harness and on a hosted database, carrying exactly the same two memberships — owns nothing and inherits nothing, so Postgres answers
 `42501 permission denied`.
 Fail-closed by construction rather than by discipline. `finobo_app` reaches rows only
 through the two roles below, and those two are named in the one policy per table that
@@ -19,13 +18,11 @@ connection from which the same mistake fails *open*. See
 | Factory | Role | Correct for |
 | ------- | ---- | ----------- |
 | `PlatformScopeFactory.ForUserAsync(authUserId, ct)` | `authenticated` | Everything acting as the signed-in person: their own `person` row, their consents, their onboarding recall. Every policy and the one column-level grant apply, and `auth.uid()` returns `authUserId` |
-| `PlatformScopeFactory.ForBackendAsync(ct)` | `service_role` | The `SECURITY DEFINER` RPCs and the cross-user tables: the address cache, the auth flows, the service tokens. No claims are set, so `auth.uid()` is null here, deliberately |
+| `PlatformScopeFactory.ForBackendAsync(ct)` | `service_role` | The `SECURITY DEFINER` RPCs and the cross-user tables: the address cache, the bank list, the onboarding case. No claims are set, so `auth.uid()` is null here, deliberately |
 
 Most repositories call `RunAsUserAsync` / `RunAsBackendAsync` — open the matching scope, run
-the work, commit — so the triad has one name. Four production adapters open `ForUserAsync` /
-`ForBackendAsync` directly instead: `PersonAccountLookup`, `PersonRevocationFloorReader` and
-`PersonContactLookup` hold the scope across a read then a decision, and `PersonProvisioner`
-does the same over a write. Tests hold the scope open the
+the work, commit — so the triad has one name. One production adapter opens `ForBackendAsync` directly instead:
+`PersonProvisioner`, which holds the scope across a write. Tests hold the scope open the
 same way.
 
 Each of those two has an overload taking a log delegate and a client message, and that
@@ -157,9 +154,9 @@ than returning a scope.
 ## Arming it is the host's choice, not Infrastructure's
 
 `ScopeTripwire.Armed` is wired in for the **Development** environment only, and
-for the tests that ask for it explicitly. Everything else — Staging included —
-gets `Disarmed`, because every non-Development environment is a rehearsal for
-production and should show the same bare `42501` production will. That answer
+for the tests that ask for it explicitly. Everything else — the `Prototype`
+environment included — gets `Disarmed`, so a hosted run shows the same bare
+`42501` a real deployment would. That answer
 also covers paths EF Core never sees.
 
 It is an **explicit argument** rather than an environment lookup inside Infrastructure,

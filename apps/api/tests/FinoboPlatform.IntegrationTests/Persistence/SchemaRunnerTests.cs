@@ -41,7 +41,7 @@ public sealed class SchemaRunnerTests(PlatformDatabaseFixture database)
 
     private const string AnonRoleSql = "select count(*) from pg_catalog.pg_roles where rolname = 'anon'";
 
-    private const string SeededTokensSql = "select count(*) from platform.service_token";
+    private const string SeededBanksSql = "select count(*) from platform.bank";
 
     // Complete and started, so a local API offers the stub's times.
     private const string SeededStubConsultantsSql = """
@@ -484,15 +484,15 @@ public sealed class SchemaRunnerTests(PlatformDatabaseFixture database)
         await using var probe = await NewDatabaseAsync("seed");
 
         await PlatformSchema.RunAsync(probe.ConnectionString, PlainRun, Cancellation);
-        var unseeded = await probe.ScalarAsync<long>(SeededTokensSql, Cancellation);
+        Assert.Equal(0L, await probe.ScalarAsync<long>(SeededBanksSql, Cancellation));
+        Assert.Equal(0L, await probe.ScalarAsync<long>(SeededStubConsultantsSql, Cancellation));
 
         await PlatformSchema.RunAsync(
             probe.ConnectionString,
             new MigratorCommand(SeedDevelopmentData: true, RuntimePrincipal: null),
             Cancellation);
 
-        Assert.Equal(0L, unseeded);
-        Assert.Equal(1L, await probe.ScalarAsync<long>(SeededTokensSql, Cancellation));
+        Assert.True(await probe.ScalarAsync<long>(SeededBanksSql, Cancellation) > 0);
         Assert.Equal(2L, await probe.ScalarAsync<long>(SeededStubConsultantsSql, Cancellation));
     }
 

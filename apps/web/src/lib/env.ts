@@ -2,8 +2,7 @@ import { z } from 'zod'
 
 // No `/api` mount point: the API publishes every path at the root (see `getApiBaseUrl`).
 const DEV_API_URL = 'http://localhost:4001'
-// The Caddy host (README, HTTPS dev domains). localhost:3000 still passes CSRF as a same-origin request.
-const DEV_WEB_APP_URL = 'https://app.finobo.dev'
+const DEV_WEB_APP_URL = 'http://localhost:3000'
 // This value must also be set as `TrustedProxy:Secret` in the API's
 // appsettings.Development.json, or the API ignores the forwarded client IP and rate-limits
 // this server's egress IP instead. The example settings file ships that key blank.

@@ -3,7 +3,6 @@ using FinoboPlatform.Calculator.Refinancing;
 using FinoboPlatform.Calculator.Refinancing.Inputs;
 using FinoboPlatform.Core.Modules.Calculators;
 using FinoboPlatform.Core.Modules.Calculators.Interfaces;
-using FinoboPlatform.Infrastructure.Persistence.Onboarding;
 using FinoboPlatform.Infrastructure.Persistence.Rpc;
 using FinoboPlatform.IntegrationTests.Harness;
 using FinoboPlatform.UnitTests.Support.Examples;
@@ -188,6 +187,15 @@ public sealed class CalculatorAuditRecomputeTests(PlatformDatabaseFixture databa
             .AsNoTracking()
             .SingleAsync(stored => stored.RunId == runId, Cancellation));
 
-        return OnboardingRecallRepository.FiguresOf(row);
+        return new RefinancingFigures
+        {
+            CurrentMonthlyPayment = row.CurrentMonthlyPayment,
+            NewMonthlyPayment = row.NewMonthlyPayment,
+            MonthlySavings = row.MonthlySavings,
+            YearlySavings = row.YearlySavings,
+            DebtReduction = row.DebtReduction,
+            FreeEquity = row.FreeEquity,
+            LoanToValue = row.LoanToValue,
+        };
     }
 }

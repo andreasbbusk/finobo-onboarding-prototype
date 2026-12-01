@@ -1,12 +1,9 @@
 using System.Text.Json;
 using FinoboPlatform.Calculator.Refinancing;
 using FinoboPlatform.Calculator.Refinancing.Inputs;
-using FinoboPlatform.Calculator.Refinancing.Summary;
 using FinoboPlatform.Core.Modules.Calculators;
 using FinoboPlatform.Core.Modules.Calculators.Interfaces;
 using FinoboPlatform.Core.Modules.Calculators.Refinancing;
-using FinoboPlatform.Core.Modules.Onboarding.Interfaces;
-using FinoboPlatform.Core.Modules.Onboarding.Recall;
 using FinoboPlatform.Infrastructure.Persistence.Rpc;
 using FinoboPlatform.IntegrationTests.Harness;
 using Microsoft.EntityFrameworkCore;
@@ -107,21 +104,6 @@ public sealed class CalculatorRepositoryTests(PlatformDatabaseFixture database)
             StringComparison.Ordinal);
     }
 
-    // The summary is another run's on purpose, so a recall that read the audit instead would show the run's figures.
-    [Fact]
-    public async Task Recall_serves_the_typed_rows_and_not_the_audit_beside_them()
-    {
-        var subject = await database.NewSubjectAsync(Cancellation);
-        var run = RunOver(subject.LoanIds);
-        var disagreeing = run with { Summary = RefinancingSummary.Of(Calculate(ExampleOneLoans[1..], postcode: 4672)) };
-
-        await PersistAsync(subject.PersonId, disagreeing, CalculatorKeys.Onboarding);
-        var served = (await RecalledAsync(subject.AuthUserId))?.Figures;
-
-        Assert.Equal(disagreeing.Figures, served);
-        Assert.NotEqual(run.Figures, served);
-    }
-
     [Fact]
     public async Task Resolves_the_callers_person_and_nothing_for_a_caller_with_none()
     {
@@ -170,15 +152,6 @@ public sealed class CalculatorRepositoryTests(PlatformDatabaseFixture database)
         CalculatedRun run,
         string calculatorKey = CalculatorKeys.Refinancing) =>
         RepositoryAsync(repository => repository.PersistRunAsync(personId, calculatorKey, run, Cancellation));
-
-    private async Task<OnboardingRecall?> RecalledAsync(Guid authUserId)
-    {
-        await using var services = database.Scope();
-
-        return await services.ServiceProvider
-            .GetRequiredService<IOnboardingRecallRepository>()
-            .FindRecallAsync(authUserId, Cancellation);
-    }
 
     /// <summary>
     /// The same refusal the repository absorbs, raised through the RPC so the exception

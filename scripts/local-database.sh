@@ -5,10 +5,10 @@
 set -euo pipefail
 
 readonly ROOT="$(cd "$(dirname "$0")/.." && pwd)"
-readonly COMPOSE_FILE=".devcontainer/docker-compose.yml"
+readonly COMPOSE_FILE="docker-compose.yml"
 # Same variables and defaults as the compose file, so this reaches the container it raises.
-readonly DATABASE_CONTAINER="${FINOBO_DB_CONTAINER:-finobo-postgres}"
-readonly DATABASE_PORT="${FINOBO_DB_PORT:-8422}"
+readonly DATABASE_CONTAINER="${PROTOTYPE_DB_CONTAINER:-prototype-postgres}"
+readonly DATABASE_PORT="${PROTOTYPE_DB_PORT:-8423}"
 readonly LOCAL_DATABASE="Host=127.0.0.1;Port=$DATABASE_PORT;Database=postgres;Username=postgres;Password=postgres"
 
 # Checked before the schema run, so a missing export fails fast.

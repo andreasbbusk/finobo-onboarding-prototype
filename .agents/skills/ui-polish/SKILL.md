@@ -8,9 +8,9 @@ description: Finobo's phone-first UI quality checklist. Use when building or rew
 ## When to use
 
 - TRIGGER when building or reworking a screen or a `@finobo/ui` component, or reviewing UI that "feels off", cheap or generic.
-- SKIP copy-only changes (`conversion-copy`), worst-case data (`break-ui`), layout sizing (`docs/design/layout.md`).
+- SKIP copy-only changes, worst-case data (`break-ui`), layout sizing (`docs/design/layout.md`).
 
-Check at 375px first (about 90% of traffic is mobile web), then widen. Sizing: [`docs/design/layout.md`](../../../docs/design/layout.md). Worst-case data: `break-ui`. Brand visuals: the `finobo-brand` visual-identity skill. Express every fix in Tailwind v4, `@finobo/ui` and `@finobo/tokens`; no second styling system.
+Check at 375px first (about 90% of traffic is mobile web), then widen. Sizing: [`docs/design/layout.md`](../../../docs/design/layout.md). Worst-case data: `break-ui`. Express every fix in Tailwind v4, `@finobo/ui` and `@finobo/tokens`; no second styling system.
 
 ## Speed
 
@@ -64,7 +64,7 @@ Check at 375px first (about 90% of traffic is mobile web), then widen. Sizing: [
 
 ## Craft
 
-- Nested radii are concentric: outer = inner + padding (`rounded-2xl` card around `rounded-xl` content with `p-4`). Buttons and chips use `rounded-pill`; surfaces take radius from the token catalogue (`apps/storybook/src/stories/Shape.stories.tsx`).
+- Nested radii are concentric: outer = inner + padding (`rounded-2xl` card around `rounded-xl` content with `p-4`). Buttons and chips use `rounded-pill`; surfaces take radius from `packages/tokens/src/tokens.css`.
 - `Icon` (currentColor, one stroke weight per surface) at `size-4`/`size-5`/`size-6`, coloured by CSS state.
 - Elevation from `shadow-*` tokens; borders for structure and state, not both on every card.
 

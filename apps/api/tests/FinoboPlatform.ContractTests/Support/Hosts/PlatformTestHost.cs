@@ -87,7 +87,7 @@ internal sealed class PlatformTestHost : IAsyncDisposable
     /// The policy both shared-policy probes opt into — the tightest one, so
     /// exhausting it costs the fewest requests.
     /// </summary>
-    internal static RateLimitPolicy SharedPolicy { get; } = RateLimits.ForgotPassword;
+    internal static RateLimitPolicy SharedPolicy { get; } = RateLimits.SubmitLead;
 
     private readonly WebApplication _app;
 

@@ -58,8 +58,8 @@ internal static partial class OnboardingEndpoints
     }
 
     /// <summary>
-    /// Maps the initial lead, the bank list, the fixed expenses estimate, the calculation, the registration pair, the
-    /// stored result and the economic-check answer.
+    /// Maps the initial lead, the bank list, the fixed expenses estimate, the calculation and the
+    /// economic-check answer.
     /// </summary>
     internal static void MapOnboardingEndpoints(this IEndpointRouteBuilder app)
     {
@@ -86,21 +86,6 @@ internal static partial class OnboardingEndpoints
             .WithName(OnboardingRoutes.CalculateRefinancingOperation)
             .RequireRateLimiting(RateLimits.OnboardingCalculation.Name)
             .RequirePhoneVerifiedProof();
-
-        onboarding.MapPost(OnboardingRoutes.CreateAccount, CreateAccountAsync)
-            .WithName(OnboardingRoutes.CreateAccountOperation)
-            .RequireRateLimiting(RateLimits.CreateAccount.Name)
-            .RequirePhoneVerifiedProof();
-
-        // Still no session; the proof's number was already matched to the case at create-account.
-        onboarding.MapPost(OnboardingRoutes.ConfirmAccount, ConfirmAccountAsync)
-            .WithName(OnboardingRoutes.ConfirmAccountOperation)
-            .RequireRateLimiting(RateLimits.ConfirmAccount.Name)
-            .RequirePhoneVerifiedProof();
-
-        onboarding.MapGet(OnboardingRoutes.Result, GetResultAsync)
-            .WithName(OnboardingRoutes.GetResultOperation)
-            .RequireAuth();
 
         onboarding.MapPost(OnboardingRoutes.EconomicCheck, AcceptEconomicCheckAsync)
             .WithName(OnboardingRoutes.AcceptEconomicCheckOperation)
@@ -318,57 +303,6 @@ internal static partial class OnboardingEndpoints
             [var type] => type,
             _ => FactsPropertyType.Mixed,
         };
-
-    // 202 with the flow id: no account exists until the mailed code comes back (D128, D185).
-    private static async Task<Accepted<CreateAccountResponse>> CreateAccountAsync(
-        CreateAccountRequest body,
-        IPhoneVerifiedProofContext proof,
-        OnboardingService onboarding,
-        CancellationToken cancellationToken)
-    {
-        ArgumentNullException.ThrowIfNull(body);
-        ArgumentNullException.ThrowIfNull(proof);
-
-        // Compared here: it relates two things this request carried, and the service is handed an already
-        // proved number. Ordinal, because both sides are canonical E.164.
-        if (!string.Equals(proof.Proof.Phone, body.Contact.Phone, StringComparison.Ordinal))
-        {
-            throw new BadRequestException(OnboardingMessages.PhoneProofMismatch);
-        }
-
-        var flowId = await onboarding
-            .CreateAccountAsync(body.ToRegistration(), cancellationToken);
-
-        // The contract publishes no Location header, and the string overload is the one
-        // that tolerates a null URI — the Uri overload throws on one.
-        return TypedResults.Accepted((string?)null, new CreateAccountResponse(flowId));
-    }
-
-    private static async Task<Created<ConfirmAccountResponse>> ConfirmAccountAsync(
-        ConfirmAccountRequest body,
-        OnboardingService onboarding,
-        CancellationToken cancellationToken)
-    {
-        ArgumentNullException.ThrowIfNull(body);
-        ArgumentNullException.ThrowIfNull(onboarding);
-
-        var granted = await onboarding
-            .ConfirmAccountAsync(body.FlowId, body.Code, cancellationToken);
-
-        return TypedResults.Created((string?)null, ConfirmAccountResponse.From(granted));
-    }
-
-    private static async Task<Ok<GetResultResponse>> GetResultAsync(
-        IAuthContext caller,
-        OnboardingService onboarding,
-        CancellationToken cancellationToken)
-    {
-        ArgumentNullException.ThrowIfNull(caller);
-
-        var recall = await onboarding.GetResultAsync(CallerId.Of(caller), cancellationToken);
-
-        return TypedResults.Ok(GetResultResponse.From(recall));
-    }
 
     /// <summary>Records the answer, and queues it for HubSpot under marketing consent when it came with the shown figure.</summary>
     private static async Task<NoContent> AcceptEconomicCheckAsync(

@@ -46,7 +46,7 @@ recorded as applied.
 | `finobo_definer` | `NOLOGIN` | owns every `SECURITY DEFINER` function |
 | `service_role` | `NOLOGIN NOINHERIT` | the backend scope |
 | `authenticated` | `NOLOGIN NOINHERIT` | the caller scope |
-| `finobo_app` | `LOGIN NOINHERIT` | what the API connects as locally, with `set true` memberships of the two scopes; on Azure the API identity holds the same memberships |
+| `finobo_app` | `LOGIN NOINHERIT` | what the API connects as, with `set true` memberships of the two scopes; a managed identity holds the same memberships where one is used |
 
 `anon` exists only while the scripts replay: the bootstrap creates it because the early
 scripts grant to it, and `20260930120000_drop_dead_objects_and_anon.sql` revokes those grants
@@ -55,9 +55,9 @@ something, since roles are cluster-wide.
 
 **No role in this model holds `BYPASSRLS`, and that is not an omission.** The attribute can only
 be created or granted by a role that already holds it, and the administrator the runner
-connects as does not: on Azure Database for PostgreSQL the Entra administrator, a managed
-identity registered as one and `azure_pg_admin` all have `rolbypassrls = f`. Only the password
-administrator login has it, and this platform keeps no database password.
+connects as does not. A managed Postgres such as Neon gives the runner a non-superuser owner with
+`CREATEROLE`: it can create roles and run `alter role finobo_app with password ...`, and it has
+`rolbypassrls = f`. The prototype runs the runner that way locally too.
 
 So the backend's reach past a caller's own rows is a **policy**, not an attribute. Every
 `platform` table carries `force row level security` and one permissive policy,
@@ -135,31 +135,25 @@ Two things the SQL may not do:
   one was for, and a trigger that repairs a schema hides the mistake that needed repairing.
 - **`drop schema … cascade`.**
 
-### A migration must work with the release running in prod
+### A migration must work with the release running
 
-**A script must leave the schema in a shape the release currently running in prod can still use.**
-A release migrates first and deploys the API second (`release-environment.yml`), so the old API
-runs on the new schema until the new revision serves. If the new revision fails to start, the
-previous revision keeps serving, on the new schema, and
-[rolling back](../../build-infra.md#rolling-back) puts an earlier release's code on it without
-migrating. There are real users, so none of those windows may break a request.
+**A script must leave the schema in a shape the release currently deployed can still use.**
+The schema is applied first and the API deployed second, so the old API runs on the new schema until
+the new build serves, and an earlier build put back runs on it without migrating. A hosted prototype
+database holds the testers' cases, so none of those windows may break a request.
 
-- **Add first, remove later.** A script adds tables, columns, functions and policies. Removing
-  what they replace is a later PR, merged only after the release that stopped using the old
-  shape is running in prod. A new check, unique index or narrower grant or policy on a table the
-  old code writes is a break too: add it only after the code stops doing what it forbids.
-- **Never edit an applied script. A change is a new script.** The runner journals by name and
-  never reruns one, so an edit reaches new databases and never prod. CI's `api-test` fails a pull
-  request into `staging` that edits, renames or deletes a script in `Sql/Bootstrap/` or
-  `Sql/Schema/` that its base already holds. A pull request into any other base, such as an
-  integration branch, is not checked, since that branch holds scripts no persistent database has
-  run; the ship PR into `staging` is. In a native GitHub stack the base is the trunk, so a slice
-  is checked and a script added by a lower, unmerged layer counts as applied: edit it there.
+- **Add first, remove later.** A script adds tables, columns, functions and policies. Removing what
+  they replace is a later change, made only after the build that stopped using the old shape is
+  deployed. A new check, unique index or narrower grant or policy on a table the old code writes is a
+  break too: add it only after the code stops doing what it forbids.
+- **Never edit an applied script. A change is a new script.** The runner journals by name and never
+  reruns one, so an edit reaches new databases and never one already migrated. Nothing checks this
+  for you.
 - **The hardening and the role-model assertion run on every release**, and are not journalled, so
   a change to them follows the same rule: no tightening the running release cannot take.
-- **A rename or a type change takes three PRs.** The first adds the new name or type, and the code
+- **A rename or a type change takes three changes.** The first adds the new name or type, and the code
   writes both and still reads the old. The second copies the existing rows across and moves the
-  reads; it merges only once the release running in prod writes both, so no row written in between
+  reads; it ships only once the deployed build writes both, so no row written in between
   is missed. The third drops the old one, once nothing running reads or writes it.
 - **A new `not null` column needs a default**, so the old code's inserts still succeed.
 - **A replaced function (`create or replace`) keeps its signature and result shape.** A new shape
@@ -184,10 +178,10 @@ against the other.
 
 ```bash
 dotnet run --project tools/FinoboPlatform.Migrator -- --seed
-dotnet run --project tools/FinoboPlatform.Migrator -- --grant-principal id-dev-platform-api
+dotnet run --project tools/FinoboPlatform.Migrator -- --grant-principal <managed identity login>
 ```
 
-`--seed` applies the development data, one service token and complete rows for the stub scheduler's two consultants,
+`--seed` applies the seed data, the bank list and complete rows for the stub scheduler's two consultants,
 and is never on by default.
 `--grant-principal` gives a login the memberships `finobo_app` holds (`inherit false, set true`
 on both scopes). It runs **after** the phases, because the roles it grants are the bootstrap's,
@@ -224,5 +218,5 @@ passes 120 code lines or a third unjournalled phase appears.
 The managed-identity path cannot run without an Azure server: `EntraDatabaseToken` is
 unit-tested against a scripted credential, `MigratorSettings` against a scripted environment,
 and the `pgaadauth` branch against stand-in functions in one probe database playing `postgres`.
-A real token, a principal Azure registered, and the grant order on an empty cluster are proved
-by the deployments: the migrations job has run this path against dev and staging.
+A real token, a principal Azure registered, and the grant order on an empty cluster are not proved
+here: the prototype's databases log in with a password.

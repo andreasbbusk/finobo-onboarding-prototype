@@ -1,14 +1,14 @@
 # HubSpot transport
 
-One hand-written HTTP client for every call the API makes to HubSpot. The lead upload and
-onboarding's bank list go through it, so timeouts, retries, error handling and the portal check exist
+One hand-written HTTP client for every call the API makes to HubSpot. Onboarding's bank list goes
+through it, so timeouts, retries, error handling and the portal check exist
 once. HubSpot ships no .NET SDK, so this is a typed `HttpClient` in `Infrastructure/HubSpot/`, shaped
 like the RådtilBolig client.
 
 A call with no token never reaches the guard: the branch is taken once, at wiring time. `PlatformHubSpotStartup` (called from `Program.cs`)
 binds the `HubSpot` section, sets `LogWhenUnconfigured` from the host environment, and hands the
 options to `AddPlatformHubSpot`. It returns whether it registered the transport that reaches
-HubSpot, which the upload reads to decide whether to start. A second registration is a no-op
+HubSpot. A second registration is a no-op
 that returns false: a second pipeline would nest one guard inside another, and the inner one waits
 on the outer's gate until the deadline.
 
@@ -16,16 +16,14 @@ on the outer's gate until the deadline.
 
 | Setting | Meaning |
 | ------- | ------- |
-| `HubSpot--AccessToken` | Vault secret, bound as `HubSpot:AccessToken`. Its scopes are listed in `bicep/README.md`, including `oauth`, which the portal check needs |
+| `HubSpot:AccessToken` | The private-app token. Unset in the prototype, so every call fails as `NotConfigured`. It needs `oauth` for the portal check |
 | `HubSpot:PortalId` | The portal the token must belong to |
 | `HubSpot:CalculatorEventName` | Per-portal calculator event. The event is skipped while its name is unset |
 | `HubSpot:AttemptTimeout`, `TotalTimeout`, `MaxRetryAttempts`, `RetryDelay` | 5 s, 15 s, 1, 1 s |
 | `HubSpot:MaxResponseBytes` | 1 MB, the most of any response body downloaded |
 | `HubSpot:BaseAddress` | `https://api.hubapi.com/`. The startup check requires https |
 
-`bicep/api.bicep` sets the portal. Local, dev, previews and staging all point at the sandbox
-`149544227`, so beta leads never reach sales. Prod points at `144844872`. The guard still refuses
-every call until the vault token belongs to that portal.
+`HubSpot:PortalId` names the portal the token must belong to. The prototype sets no token.
 
 With no token, a stand-in replaces the socket handler, so nothing reaches the network. Development
 and Test use `LoggingHubSpotHandler`, which logs the method and operation name. Every other
@@ -38,8 +36,7 @@ because `dotnet build` boots the host without secrets.
 Before the first call, `HubSpotPortalGuard` reads `account-info/2026-03/details` and compares its
 `portalId` with `HubSpot:PortalId`. It fails closed: a mismatch, a non-2xx (a 403 where the key
 lacks `oauth`), a body with no `portalId`, or an unset `HubSpot:PortalId` refuses the call without
-sending it. That keeps a key minted for production from writing there from an environment
-configured for the sandbox. Only a confirmed answer is cached for the process. A failed check is
+sending it. That keeps a key minted for one portal from writing to another. Only a confirmed answer is cached for the process. A failed check is
 not, so the next call retries it. The configured id is trimmed before the comparison.
 
 Neither the token nor the confirmed portal is ever refreshed: both are read once per process, so a
@@ -85,24 +82,11 @@ resolves off the API root, so the bearer token cannot leave HubSpot's host.
 
 | Operation | Caller | Path | Scope |
 | --- | --- | --- | --- |
-| `properties.get` | [`onboarding`](../modules/onboarding.md#the-bank-list) | `crm/properties/2026-03/contacts/beregner_voksen_1_nuvaerende_bank` | `crm.objects.contacts.read`, one of the many HubSpot's 2026-03 spec accepts |
-| `contacts.search` | [upload](hubspot-upload.md#receiving) | `crm/v3/objects/contacts/search` | `crm.objects.contacts.read` |
-| `contacts.create` | [upload](hubspot-upload.md#receiving) | `crm/v3/objects/contacts` | `crm.objects.contacts.write` |
-| `contacts.update` | [upload](hubspot-upload.md#receiving) | `crm/v3/objects/contacts/{id}` | `crm.objects.contacts.write` |
-| `meetings.upsert` | [upload](hubspot-upload.md#receiving) | `crm/v3/objects/meetings/batch/upsert` | `crm.objects.contacts.write` |
-| `meetings.associate` | [upload](hubspot-upload.md#receiving) | `crm/v4/objects/meetings/{id}/associations/default/contacts/{id}` | `crm.objects.contacts.write` |
-| `owners.lookup` | [the consultant sync](../modules/meetings.md#the-consultant-table) | `crm/v3/owners/?email={mail}&limit=1` | `crm.objects.owners.read` |
-
-HubSpot's spec names `crm.objects.contacts.write` for the two meeting calls. Whether the API's own key carries
-everything they need is unverified until a booking on a preview writes to the sandbox. A missing scope answers
-`403`, which the upload treats as transient on a write: it retries for about 31 minutes, holding the contact's
-later writes, then dead-letters the write. A `403` on `owners.lookup` raises the consultant sync's issue, and
-the next day's run asks again ([the consultant table](../modules/meetings.md#the-consultant-table)).
+| `properties.get` | [`onboarding`](../modules/onboarding.md#get-onboardingbanks) | `crm/properties/2026-03/contacts/beregner_voksen_1_nuvaerende_bank` | `crm.objects.contacts.read`, one of the many HubSpot's 2026-03 spec accepts |
 
 ## Adding a call
 
-Add one file, or one folder, per call group in `Infrastructure/HubSpot/`. The upload's own calls live in
-`FinoboPlatform.HubSpotUpload` instead, so they are deleted with it. It describes each call as a
+Add one file, or one folder, per call group in `Infrastructure/HubSpot/`. It describes each call as a
 `HubSpotRequest` (identifier-free operation name, method, already-escaped path and body) and calls
 `HubSpotTransport.SendAsync<T>` or `SendAsync`. Register it with one DI line. Do not call
 `AddPlatformHubSpot` again.

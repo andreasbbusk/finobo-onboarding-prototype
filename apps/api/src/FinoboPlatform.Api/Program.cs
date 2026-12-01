@@ -1,6 +1,5 @@
 using FinoboPlatform.Api;
 using FinoboPlatform.Api.Auth;
-using FinoboPlatform.Api.Configuration;
 using FinoboPlatform.Api.Database;
 using FinoboPlatform.Api.Errors;
 using FinoboPlatform.Api.Http.RateLimiting;
@@ -8,29 +7,20 @@ using FinoboPlatform.Api.Http.RequestBodyLimit;
 using FinoboPlatform.Api.Http.TrustedProxy;
 using FinoboPlatform.Api.HubSpot;
 using FinoboPlatform.Api.Modules.Address;
-using FinoboPlatform.Api.Modules.Auth;
 using FinoboPlatform.Api.Modules.Calculators;
-using FinoboPlatform.Api.Modules.Dashboard;
-using FinoboPlatform.Api.Modules.Household;
 using FinoboPlatform.Api.Modules.Meetings;
 using FinoboPlatform.Api.Modules.Onboarding;
 using FinoboPlatform.Api.Modules.Otp;
-using FinoboPlatform.Api.Modules.Person;
-using FinoboPlatform.Api.Modules.Stub;
 using FinoboPlatform.Api.OpenApi;
 using FinoboPlatform.Api.OpenApi.RequestValidation;
 using FinoboPlatform.Api.Sms;
 using FinoboPlatform.Api.Telemetry;
 using FinoboPlatform.Api.Telemetry.Logging;
 using FinoboPlatform.Api.Telemetry.Sentry;
-using FinoboPlatform.HubSpotUpload;
 
 var builder = WebApplication.CreateBuilder(args);
 
-// Configuration first: later calls bind their sections as they run.
-builder.AddPlatformConfiguration();
-
-// Logging next: it clears the default providers, and Sentry adds one of its own that
+// Logging first: it clears the default providers, and Sentry adds one of its own that
 // has to survive. Beyond that, only a TryAdd replacement has to precede the module it
 // replaces — see docs/api/shared/README.md.
 builder.AddPlatformLogging();
@@ -45,22 +35,13 @@ builder.AddPlatformRequestValidation();
 builder.AddPlatformIdentity();
 var databaseRegistered = builder.AddPlatformDatabase();
 builder.AddPlatformSms();
-var hubSpotTransportRegistered = builder.AddPlatformHubSpot();
+builder.AddPlatformHubSpot();
 
-// Before the OTP, onboarding and meetings modules, so the upload's TryAdd wins over their TryAdd null.
-builder.Services.AddHubSpotUpload(
-    builder.Configuration,
-    PlatformAzureCredential.ForHost(builder.Configuration),
-    hubSpotTransportRegistered);
-builder.AddAuthModule();
-builder.AddPersonModule();
 builder.AddOtpModule();
 builder.AddCalculatorsModule();
 builder.AddOnboardingModule(databaseRegistered);
 builder.AddAddressModule();
-builder.AddDashboardModule();
 builder.AddMeetingsModule();
-builder.AddHouseholdModule();
 
 var app = builder.Build();
 
@@ -78,16 +59,10 @@ app.MapGet(HealthRoute.Path, () => TypedResults.Ok(new HealthResponse("ok")))
     .WithName("getHealth")
     .WithTags("health");
 
-app.MapAuthEndpoints();
-app.MapPersonEndpoints();
 app.MapOtpEndpoints();
 app.MapAddressEndpoints();
 app.MapOnboardingEndpoints();
-app.MapCalculatorsEndpoints();
-app.MapDashboardEndpoints();
 app.MapMeetingsEndpoints();
-app.MapHouseholdEndpoints();
-app.MapStubEndpoints();
 
 // Last: it claims every route the real endpoints did not, which is also how a known
 // path reached with the wrong method gets the 404 envelope instead of a bare 405.

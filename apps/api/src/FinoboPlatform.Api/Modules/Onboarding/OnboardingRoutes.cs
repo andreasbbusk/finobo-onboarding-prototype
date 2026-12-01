@@ -12,14 +12,8 @@ internal static class OnboardingRoutes
     /// <summary>The OpenAPI tag every route here carries.</summary>
     internal const string Tag = "onboarding";
 
-    /// <summary>The pre-account case, persisted and its registration opened.</summary>
-    internal const string CreateAccount = "/create-account";
 
-    /// <summary>Redemption of the code that registration mailed.</summary>
-    internal const string ConfirmAccount = "/confirm-account";
 
-    /// <summary>The caller's stored calculator figures.</summary>
-    internal const string Result = "/result";
 
     /// <summary>The caller's answer to the economic check.</summary>
     internal const string EconomicCheck = "/economic-check";
@@ -36,14 +30,8 @@ internal static class OnboardingRoutes
     /// <summary>A household's typical fixed monthly expenses.</summary>
     internal const string FixedExpensesEstimate = "/fixed-expenses-estimate";
 
-    /// <summary>Operation id for <c>POST /onboarding/create-account</c>.</summary>
-    internal const string CreateAccountOperation = "createAccount";
 
-    /// <summary>Operation id for <c>POST /onboarding/confirm-account</c>.</summary>
-    internal const string ConfirmAccountOperation = "confirmAccount";
 
-    /// <summary>Operation id for <c>GET /onboarding/result</c>.</summary>
-    internal const string GetResultOperation = "getResult";
 
     /// <summary>Operation id for <c>POST /onboarding/economic-check</c>.</summary>
     internal const string AcceptEconomicCheckOperation = "acceptEconomicCheck";

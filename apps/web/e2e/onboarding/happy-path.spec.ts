@@ -35,9 +35,8 @@ async function bookATime(page: Page): Promise<string> {
 test('a homeowner with a fully registered home books a call from their result', async ({
   page,
   customer,
-  sms,
 }) => {
-  await walkOnboarding({ page, customer, sms, home: 'complete' })
+  await walkOnboarding({ page, customer, home: 'complete' })
 
   for (const row of [
     m.onboarding_result_row_payment(),

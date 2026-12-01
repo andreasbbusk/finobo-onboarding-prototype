@@ -8,7 +8,7 @@ things that belong to none of them.
 | Feature | Where its reference lives |
 | ------- | ------------------------- |
 | The error envelope, the codes, `details`, and what the framework does not do for you | [`errors.md`](../shared/errors.md) |
-| Auth guards, the service-token credential, the null-object identity | [`auth-guards.md`](../shared/auth-guards.md) |
+| The auth guard: the phone-verified proof policy | [`auth-guards.md`](../shared/auth-guards.md) |
 | Rate limiting, the policies, decision N7 | [`rate-limiting.md`](../shared/rate-limiting.md) |
 | The request-body limit | [`shared/README.md`](../shared/README.md#the-request-body-limit) |
 | The trusted-proxy client IP and the spoofing hole | [`client-ip.md`](../shared/client-ip.md) |

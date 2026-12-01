@@ -14,11 +14,6 @@ public sealed class LayeringTests
 
     private static readonly string[] Host = ["Microsoft.AspNetCore"];
 
-    private static readonly string[] SiblingsAndPersistence =
-        ["FinoboPlatform.Api", "FinoboPlatform.Infrastructure", "Microsoft.EntityFrameworkCore", "Npgsql"];
-
-    private static readonly string[] ApiAndHost = ["FinoboPlatform.Api", "Microsoft.AspNetCore"];
-
     private static readonly string[] SystemAssemblies = ["System."];
 
     [Fact]
@@ -46,36 +41,6 @@ public sealed class LayeringTests
     {
         var offenders = AssemblyReferenceAssertions.ReferencesMatching(
             typeof(Infrastructure.InfrastructureAssembly).Assembly,
-            Host);
-
-        Assert.Empty(offenders);
-    }
-
-    [Fact]
-    public void Email_references_neither_the_api_nor_infrastructure_nor_persistence()
-    {
-        var offenders = AssemblyReferenceAssertions.ReferencesMatching(
-            typeof(global::FinoboPlatform.Email.EmailAssembly).Assembly,
-            SiblingsAndPersistence);
-
-        Assert.Empty(offenders);
-    }
-
-    [Fact]
-    public void HubSpotUpload_references_neither_the_api_nor_the_web_host()
-    {
-        var offenders = AssemblyReferenceAssertions.ReferencesMatching(
-            typeof(global::FinoboPlatform.HubSpotUpload.HubSpotUploadStartup).Assembly,
-            ApiAndHost);
-
-        Assert.Empty(offenders);
-    }
-
-    [Fact]
-    public void Tools_does_not_reference_the_web_host()
-    {
-        var offenders = AssemblyReferenceAssertions.ReferencesMatching(
-            typeof(Tools.ToolsAssembly).Assembly,
             Host);
 
         Assert.Empty(offenders);

@@ -186,7 +186,11 @@ test('.claude/skills is the one symlink bridge and lint-staged skips every track
   )
 })
 
-test('the three MCP configs must declare the same servers', () => {
+test('when MCP configs are present, all three must declare the same servers', () => {
+  assert.deepEqual(
+    checkMcp([], () => assert.fail('no config should be read')),
+    [],
+  )
   const json = (...names) =>
     JSON.stringify({ mcpServers: Object.fromEntries(names.map((n) => [n, {}])) })
   const tree = {

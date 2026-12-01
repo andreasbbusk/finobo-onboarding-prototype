@@ -3,8 +3,7 @@ using FinoboPlatform.Core.Auth.Proofs;
 namespace FinoboPlatform.Core.Auth.Interfaces;
 
 /// <summary>
-/// The pre-account half of a request's identity. Separate from <see cref="IAuthContext"/>
-/// because a pre-account caller has a verified phone and no account at all.
+/// A request's identity: the caller has a verified phone and no account.
 /// </summary>
 public interface IPhoneVerifiedProofContext
 {

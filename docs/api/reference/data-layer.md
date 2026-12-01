@@ -10,23 +10,17 @@ never relax the reference rule) are in [`apps/api/src/AGENTS.md`](../../../apps/
 | [The RLS scope](rls-scope.md) | writing a query or a repository: which role it runs as, and why a forgotten scope is loud |
 | [The integration harness](integration-harness.md) | changing a role grant, or how a test reaches the database |
 | [The schema runner](schema-migrations.md) | adding a SQL script, or changing the role model |
-| [Database access](../../setup/database-access.md) | opening a session on dev or staging yourself |
 
 ## Connecting
 
-The connection string comes from configuration; the pool settings do not. In Azure,
-`bicep/api.bicep` sets it as `ConnectionStrings__Platform` for every environment (D182). A pull
-request preview's names dev's `platform`, or its own `platform_pr<N>` when its schema differs from
-staging's (D195). It holds no password, so it is
-not a vault secret, and the API's vault provider skips a copy left in an environment's vault, which
-would otherwise win as the last configuration source.
-`Persistence/Connection/PlatformConnection.cs` is the only place `UseNpgsql` is called and the
+The connection string comes from configuration (`ConnectionStrings__Platform`); the pool settings do
+not. `Persistence/Connection/PlatformConnection.cs` is the only place `UseNpgsql` is called and the
 only place the effective connection string is built, so DI, the design-time factory and the
-test harness all get the same settings. Dev, staging and prod each have an Azure Database for
-PostgreSQL flexible server.
+test harness all get the same settings. The prototype's string names the `finobo_app` role with a
+password, on the local container or a hosted Postgres such as Neon:
 
 ```
-Host=psql-dev-platform-finobo.postgres.database.azure.com;Database=platform;Username=id-dev-platform-api;SSL Mode=VerifyFull
+Host=127.0.0.1;Port=8423;Database=postgres;Username=finobo_app;Password=…
 ```
 
 | Setting | Value | Why |
@@ -45,50 +39,11 @@ rejects it, so this connection is built for session mode only.
 
 ### Where the pool ceiling comes from
 
-Both servers run `Standard_B1ms`, where `max_connections` is **50** and Azure reserves 15 for
-replication and monitoring (`reserved_connections` 5 and `superuser_reserved_connections` 10 on both,
-read from the servers;
-[limits](https://learn.microsoft.com/en-us/azure/postgresql/configure-maintain/concepts-limits)
-says the reservation can change, so re-read it before raising anything here).
-
-The API runs one replica in every environment (René, 2026-10-15). A deploy or platform
-maintenance still runs two for a moment: Container Apps keeps the old revision serving until the
-new one is ready
-([zero-downtime deployment](https://learn.microsoft.com/en-us/azure/container-apps/revisions#zero-downtime-deployment)),
-and starts a replacement replica before maintenance moves traffic
-([scale definition](https://learn.microsoft.com/en-us/azure/container-apps/scale-app#scale-definition)).
-The budget counts both.
-
-Staging, and prod until its server is sized:
-
-| | | Why |
-| ---: | --- | --- |
-| **35** | user connections | `Standard_B1ms`: 50 total, less the 15 Azure reserves |
-| **−2** | the migration job | DbUp applies one script at a time on `platform`, and the runtime-principal grant opens one more connection on `postgres` |
-| **−3** | human sessions | the `Platform Developers` group (D93), during an investigation |
-| **30** | left for the API | |
-| **÷2** | replicas | the one replica, and a second during a deploy or platform maintenance |
-| **15** | per replica | |
-
-Dev's server also carries up to five pull request previews with an API of their own (D195), each
-API one replica. Most use dev's `platform`; a preview whose schema differs from staging's has a
-database of its own. A web-only preview has no API and holds no connection:
-
-| | | Why |
-| ---: | --- | --- |
-| **35** | user connections | as above |
-| **−2** | dev's migration job | as above |
-| **−3** | human sessions | as above |
-| **−6** | dev's API | two replicas during a deploy or platform maintenance, × 3 |
-| **24** | left for previews | |
-| **÷3** | per preview API | its one replica |
-| **8** | preview APIs that fit | `preview-deploy.yml` refuses a sixth, which leaves 9 connections spare |
-
-The spare 9 cover what the check cannot stop: a preview API's second revision while a push
-redeploys it or during platform maintenance, its own database's migration (2) while its API still
-runs, and a sixth preview API when two pull requests pass the check at once. They are why the
-pool stays at 3 although dev's bare arithmetic allows 4. It is one constant for every environment,
-so staging's 15 goes unused.
+The ceiling is 3 because Finobo's platform budgeted its tightest database server that way: a
+`Standard_B1ms` allows 50 connections, 15 are reserved, the schema runner and human sessions take 5,
+and the rest is split across the replicas that can overlap during a deploy. A hosted free-tier
+Postgres has a connection limit of its own, so check it before raising the constant. The API runs one
+replica.
 
 **One in-flight request holds one connection.** `PlatformScopeFactory` is scoped, and every
 repository opens its scope on the context the container already handed out, so nothing opens
@@ -99,29 +54,21 @@ and memory but no connections. A replica scaled to zero holds nothing, and an id
 connections back after Npgsql's idle lifetime (300 s by default), because the minimum pool size
 is 0.
 
-Staging and prod could take more, but no decision has been made. The levers:
-
-| Lever | Effect |
-| --- | --- |
-| a pool size per environment | staging and prod get 15 while dev keeps 3; the constant becomes a choice by environment |
-| fewer previews on dev | raises dev's bound: 6 at three previews, 10 at one |
-| move off `Standard_B1ms` | every larger SKU allows at least 414 user connections, and the ceiling stops binding |
-
-Until one is chosen, the pool stays at 3. Past the ceiling Postgres answers
-`FATAL: sorry, too many clients already`, which is a 500 rather than a wait.
+Past the server's ceiling Postgres answers `FATAL: sorry, too many clients already`, which is a 500
+rather than a wait.
 
 ## Authenticating
 
 **A `ConnectionStrings:Platform` with no password authenticates with an Entra access token;
-one with a password is opened exactly as written.** There is no configuration key for the
+one with a password is opened exactly as written, which is what the prototype does.** There is no configuration key for the
 choice: the absence of the password is the choice, so a connection string cannot say one thing
 while a flag says another. A token login always runs `SSL Mode=VerifyFull`, whatever the string
 says, because `Require` checks no hostname and a bearer token would go to whichever server
 answered.
 
 The token comes from `DefaultAzureCredential`, built by
-`Api/Configuration/PlatformAzureCredential.cs`, the same credential and the same
-`AZURE_CLIENT_ID` the Key Vault provider uses: a container carries one identity.
+`Api/Configuration/PlatformAzureCredential.cs`, with the identity `AZURE_CLIENT_ID` names. The prototype
+connects with a password and never takes this path.
 `ManagedIdentityDataSource` presents it through Npgsql's periodic password provider, and
 `PlatformConnection.TokenAuthenticated` applies the pool settings and the session-pooling
 assertions to it first, so the token path is not a way around them.
@@ -173,16 +120,13 @@ Infrastructure. **A port whose only implementation is a query is registered with
 not with the module that owns the port.** Each implementation opens a `PlatformScope` in every
 method, so it exists exactly where a database does; registered with its module, it would put a
 descriptor in the container on hosts with no connection string. `IPersonDirectory` is
-registered here rather than with the auth guards for the same reason.
+registered here rather than with the auth guard for the same reason.
 
 - **The token data source is a singleton the container builds, and the context resolves it.**
   `AddDbContext`'s options callback asks the provider for it, so the container owns it and
   disposes it, stopping the renewal timer, when the host stops.
   `PlatformPersistenceStartupTests` holds this. The registration is absent on the password
   path.
-- **The service-token store is registered as the verification half only**; mint, revoke and
-  list are bound only by `AddServiceTokenAdministration`
-  ([service tokens](../shared/service-tokens.md)).
 - **`TimeProvider` goes in through `TryAdd`**, so the stamps this layer writes come from a
   substitutable clock, and a host that wired identity first keeps its instance.
 

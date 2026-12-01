@@ -13,14 +13,14 @@ an endpoint.
 | [Contract enforcement](contract-enforcement.md) | making architecture rule 6 hold on a new endpoint, request side and response side |
 
 The client half (orval, the generated Zod schemas, the typed client, the emitted route
-constants and the CI gates) has its rules in
+constants and the drift checks) has its rules in
 [`packages/api-contracts/AGENTS.md`](../../../packages/api-contracts/AGENTS.md) and its reasoning
 in [the client half](#the-client-half-packagesapi-contracts) below. It depends on
 `openapi.json` only, and it needs two things from every endpoint that nothing else enforces:
 **an operation's `operationId` is the name of its route constant** (`getHealth` becomes
-`GET_HEALTH_ROUTE`, so an endpoint that wants `ME_ROUTE` declares `operationId: "me"`), and a
-spec change is a **gated** diff, so a `dotnet build` that leaves `openapi.json` uncommitted fails
-CI.
+`GET_HEALTH_ROUTE`, so an endpoint that wants `SEARCH_ADDRESS_ROUTE` declares
+`operationId: "searchAddress"`), and a spec change is a **checked** diff: commit the
+`openapi.json` that `dotnet build` rewrites.
 
 ## `openapi.json` is a committed build artifact
 
@@ -37,13 +37,13 @@ same bytes. The emitter produces **OpenAPI 3.1.1**, whose schemas are JSON Schem
 is why `JsonSchema.Net` is the validator: 2020-12 is its native dialect, where NJsonSchema and
 Newtonsoft.Json.Schema centre on draft-07.
 
-**The drift gate is a byte diff, not a test.** `dotnet build` rewrites the file, so
+**The drift check is a byte diff, not a test.** `dotnet build` rewrites the file, so
 `OpenApiDocumentTests.Committed_document_describes_the_running_application` passes by
 construction once a build has run in the same tree; what it catches is an artifact that was
-hand-edited or never regenerated. The gate that catches a contract change nobody committed is
-`git diff --exit-code apps/api/openapi.json` after a build, in the CI job.
+hand-edited or never regenerated. What catches a contract change nobody committed is
+`git diff --exit-code apps/api/openapi.json` after a build.
 
-**That "by construction" also traps anyone mutating the document to see whether a gate bites.**
+**That "by construction" also traps anyone mutating the document to see whether a check bites.**
 `dotnet build && dotnet test` regenerates `openapi.json` before the assertion runs, so a
 deliberately stale spec repairs itself and the test passes for the wrong reason. A stale-spec
 experiment has to run under **`dotnet test --no-build`** to mean anything.
@@ -71,7 +71,7 @@ An endpoint that is genuinely not part of the described API opts out with
 - **A hand-edit does not survive an incremental build.** The generator's own target declares a
   cache file under `obj/` as its output, not `openapi.json`, so on its own it reports itself up
   to date after the artifact was edited or deleted, and a generator that has started failing is
-  invisible to every warm local build while cold CI fails on it.
+  invisible to every warm local build while a cold build fails on it.
   `_InvalidateOpenApiCacheWhenDocumentChanged` in the csproj puts the document back in the
   incremental graph: a document newer than the cache, or missing, deletes the cache and the
   next build regenerates it.
@@ -108,7 +108,7 @@ flowchart LR
 ```
 
 `pnpm --filter @finobo/api-contracts generate` runs orval, then the constant emitters, then
-prettier over both output trees — prettier last, so the format gate and the drift gate agree on
+prettier over both output trees — prettier last, so the format check and the drift check agree on
 the bytes instead of fighting over them the way they would over `apps/api/openapi.json`.
 
 **Orval, not kubb.** When the generator was chosen, kubb 5 dropped every numeric
@@ -128,15 +128,14 @@ optional-and-nullable — only because `apps/api` declares the first non-nullabl
 second nullable, and declares neither with the C# `required` modifier. The response
 schemas keep every key required for the mirror-image reason.
 [Schema emission](schema-emission.md) has the matrix. **That does not generalise to every
-rule.** Where the rule is one JSON Schema cannot express — a `.trim()` on the person and
-phone fields is the example — no generated schema carries it whatever the DTO declares, and
-the .NET side is the authority: `UpdatePersonRequest` trims in the setter before validating.
+rule.** Where the rule is one JSON Schema cannot express — a `.trim()` on the phone
+field is the example — no generated schema carries it whatever the DTO declares, and
+the .NET side is the authority: the DTO trims in the setter before validating.
 
 **Zod schemas, not types only.** Types-only generation would silently delete
 validation from a fintech funnel. The numeric bounds, `.email`, `.regex` and length
 rules are what `apps/web`'s form and server-function parse sites check, and `apps/web`
-parses the session-bearing responses (registration, password change and reset, email
-change, refresh) through `generated/zod`. None of that survives a types-only run.
+parses the responses it reads through `generated/zod`. None of that survives a types-only run.
 `apiFetch` itself does `return json as T`.
 
 ### Route constants (decision N11)
@@ -144,7 +143,7 @@ change, refresh) through `generated/zod`. None of that survives a types-only run
 Orval emits URL builder functions, not constants, so `scripts/emit-route-constants.ts`
 derives `generated/routes.ts` from `openapi.json`. The emitted module has **no
 imports**, so importing a constant never pulls the API client in behind it, and
-`/person/consents/{type}` is rewritten to `/person/consents/:type`, the shape a client
+a path parameter such as `{type}` is rewritten to `:type`, the shape a client
 builds URLs with. No `apps/web` code imports a route constant from either set yet —
 `configure-transport.ts` matches its public paths as string prefixes.
 
@@ -156,18 +155,3 @@ JSON Schema has no keyword for a per-category count, so the API publishes
 `generated/loan-limits.ts`, keyed by the category's wire value. Orval ignores the extension, so no
 generated schema enforces it. The emitter refuses a document with no table or with two that
 differ.
-
-### How the breaking-change gate picks its base
-
-The breaking-change gate checks out `github.event.pull_request.base.sha` — the
-commit the merge ref was built on — not `github.base_ref`. In a native stack
-GitHub sets `base_ref` to the stack trunk for branch protection, but `base.sha`
-still points at the layer directly below; comparing against the trunk would
-re-run every break from lower layers on every PR above. Standalone pull requests
-behave the same: `base.sha` is the base branch tip the merge ref used.
-
-The gate compares against an **empty document** when that base has no
-`apps/api/openapi.json` — which is true of the branch that introduces it, and of
-any base predating it. That direction is the harmless one: findings are only
-raised for operations present in the base, so an empty base reads as "everything
-is new", never as "everything was removed".

@@ -16,7 +16,6 @@ using FinoboPlatform.Core.Modules.Calculators;
 using FinoboPlatform.Core.Modules.Loans;
 using FinoboPlatform.Core.Modules.Onboarding;
 using FinoboPlatform.Core.Modules.Onboarding.Registration;
-using FinoboPlatform.HubSpotUpload.Writes;
 using FinoboPlatform.UnitTests.Support.Examples;
 using Xunit;
 using static FinoboPlatform.ContractTests.Support.RefinancingCalculatorAnswers;
@@ -755,10 +754,6 @@ public sealed partial class OnboardingCalculationTests
 
     /// <summary>The request carrying the phone-verified proof cookie.</summary>
     private static HttpRequestMessage Proved(string body) => OnboardingApiHost.Proved(HttpMethod.Post, CalculatePath, body);
-
-    /// <summary>The contact properties the one queued calculation writes to HubSpot.</summary>
-    private static IReadOnlyDictionary<string, string> QueuedProperties(OnboardingApiHost host) =>
-        CalculationWrite.From(Assert.Single(host.HubSpotUpload.Calculations)).Properties;
 
     /// <summary>
     /// Sends the request and disposes it only afterwards: disposed earlier, its content goes with it

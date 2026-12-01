@@ -1,7 +1,6 @@
 using System.Collections.ObjectModel;
 using System.Text.Json.Nodes;
 using FinoboPlatform.Api;
-using FinoboPlatform.Api.Configuration;
 using FinoboPlatform.Api.OpenApi;
 using FinoboPlatform.Api.OpenApi.Document;
 using Microsoft.AspNetCore.Hosting;
@@ -102,9 +101,6 @@ internal sealed class PlatformApiHost : IAsyncDisposable
         string environmentName)
     {
         builder.UseEnvironment(environmentName);
-
-        // Blanked so an exported KeyVault__Uri cannot fail this suite; UseSetting outranks the environment.
-        builder.UseSetting(PlatformConfigurationStartup.VaultAddressKey, string.Empty);
 
         // Blanked because the factory reads the source project's appsettings.Development.json, whose DSN is the developer's real one.
         builder.UseSetting("Sentry:Dsn", string.Empty);

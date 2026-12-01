@@ -8,7 +8,7 @@ and the rate limiter partitions on it.
 ```mermaid
 flowchart TD
     Browser["Browser"] --> Web["apps/web adds x-finobo-client-ip<br/>plus x-finobo-proxy-secret"]
-    Web --> Ingress["Container Apps ingress<br/>appends X-Forwarded-For"]
+    Web --> Ingress["The host's ingress, if any<br/>appends X-Forwarded-For"]
     Direct["Direct caller, no secret"] --> Ingress
     Ingress --> Fwd["UseForwardedHeaders: rewrites the connection IP<br/>only from TrustedProxy:KnownNetworks"]
     Fwd --> Resolve["ClientIpResolver.Resolve"]
@@ -31,19 +31,14 @@ forwarded `x-finobo-client-ip` over that connection address, and only the shared
 negative branch ends in the same place: the connection IP, with no error and no log line. The same
 secret decides whether a request may continue the web's trace ([traces](telemetry/sentry/traces.md)).
 
-**Every environment trusts loopback and nothing else.** `bicep/api.bicep` sets
-`TrustedProxy__KnownNetworks__0` to `127.0.0.1/32` for the API in dev, staging, prod and every
-preview, and leaves `ForwardLimit` at 1. A direct call to a preview's API showed
-`::ffff:127.0.0.1` as the connection address: the ingress reaches the container over IPv4
-loopback, which Kestrel's dual-mode socket reports IPv4-mapped. The middleware maps such an
-address back to IPv4 before it matches `KnownNetworks`. So a direct caller, Bruno for one, is
-keyed on the address the ingress appended as the rightmost `X-Forwarded-For` entry, and an entry
-the caller wrote to the left of it is never read. The web calls the API by app name. What was
-measured on dev is only that the ingress log's `XForwardedFor` column is empty for those calls
-([`bicep/README.md`](../../../bicep/README.md)). Neither the header the API receives nor the
-connection address was measured. Inferred: the API finds no entry to rewrite, so the connection
-address stays loopback. Either way the signed header decides whenever its secret matches, as
-before.
+**No network is trusted unless `KnownNetworks` names it.** The default is empty, so the prototype
+ignores `X-Forwarded-For` and keeps the connection IP. That is the right setting locally, where the web
+connects directly. Behind a hosting platform's reverse proxy (the planned App Service) every request
+would otherwise arrive from the proxy's address; set `TrustedProxy__KnownNetworks__0` to the proxy's
+range and leave `ForwardLimit` at 1. The signed `x-finobo-client-ip` header decides whenever its
+secret matches, whatever the network rule says, so the rate limiter still keys on the end user.
+The middleware maps an IPv4-mapped IPv6 connection address (`::ffff:127.0.0.1`) back to IPv4 before it
+matches `KnownNetworks`.
 
 ## The files
 
@@ -53,7 +48,6 @@ before.
 | `Api/Http/PlatformHeaders.cs` | the two header names, kept in step with `packages/api-contracts` |
 | `Api/Http/TrustedProxy/TrustedProxyOptions.cs` | `Secret`, `KnownNetworks`, `ForwardLimit`, bound from `TrustedProxy` |
 | `Api/Http/TrustedProxy/PlatformTrustedProxyStartup.cs` | derives `ForwardedHeadersOptions` and mounts the middleware, first in `PlatformPipeline` |
-| `bicep/api.bicep` | trusts the ingress's loopback hop, in every environment |
 | `Core/Security/SecretComparer.cs` | constant-time secret comparison |
 | `ContractTests/Http/ClientIpResolutionTests.cs` | which address wins, per branch, paired positive and negative |
 | `ContractTests/Http/ForwardedHeadersSpoofingTests.cs` | that `X-Forwarded-For` is honoured only from a known network, and only its rightmost entry |
@@ -65,7 +59,7 @@ before.
   `KnownIPNetworks` are empty, and then honours the header from any caller. So the
   unconfigured case sets `ForwardedHeaders.None`, which closes the hole a client could use to
   spoof its own address past the rate limiter. The framework's default loopback proxy is
-  cleared for the same reason, so loopback is trusted only where `api.bicep` names it.
+  cleared for the same reason, so a network is trusted only where `KnownNetworks` names it.
 - **The forwarded value must parse as one address.** A list, an IPv4 `ip:port` or `unknown`
   falls back to the connection IP. A bracketed IPv6 with a port, `[2001:db8::1]:443`, parses as
   `2001:db8::1`, and a zone such as `fe80::1%25` is kept. The key is the normalised form, so
@@ -73,18 +67,11 @@ before.
   `203.0.113.9`. `IPAddress.TryParse` also takes the classful shorthands
   `123` (`0.0.0.123`) and `1.2.3` (`1.2.0.3`). That is harmless once the web forwards the
   ingress's entry, and `ClientIpResolutionTests` pins it.
-- **If the ingress stops connecting over loopback, direct callers fall back to the connection
-  address.** The rule then matches nothing, which is the safe direction. Why the hop is loopback
-  is inferred, not documented: peer-to-peer encryption is on, and Microsoft says the receiver
-  decrypts the ingress's traffic, which fits a proxy inside the replica.
-- **Another app in the environment might choose its own address.** Whether an `X-Forwarded-For`
-  sent on a by-name call reaches the API unchanged is not measured. Every app in the environment
-  is ours, and the web sends none.
-- **The web forwards the last `X-Forwarded-For` entry of its own request.** The web's ingress
+- **The web forwards the last `X-Forwarded-For` entry of its own request.** A proxy in front of the web
   appends the address it saw there, and keeps any entry the browser sent to the left of it.
-  `X-Real-IP` is not set by the ingress, so it is the browser's to choose and the web ignores it.
+  `X-Real-IP` is the browser's to choose, so the web ignores it.
 - **A secret mismatch falls back silently, by design.** Rotating the secret needs a
-  coordinated web and API deploy, and during the skew the two halves disagree. A resolver that
+  coordinated web and API restart, and during the skew the two halves disagree. A resolver that
   threw would turn a routine rotation into an outage; degraded bucketing is the intended
   failure mode.
 - **A repeated header falls back too.** A duplicated `x-finobo-client-ip` is the shape a

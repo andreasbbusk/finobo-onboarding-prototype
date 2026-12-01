@@ -4,6 +4,7 @@ using FinoboPlatform.Core.Modules.Calculators.Refinancing.Interfaces;
 using FinoboPlatform.Infrastructure.Calculators;
 using FinoboPlatform.Infrastructure.Http;
 using FinoboPlatform.Infrastructure.Raadtilbolig.Rates;
+using FinoboPlatform.Infrastructure.Raadtilbolig.Seed;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
 using Microsoft.Extensions.Http.Resilience;
@@ -29,6 +30,14 @@ public static class RaadtilboligStartup
         ArgumentNullException.ThrowIfNull(services);
         ArgumentNullException.ThrowIfNull(options);
 
+        if (options.Seeded)
+        {
+            // Settings the seeded Cognito accepts, so the token holder runs as it does against the real one.
+            options.CognitoTokenUrl = SeededRaadtilboligHandler.TokenUrl;
+            options.CognitoClientId = "seeded";
+            options.CognitoClientSecret = "seeded";
+        }
+
         HttpRetryConfiguration.RequireRetryCountPollyAccepts(
             options.MaxRetryAttempts,
             $"{nameof(RaadtilboligOptions)}.{nameof(RaadtilboligOptions.MaxRetryAttempts)}");
@@ -48,16 +57,24 @@ public static class RaadtilboligStartup
             provider.GetRequiredService<TimeProvider>()));
 
         // The token call's deadline is its HttpClient.Timeout, which unlike a pipeline timeout spans buffering the body.
-        services.AddHttpClient(RaadtilboligAccessTokens.ClientName, client => client.Timeout = options.TokenTimeout);
+        var tokenClient = services.AddHttpClient(
+            RaadtilboligAccessTokens.ClientName, client => client.Timeout = options.TokenTimeout);
 
         // The path carries the typed address or its slug, so neither the factory's loggers nor Sentry see it.
         // Its deadline is the transport's, which spans the token fetch, the call and its body.
-        services.AddHttpClient(RaadtilboligTransport.ClientName, client =>
+        var apiClient = services.AddHttpClient(RaadtilboligTransport.ClientName, client =>
             {
                 client.BaseAddress = HttpClientAddress.WithTrailingSlash(options.BaseAddress);
             })
-            .KeepUrlsOutOfTelemetry()
-            .AddResilienceHandler(ApiPipelineName, pipeline => Build(pipeline, options));
+            .KeepUrlsOutOfTelemetry();
+        apiClient.AddResilienceHandler(ApiPipelineName, pipeline => Build(pipeline, options));
+
+        if (options.Seeded)
+        {
+            // Under the resilience pipeline and the telemetry, at the socket, as the real network would be.
+            tokenClient.ConfigurePrimaryHttpMessageHandler(() => new SeededRaadtilboligHandler());
+            apiClient.ConfigurePrimaryHttpMessageHandler(() => new SeededRaadtilboligHandler());
+        }
 
         // A singleton that takes a client per call, so the singleton rates source can hold it.
         services.AddSingleton<RaadtilboligTransport>();

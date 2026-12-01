@@ -1,29 +1,11 @@
-using FinoboPlatform.Core.Errors;
-using FinoboPlatform.Core.Modules.Auth;
 using FinoboPlatform.Infrastructure.Persistence.Entities;
 using Microsoft.EntityFrameworkCore;
 
 namespace FinoboPlatform.Infrastructure.Persistence.Onboarding;
 
-/// <summary>The deletes that remove an abandoned signup or an expired unclaimed case, and the rows only it owns.</summary>
+/// <summary>The delete that removes expired unclaimed cases, and the rows only they own.</summary>
 internal static class UnregisteredPersonDeletes
 {
-    /// <summary>Deletes the person with the properties, loans, household and placeholder members it alone holds.</summary>
-    /// <exception cref="ConflictException">The person gained a login or finished onboarding meanwhile.</exception>
-    internal static async Task DeleteAsync(PlatformDbContext database, Guid personId, CancellationToken cancellationToken)
-    {
-        var abandonedPersonIds = Unregistered(database).Where(person => person.Id == personId).Select(person => person.Id);
-
-        await DeleteSolePropertiesAsync(database, abandonedPersonIds, cancellationToken);
-        await DeleteLoansAsync(database, abandonedPersonIds, cancellationToken);
-        await DeleteAbandonedHouseholdsAsync(database, abandonedPersonIds, cancellationToken);
-
-        if (await DeletePeopleAsync(database, abandonedPersonIds, cancellationToken) == 0)
-        {
-            throw new ConflictException(AuthModuleMessages.AccountAlreadyExists);
-        }
-    }
-
     /// <summary>
     /// Deletes every unclaimed case whose claim expired before the cutoff, with its loans, the properties only it
     /// holds, and its household and placeholder members.

@@ -1,4 +1,0 @@
-{
-  "extends": "@finobo/config-typescript/base.json",
-  "include": ["*.ts"]
-}

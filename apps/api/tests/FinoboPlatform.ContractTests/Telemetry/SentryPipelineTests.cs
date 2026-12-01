@@ -226,7 +226,6 @@ public sealed class SentryPipelineTests
     {
         var filter = new ExpectedClientErrorFilter();
 
-        Assert.True(filter.Filter(new UnauthorizedException()));
         Assert.True(filter.Filter(new BadRequestException("nope")));
         Assert.True(filter.Filter(new ConflictException()));
         Assert.True(filter.Filter(new InProgressException()));
@@ -265,7 +264,7 @@ public sealed class SentryPipelineTests
 
         var only = Assert.Single(errorEvents);
         Assert.Contains("InvalidOperationException", only, StringComparison.Ordinal);
-        Assert.DoesNotContain("UnauthorizedException", only, StringComparison.Ordinal);
+        Assert.DoesNotContain("ForbiddenException", only, StringComparison.Ordinal);
     }
 
     [Fact]
@@ -275,7 +274,7 @@ public sealed class SentryPipelineTests
         await using var host = await StartCapturingHostAsync(transport);
         var hub = host.Services.GetRequiredService<IHub>();
 
-        hub.CaptureException(new UnauthorizedException());
+        hub.CaptureException(new ConflictException());
 
         // Paired with one the filter lets through on the same hub, since "nothing arrived" is also true
         // of a hub that never captured.
@@ -284,7 +283,7 @@ public sealed class SentryPipelineTests
 
         var only = Assert.Single(transport.Envelopes("event"));
         Assert.Contains("InvalidOperationException", only, StringComparison.Ordinal);
-        Assert.DoesNotContain("UnauthorizedException", only, StringComparison.Ordinal);
+        Assert.DoesNotContain("ConflictException", only, StringComparison.Ordinal);
     }
 
     private static SentryAspNetCoreOptions SentryOptionsOf(PlatformTestHost host) =>
@@ -356,9 +355,9 @@ public sealed class SentryPipelineTests
         await using var host = await StartCapturingHostAsync(transport);
 
         using var clientError = await host.Client.GetAsync(
-            $"{PlatformTestHost.ErrorProbe}?code=unauthorized",
+            $"{PlatformTestHost.ErrorProbe}?code=forbidden",
             TestContext.Current.CancellationToken);
-        Assert.Equal(HttpStatusCode.Unauthorized, clientError.StatusCode);
+        Assert.Equal(HttpStatusCode.Forbidden, clientError.StatusCode);
 
         await ProvokeServerErrorAsync(host);
         await host.Services.GetRequiredService<IHub>().FlushAsync(TimeSpan.FromSeconds(5));

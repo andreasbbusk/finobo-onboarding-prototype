@@ -1,15 +1,9 @@
-using System.Text.Json.Nodes;
-using Azure.Messaging.ServiceBus;
-using FinoboPlatform.Core;
 using FinoboPlatform.Core.Errors;
 using FinoboPlatform.Core.HubSpotUpload;
 using FinoboPlatform.Core.HubSpotUpload.Interfaces;
 using FinoboPlatform.Core.Modules.Meetings;
 using FinoboPlatform.Core.Modules.Meetings.Interfaces;
 using FinoboPlatform.Core.Telemetry;
-using FinoboPlatform.HubSpotUpload.ServiceBus;
-using FinoboPlatform.HubSpotUpload.Writes;
-using FinoboPlatform.Infrastructure.Meetings;
 using FinoboPlatform.UnitTests.Support.Doubles;
 using Microsoft.Extensions.Logging;
 using Xunit;
@@ -38,8 +32,6 @@ public sealed class MeetingsServiceTests
 
     private static readonly StubMeetingScheduler Stub = new(new ManualClock(Now));
 
-    // Shorter than the send timeout, so a timeout that runs on the real clock fails here rather than passing late.
-    private static readonly TimeSpan Guard = TimeSpan.FromSeconds(2);
 
     // The sends each booking hands over to run once it has answered, which a test runs when it is ready.
     private readonly List<Func<Task>> _afterAnswer = [];
@@ -75,7 +67,7 @@ public sealed class MeetingsServiceTests
     [InlineData("bug", 1)]
     [InlineData("database", 0)]
     [InlineData("caller left", 0)]
-    public async Task A_row_that_cannot_be_read_leaves_the_booked_meeting_its_consultant_through_to_the_hubspot_write(string failure, int reported)
+    public async Task A_row_that_cannot_be_read_leaves_the_booked_meeting_its_consultant(string failure, int reported)
     {
         var logger = new RecordingLogger<MeetingsService>();
         var issues = new RecordingIssueReporter();
@@ -91,7 +83,6 @@ public sealed class MeetingsServiceTests
             .BookAsync(Attendee, Slot.StartsAt, placement: null, _afterAnswer.Add, new CancellationToken(canceled: failure == "caller left"));
 
         Assert.Equal(Consultant, answer.Consultant);
-        Assert.Equal(Consultant.Id, SelfBookingWrite.From(Attendee.Email, answer, Now).Meeting!.ConsultantId);
         Assert.Equal((reported, reported), (logger.Entries.Count, issues.Captured.Count));
         Assert.All(issues.Captured, issue => Assert.Equal(
             new Dictionary<string, object?> { ["exceptionType"] = nameof(InvalidOperationException) }, issue.Context));
@@ -110,123 +101,6 @@ public sealed class MeetingsServiceTests
         Assert.Equal(log.StartedId, link.AttemptId);
     }
 
-    [Fact]
-    public async Task A_booked_meeting_queues_one_invitation_under_the_attempts_id_with_its_consultant_event_and_email()
-    {
-        var sender = ScriptedServiceBusSender.Accepting();
-        var log = new AlreadyBookedLog();
-
-        await Service(new ScriptedLink(BookedAttempt), new ManualClock(Now), new RecordingLogger<MeetingsService>(), log, Invitations(sender))
-            .BookAsync(Attendee, Slot.StartsAt, placement: null, _afterAnswer.Add, Cancellation);
-        await SendAfterAnswerAsync();
-
-        var message = Assert.Single(sender.Sent);
-        var body = JsonNode.Parse(message.Body.ToString())!.AsObject();
-        Assert.Equal(log.StartedId.ToString(), message.MessageId);
-        Assert.Equal<(string?, string?, string?, string?)>(
-            (message.MessageId, Consultant.Id.ToString(), BookedAttempt.Booking!.CalendarEventId, Attendee.Email),
-            ((string?)body["bookingId"], (string?)body["consultantId"], (string?)body["calendarEventId"], (string?)body["email"]));
-        Assert.Equal(4, body.Count);
-    }
-
-    // A customer can close the page mid-booking, but the meeting exists and they are invited.
-    [Fact]
-    public async Task A_booked_meeting_whose_caller_has_left_still_queues_its_invitation()
-    {
-        var sender = ScriptedServiceBusSender.Accepting();
-
-        await Service(new ScriptedLink(BookedAttempt), new ManualClock(Now), new RecordingLogger<MeetingsService>(), invitations: Invitations(sender))
-            .BookAsync(Attendee, Slot.StartsAt, placement: null, _afterAnswer.Add, new CancellationToken(canceled: true));
-        await SendAfterAnswerAsync();
-
-        Assert.Single(sender.Sent);
-    }
-
-    [Theory]
-    [InlineData(MeetingBookingStatus.Rejected, false)]
-    [InlineData(MeetingBookingStatus.Failed, false)]
-    [InlineData(MeetingBookingStatus.Unknown, false)]
-    [InlineData(MeetingBookingStatus.Blocked, false)]
-    [InlineData(MeetingBookingStatus.Blocked, true)]
-    [InlineData(MeetingBookingStatus.Booked, false)]
-    public async Task An_attempt_with_no_calendar_event_queues_no_invitation(MeetingBookingStatus status, bool alreadyBooked)
-    {
-        var sender = ScriptedServiceBusSender.Accepting();
-        var attempt = (status, alreadyBooked) switch
-        {
-            (_, true) => MeetingBookingAttempt.AlreadyBooked(Slot, Consultant),
-
-            // A booking without an event, as the stub's, has nothing to invite the customer to.
-            (MeetingBookingStatus.Booked, _) => MeetingBookingAttempt.Booked(new MeetingBooking(MeetingBookingOutcome.Booked, Slot, Consultant)),
-            _ => MeetingBookingAttempt.NotBooked(status, new BadGatewayException("refused")),
-        };
-
-        await Record.ExceptionAsync(() => Service(new ScriptedLink(attempt), new ManualClock(Now), new RecordingLogger<MeetingsService>(), invitations: Invitations(sender))
-            .BookAsync(Attendee, Slot.StartsAt, placement: null, _afterAnswer.Add, Cancellation));
-        await SendAfterAnswerAsync();
-
-        Assert.Empty(sender.Sent);
-    }
-
-    [Theory]
-    [InlineData(true)]
-    [InlineData(false)]
-    public async Task A_queue_that_never_answers_even_its_cancellation_or_refuses_leaves_the_meeting_booked_and_reports_its_booking(bool hangs)
-    {
-        var clock = new ManualClock(Now);
-        var issues = new RecordingIssueReporter();
-        var logger = new RecordingLogger<ServiceBusMeetingInvitations>();
-        var log = new AlreadyBookedLog();
-        // The SDK ignores the token while it opens its connection, so a hanging send ignores it too.
-        var sender = hangs
-            ? new ScriptedServiceBusSender(_ => new TaskCompletionSource().Task)
-            : ScriptedServiceBusSender.Failing(new ServiceBusException($"Send for {Attendee.Email} refused", ServiceBusFailureReason.ServiceBusy));
-
-        var answer = await Service(new ScriptedLink(BookedAttempt), clock, new RecordingLogger<MeetingsService>(), log, new ServiceBusMeetingInvitations(sender, issues, clock, logger))
-            .BookAsync(Attendee, Slot.StartsAt, placement: null, _afterAnswer.Add, Cancellation);
-        var sending = SendAfterAnswerAsync();
-        clock.Advance(Timeouts.MeetingInvitationSend);
-        await sending.WaitAsync(Guard, Cancellation);
-
-        Assert.Equal(MeetingBookingOutcome.Booked, answer.Outcome);
-        var issue = Assert.Single(issues.Captured);
-        Assert.Equal(ServiceBusMeetingInvitations.NotQueuedIssue, issue.Message);
-        Assert.Equal(log.StartedId, issue.Context!["bookingId"]);
-        Assert.DoesNotContain(Attendee.Email, Assert.Single(logger.Entries).Message, StringComparison.Ordinal);
-    }
-
-    [Theory]
-    [InlineData(true)]
-    [InlineData(false)]
-    public async Task A_booked_meeting_answers_before_its_invitation_and_self_booking_which_are_sent_side_by_side(bool invitationFirst)
-    {
-        var clock = new ManualClock(Now);
-        var issues = new RecordingIssueReporter();
-        var log = new AlreadyBookedLog();
-        var invitationSend = new TaskCompletionSource();
-        var selfBookingSend = new TaskCompletionSource();
-        var invitationSender = new ScriptedServiceBusSender(_ => invitationSend.Task);
-        var selfBookingSender = new ScriptedServiceBusSender(_ => selfBookingSend.Task);
-        var invitations = new ServiceBusMeetingInvitations(invitationSender, issues, clock, new RecordingLogger<ServiceBusMeetingInvitations>());
-        var upload = new ServiceBusHubSpotUpload(selfBookingSender, issues, clock, new RecordingLogger<ServiceBusHubSpotUpload>());
-
-        var answer = await Service(new ScriptedLink(BookedAttempt), clock, new RecordingLogger<MeetingsService>(), log, invitations, upload: upload)
-            .BookAsync(Attendee, Slot.StartsAt, placement: null, _afterAnswer.Add, Cancellation).WaitAsync(Guard, Cancellation);
-        Assert.Equal((0, 0), (invitationSender.Sent.Count, selfBookingSender.Sent.Count));
-
-        var sending = SendAfterAnswerAsync();
-        Assert.Equal((1, 1, false), (invitationSender.Sent.Count, selfBookingSender.Sent.Count, sending.IsCompleted));
-        var (first, second) = invitationFirst ? (invitationSend, selfBookingSend) : (selfBookingSend, invitationSend);
-        first.SetException(new ServiceBusException("refused", ServiceBusFailureReason.ServiceBusy));
-        Assert.False(sending.IsCompleted);
-        second.SetResult();
-        await sending.WaitAsync(Guard, Cancellation);
-
-        Assert.Equal(MeetingBookingOutcome.Booked, answer.Outcome);
-        Assert.Equal(log.StartedId, Assert.Single(issues.Captured).Context!["bookingId"]);
-    }
-
-    // Dennis has no dates, so the reservation gets Louise alone while hers include 10 November, or no one.
     [Theory]
     [InlineData(0, null, true)]
     [InlineData(1, null, false)]
@@ -277,14 +151,6 @@ public sealed class MeetingsServiceTests
         Assert.Equal([louise], log.Candidates);
     }
 
-    /// <summary>Runs the sends the bookings handed over, one after another, as Kestrel runs a response's completion callbacks.</summary>
-    private async Task SendAfterAnswerAsync()
-    {
-        foreach (var sends in _afterAnswer)
-        {
-            await sends();
-        }
-    }
 
     /// <summary>An attempt log that answers every booking as the person's meeting at that start, or one that reserves it.</summary>
     private static IMeetingBookingRepository AttemptLog(bool alreadyBooked) => alreadyBooked ? new AlreadyBookedLog() : new ReservingLog();
@@ -314,9 +180,6 @@ public sealed class MeetingsServiceTests
             new RequestAnalyticsService(new RecordingAnalyticsClient(), distinctId: null, sessionId: null),
             clock,
             logger);
-
-    private static ServiceBusMeetingInvitations Invitations(ScriptedServiceBusSender sender) =>
-        new(sender, new RecordingIssueReporter(), TimeProvider.System, new RecordingLogger<ServiceBusMeetingInvitations>());
 
     /// <summary>A link that answers every booking with one scripted attempt, without a reservation.</summary>
     private sealed class ScriptedLink(MeetingBookingAttempt attempt) : IMeetingScheduler

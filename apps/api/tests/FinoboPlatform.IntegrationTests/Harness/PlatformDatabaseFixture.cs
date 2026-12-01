@@ -4,7 +4,6 @@ using FinoboPlatform.Core.Auth.Interfaces;
 using FinoboPlatform.Infrastructure.Persistence;
 using FinoboPlatform.Infrastructure.Persistence.Entities;
 using FinoboPlatform.Infrastructure.Persistence.Scopes;
-using FinoboPlatform.Infrastructure.Persistence.ServiceTokens;
 using FinoboPlatform.IntegrationTests.Persistence;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
@@ -199,10 +198,7 @@ public sealed class PlatformDatabaseFixture : IAsyncLifetime
     /// <summary>The same, with <c>RequireScopeInterceptor</c> wired in.</summary>
     internal AsyncServiceScope ArmedScope() => ScopeOf(_armed);
 
-    /// <summary>
-    /// A container over the application role, plus the service-token administration store the web
-    /// host leaves out (this stands in for the CLI) and logging, which <c>AddDbContext</c> does not wire.
-    /// </summary>
+    /// <summary>A container over the application role with logging for the persistence services.</summary>
     internal static ServiceProvider BuildProvider(string connectionString, ScopeTripwire tripwire) =>
         Compose(services => services.AddPlatformPersistence(connectionString, tripwire));
 
@@ -212,7 +208,6 @@ public sealed class PlatformDatabaseFixture : IAsyncLifetime
 
     private static ServiceProvider Compose(Func<IServiceCollection, IServiceCollection> addPersistence) =>
         addPersistence(new ServiceCollection().AddLogging())
-            .AddServiceTokenAdministration()
             .BuildServiceProvider();
 
     /// <summary>Runs one call against a store resolved in a container scope of its own.</summary>

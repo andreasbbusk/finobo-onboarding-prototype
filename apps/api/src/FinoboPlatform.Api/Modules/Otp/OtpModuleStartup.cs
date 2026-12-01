@@ -12,10 +12,15 @@ namespace FinoboPlatform.Api.Modules.Otp;
 /// <summary>Registers what the OTP endpoints resolve.</summary>
 internal static class OtpModuleStartup
 {
+    /// <summary>The prototype's demo code, which replaces the SMS: see <c>docs/api/modules/otp.md</c>.</summary>
+    internal const string FixedCodeKey = "Otp:FixedCode";
+
     /// <summary>Registers the attempt store, the clock, the null HubSpot upload and the OTP service.</summary>
     internal static void AddOtpModule(this WebApplicationBuilder builder)
     {
         ArgumentNullException.ThrowIfNull(builder);
+
+        var fixedCode = FixedCode(builder.Configuration);
 
         builder.Services.AddPlatformOtpAttempts();
 
@@ -33,6 +38,21 @@ internal static class OtpModuleStartup
             scope.GetRequiredService<IOtpChallengeCodec>(),
             scope.GetRequiredService<IPhoneVerifiedProofWriter>(),
             scope.GetRequiredService<ISmsClient>(),
-            scope.GetRequiredService<TimeProvider>()));
+            scope.GetRequiredService<TimeProvider>(),
+            fixedCode));
+    }
+
+    // Checked at start, so a code the verify request would refuse can never be configured.
+    /// <exception cref="InvalidOperationException">The configured code is not exactly four digits.</exception>
+    private static string? FixedCode(ConfigurationManager configuration)
+    {
+        if (configuration[FixedCodeKey]?.Trim() is not { Length: > 0 } configured)
+        {
+            return null;
+        }
+
+        return configured.Length == OtpCode.Length && configured.All(char.IsAsciiDigit)
+            ? configured
+            : throw new InvalidOperationException($"{FixedCodeKey} must be exactly {OtpCode.Length} digits.");
     }
 }

@@ -76,7 +76,7 @@ public sealed partial class RepositoryScopeUsageTests
             .ToList();
 
         // A glob that silently matches nothing would pass both facts vacuously.
-        const int knownRepositories = 11;
+        const int knownRepositories = 8;
         Assert.True(
             files.Count >= knownRepositories,
             $"expected at least {knownRepositories} persistence repositories under '{persistence}', found {files.Count}.");

@@ -11,12 +11,17 @@ namespace FinoboPlatform.Core.Modules.Otp;
 /// The pre-account OTP flow: send a code by SMS, and turn a correct one into proof of the number. No
 /// database: the state is the caller's signed cookie and the <see cref="IOtpAttemptStore"/> counters.
 /// </summary>
+/// <param name="fixedCode">
+/// The prototype's demo code, used for every send in place of a random one, since no SMS goes out.
+/// Null draws a random code as Finobo's platform does.
+/// </param>
 public sealed class OtpService(
     IOtpAttemptStore attempts,
     IOtpChallengeCodec challenges,
     IPhoneVerifiedProofWriter proofs,
     ISmsClient sms,
-    TimeProvider clock)
+    TimeProvider clock,
+    string? fixedCode = null)
 {
     /// <summary>Issues a code for <paramref name="phone"/> and sends it.</summary>
     /// <param name="phone">The number, already trimmed and validated by the request DTO.</param>
@@ -26,7 +31,7 @@ public sealed class OtpService(
     public async Task<OtpSent> SendAsync(string phone, CancellationToken cancellationToken)
     {
         var dailyWindowEnd = ChargeSend(phone);
-        var code = OtpCode.Generate();
+        var code = fixedCode ?? OtpCode.Generate();
 
         // Signed before the message goes out: a codec that threw afterwards would leave
         // a code delivered to a caller who can never present it.

@@ -1,4 +1,3 @@
-using FinoboPlatform.Api.Configuration;
 using FinoboPlatform.Api.Telemetry;
 using FinoboPlatform.Core.HubSpotUpload;
 using FinoboPlatform.Core.HubSpotUpload.Interfaces;
@@ -6,7 +5,6 @@ using FinoboPlatform.Core.Modules.Meetings;
 using FinoboPlatform.Core.Modules.Meetings.Interfaces;
 using FinoboPlatform.Core.Telemetry;
 using FinoboPlatform.Core.Telemetry.Interfaces;
-using FinoboPlatform.Infrastructure.Meetings;
 using FinoboPlatform.Infrastructure.Telemetry.Sentry;
 using Microsoft.Extensions.DependencyInjection.Extensions;
 
@@ -25,14 +23,7 @@ internal static class MeetingsModuleStartup
         // TryAdd, so a real upload registered ahead of the module replaces the one that drops every booking.
         builder.Services.TryAddSingleton<IHubSpotUpload, NullHubSpotUpload>();
 
-        // The Graph scheduler where both of its keys are set, and the stub everywhere else; the invitations' queue
-        // only with Graph, and the null sender that logs everywhere else. Each TryAdd follows the real one it yields to.
-        var graph = builder.Services.AddPlatformMeetingsGraph(
-            builder.Configuration.GetSection(MeetingsGraphOptions.SectionName).Get<MeetingsGraphOptions>() ?? new MeetingsGraphOptions());
-        builder.Services.AddPlatformMeetingInvitations(
-            graph,
-            builder.Configuration.GetSection(MeetingInvitationsOptions.SectionName).Get<MeetingInvitationsOptions>() ?? new MeetingInvitationsOptions(),
-            PlatformAzureCredential.ForHost(builder.Configuration));
+        // The prototype books against the stub's consultants, and no invitation is mailed.
         builder.Services.TryAddSingleton<IMeetingScheduler, StubMeetingScheduler>();
         builder.Services.TryAddSingleton<IMeetingInvitations, NullMeetingInvitations>();
 

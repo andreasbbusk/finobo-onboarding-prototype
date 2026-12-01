@@ -1,9 +1,8 @@
 import { ApiError, resetApiTransport } from '@finobo/api-contracts/client'
-import { me } from '@finobo/api-contracts/generated/client'
+import { listBanks } from '@finobo/api-contracts/generated/client'
 import { getCookie, getRequestHeader } from '@tanstack/react-start/server'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
-import { ACCESS_TOKEN_COOKIE } from '~/lib/auth/cookie-names'
 import { configureWebApiTransport } from '../configure-transport'
 
 const getCookieMock = vi.mocked(getCookie)
@@ -21,25 +20,22 @@ describe('the generated API transport', () => {
     getRequestHeaderMock.mockReset()
   })
 
-  it('attaches a bearer token and parses JSON on 2xx', async () => {
-    getCookieMock.mockImplementation((name: string) =>
-      name === ACCESS_TOKEN_COOKIE ? 'access-token' : undefined,
-    )
+  it('calls the API and parses JSON on 2xx', async () => {
     const fetchMock = vi.fn().mockResolvedValue(
-      new Response(JSON.stringify({ user: { id: 'user-1', email: null } }), {
+      new Response(JSON.stringify({ banks: [{ name: 'Danske Bank' }], other: null }), {
         status: 200,
         headers: { 'content-type': 'application/json' },
       }),
     )
     vi.stubGlobal('fetch', fetchMock)
 
-    await expect(me()).resolves.toEqual({ user: { id: 'user-1', email: null } })
+    await expect(listBanks()).resolves.toEqual({ banks: [{ name: 'Danske Bank' }], other: null })
     expect(fetchMock).toHaveBeenCalledOnce()
     const call = fetchMock.mock.calls[0]
     expect(call).toBeDefined()
     const [url, init] = call as [string, RequestInit]
-    expect(url).toBe('http://localhost:4001/auth/me')
-    expect((init.headers as Record<string, string>).Authorization).toBe('Bearer access-token')
+    expect(url).toBe('http://localhost:4001/onboarding/banks')
+    expect((init.headers as Record<string, string>).Authorization).toBeUndefined()
   })
 
   it('throws ApiError with the contract code on non-2xx JSON', async () => {
@@ -47,15 +43,15 @@ describe('the generated API transport', () => {
     vi.stubGlobal(
       'fetch',
       vi.fn().mockResolvedValue(
-        new Response(JSON.stringify({ error: { code: 'unauthorized', message: 'nope' } }), {
-          status: 401,
+        new Response(JSON.stringify({ error: { code: 'forbidden', message: 'nope' } }), {
+          status: 403,
           headers: { 'content-type': 'application/json' },
         }),
       ),
     )
 
-    await expect(me()).rejects.toSatisfy((error: unknown) => {
-      return error instanceof ApiError && error.status === 401 && error.code === 'unauthorized'
+    await expect(listBanks()).rejects.toSatisfy((error: unknown) => {
+      return error instanceof ApiError && error.status === 403 && error.code === 'forbidden'
     })
   })
 
@@ -68,14 +64,14 @@ describe('the generated API transport', () => {
       ((name: string) => browserHeaders[name]) as typeof getRequestHeader,
     )
     const fetchMock = vi.fn().mockResolvedValue(
-      new Response(JSON.stringify({ user: { id: 'user-1', email: null } }), {
+      new Response(JSON.stringify({ banks: [{ name: 'Danske Bank' }], other: null }), {
         status: 200,
         headers: { 'content-type': 'application/json' },
       }),
     )
     vi.stubGlobal('fetch', fetchMock)
 
-    await me()
+    await listBanks()
 
     const [, init] = fetchMock.mock.calls[0] as [string, RequestInit]
     expect(init.headers).toMatchObject(browserHeaders)

@@ -6,8 +6,6 @@ export interface Customer {
   email: string
   /** The eight digits the customer types; the first is 2, so it is a valid Danish mobile number. */
   phone: string
-  /** The same number as inMobile receives it. */
-  msisdn: string
   /** Sent as the only `x-forwarded-for` entry on every browser request, so the web forwards it. */
   ip: string
 }
@@ -20,7 +18,6 @@ export function customerFor(seq: number): Customer {
     lastName: `Kunde ${seq}`,
     email: `e2e-${seq}@example.com`,
     phone,
-    msisdn: `45${phone}`,
     ip: `10.${(seq >> 16) & 255}.${(seq >> 8) & 255}.${seq & 255}`,
   }
 }

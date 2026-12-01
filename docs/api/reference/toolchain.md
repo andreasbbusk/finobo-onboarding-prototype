@@ -17,8 +17,7 @@ opt-in is `"test": { "runner": "Microsoft.Testing.Platform" }` in `apps/api/glob
 even with the solution path spelled out (`dotnet test apps/api/FinoboPlatform.slnx`), the
 opt-in goes unread. The run then fails with *"Testing with VSTest target is no longer
 supported"*, or, in a worktree, runs zero tests and exits 5. Both look like a broken test setup
-and neither is. The working directory is the variable, so it reproduces at any commit. CI's
-`api-test` job sets `working-directory: apps/api` for the same reason.
+and neither is. The working directory is the variable, so it reproduces at any commit.
 
 ## IDE0130 and `dotnet format`
 

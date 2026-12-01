@@ -12,12 +12,6 @@ internal enum OnboardingWrite
     /// <summary><c>save_onboarding_loans</c>.</summary>
     Loans,
 
-    /// <summary><c>save_contact_with_consents</c>.</summary>
-    Contact,
-
-    /// <summary>The stamp that closes the onboarding write window.</summary>
-    Completion,
-
     /// <summary>The delete of unclaimed cases past retention.</summary>
     UnclaimedCases,
 }

@@ -24,21 +24,14 @@ import {
   EnrichedProperty,
   EnrichedPropertyInput,
   HealthResponse,
-  UpdatePasswordRequest,
-  UpdatePersonRequest,
 } from '../generated/contracts.zod'
 import orvalConfig from '../orval.config'
 import {
   ENRICHMENT_DATA_MAX_JSON_LENGTH,
-  confirmPasswordResetFormSchema,
-  confirmSignUpFormSchema,
-  createAccountRequestSchema,
   enrichAddressResponseSchema,
   enrichedPropertyInputSchema,
   enrichedPropertySchema,
   calculateRefinancingRequestSchema,
-  updatePasswordRequestSchema,
-  updatePersonRequestSchema,
 } from './index'
 
 const packageRoot = join(dirname(fileURLToPath(import.meta.url)), '..')
@@ -74,26 +67,6 @@ describe('the overlay pattern', () => {
     expect(
       fixtureParentTwoSchema.safeParse({ leaf: { blob: {} }, label: 'x', extra: 1 }).success,
     ).toBe(false)
-  })
-})
-
-describe('the at-least-one-key overlay on PATCH /person', () => {
-  it('enforces the rule the generated schema cannot carry', () => {
-    // The generated half is the pairing: it accepts the empty patch, so the
-    // rejection below is the overlay's and not something orval already did.
-    expect(UpdatePersonRequest.safeParse({}).success).toBe(true)
-    expect(updatePersonRequestSchema.safeParse({}).success).toBe(false)
-  })
-
-  it('accepts a patch that carries one field, null included', () => {
-    expect(updatePersonRequestSchema.safeParse({ city: 'Aarhus' }).success).toBe(true)
-    expect(updatePersonRequestSchema.safeParse({ city: null }).success).toBe(true)
-  })
-
-  it('keeps the generated field constraints', () => {
-    expect(updatePersonRequestSchema.safeParse({ first_name: '' }).success).toBe(false)
-    expect(updatePersonRequestSchema.safeParse({ zip_code: 999 }).success).toBe(false)
-    expect(updatePersonRequestSchema.safeParse({ first_name: null }).success).toBe(false)
   })
 })
 
@@ -155,7 +128,7 @@ describe('the enrichment-blob overlay on POST /address/enrich', () => {
   })
 
   // The response leaf is strict and has no value source, so the request bodies need their own.
-  it('caps the copy the create-account and calculation bodies carry, with its value source', () => {
+  it('caps the copy the calculation body carries, with its value source', () => {
     const corrected = { ...property, estimatedValueSource: 'user_input' }
     const oversized = {
       ...corrected,
@@ -165,64 +138,7 @@ describe('the enrichment-blob overlay on POST /address/enrich', () => {
     expect(EnrichedPropertyInput.safeParse(oversized).success).toBe(true)
     expect(enrichedPropertyInputSchema.safeParse(oversized).success).toBe(false)
     expect(enrichedPropertyInputSchema.safeParse(corrected).success).toBe(true)
-    expect(createAccountRequestSchema.shape.property).toBe(enrichedPropertyInputSchema)
     expect(calculateRefinancingRequestSchema.shape.property).toBe(enrichedPropertyInputSchema)
-  })
-})
-
-describe('the password-confirmation overlay on PATCH /auth/password', () => {
-  const matching = { password: 'new-password-123', confirm: 'new-password-123' }
-  const mismatched = { password: 'new-password-123', confirm: 'noget-andet-456' }
-
-  it('enforces the rule the generated schema cannot carry', () => {
-    // The generated half is the pairing: it accepts the mismatch, so the rejection
-    // below is the overlay's and not something orval already did.
-    expect(UpdatePasswordRequest.safeParse(mismatched).success).toBe(true)
-    expect(updatePasswordRequestSchema.safeParse(mismatched).success).toBe(false)
-    expect(updatePasswordRequestSchema.safeParse(matching).success).toBe(true)
-  })
-
-  it('reports the failure against the confirmation field, with the contract message', () => {
-    const failure = updatePasswordRequestSchema.safeParse(mismatched)
-
-    expect(failure.success).toBe(false)
-    expect(failure.error?.issues[0]?.path).toEqual(['confirm'])
-    expect(failure.error?.issues[0]?.message).toBe('passwords_do_not_match')
-  })
-
-  it('keeps the generated field constraints and the strict object', () => {
-    expect(
-      updatePasswordRequestSchema.safeParse({ password: 'kort', confirm: 'kort' }).success,
-    ).toBe(false)
-    expect(updatePasswordRequestSchema.safeParse({ password: 'new-password-123' }).success).toBe(
-      false,
-    )
-    expect(updatePasswordRequestSchema.safeParse({ ...matching, grewAField: 1 }).success).toBe(
-      false,
-    )
-  })
-})
-
-describe('the reset-form overlay on POST /auth/forgot-password/confirm', () => {
-  const step = { code: '12345678', password: 'new-password-123', confirm: 'new-password-123' }
-
-  it('accepts the step without a flow id and keeps the confirmation check', () => {
-    expect(confirmPasswordResetFormSchema.safeParse(step).success).toBe(true)
-    const failure = confirmPasswordResetFormSchema.safeParse({
-      ...step,
-      confirm: 'noget-andet-456',
-    })
-    expect(failure.error?.issues[0]?.path).toEqual(['confirm'])
-  })
-})
-
-describe('the signup-form overlay on POST /auth/signup/confirm', () => {
-  it('accepts an eight-character code without a flow id', () => {
-    expect(confirmSignUpFormSchema.safeParse({ code: '12345678' }).success).toBe(true)
-  })
-
-  it.each(['1234567', '123456789'])('rejects the code %s', (code) => {
-    expect(confirmSignUpFormSchema.safeParse({ code }).success).toBe(false)
   })
 })
 

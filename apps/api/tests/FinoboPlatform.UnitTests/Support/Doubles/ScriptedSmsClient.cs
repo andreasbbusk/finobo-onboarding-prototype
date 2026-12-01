@@ -1,10 +1,9 @@
 using FinoboPlatform.Core.Sms;
 using FinoboPlatform.Core.Sms.Interfaces;
-using FinoboPlatform.UnitTests.Sms;
 
 namespace FinoboPlatform.UnitTests.Support.Doubles;
 
-/// <summary>The SMS port, scripted and keeping every message; <see cref="InMobileSmsClientTests"/> covers the real client.</summary>
+/// <summary>The SMS port, scripted and keeping every message; <see cref="Sms.SmsRegistrationTests"/> covers the real client.</summary>
 internal sealed class ScriptedSmsClient(SmsDelivery? delivery = null) : ISmsClient
 {
     private readonly List<SmsMessage> _sent = [];

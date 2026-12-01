@@ -1,5 +1,4 @@
 using FinoboPlatform.Core.Modules.Calculators;
-using FinoboPlatform.Core.ServiceTokens;
 using FinoboPlatform.Infrastructure.Persistence.Entities;
 using FinoboPlatform.Infrastructure.Persistence.Rpc;
 using Microsoft.EntityFrameworkCore;
@@ -184,8 +183,7 @@ internal static class PlatformSeeding
 
     /// <summary>
     /// A live invite on the household, from the caller to <paramref name="memberPersonId"/> —
-    /// subject of <c>household_invite: select household</c>. Hashed the same way send will:
-    /// <see cref="ServiceTokenSecret.Hash"/> of a minted secret, never a made-up hex string.
+    /// subject of <c>household_invite: select household</c>.
     /// </summary>
     private static async Task<Guid> SeedHouseholdInviteAsync(
         IServiceProvider services,
@@ -200,7 +198,7 @@ internal static class PlatformSeeding
             HouseholdId = householdId,
             InvitedByPersonId = personId,
             InvitedPersonId = memberPersonId,
-            TokenHash = ServiceTokenSecret.Hash(ServiceTokenSecret.Generate()),
+            TokenHash = $"{Guid.NewGuid():N}{Guid.NewGuid():N}",
             ExpiresAt = DateTime.UtcNow.Add(HouseholdFieldRules.InviteTtl),
             MailedAt = DateTime.UtcNow,
         };

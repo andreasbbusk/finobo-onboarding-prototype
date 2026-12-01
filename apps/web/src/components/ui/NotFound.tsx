@@ -8,7 +8,7 @@ export function NotFound() {
       <h2 className="text-xl font-semibold">{m.not_found_title()}</h2>
       <p className="text-sm text-gray-500">{m.not_found_description()}</p>
       <Link
-        to="/dashboard"
+        to="/onboarding"
         className="rounded-pill bg-primary px-4 py-2 text-sm text-primary-foreground hover:opacity-90"
       >
         {m.not_found_home()}

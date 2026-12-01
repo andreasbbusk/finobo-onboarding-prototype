@@ -53,24 +53,16 @@ the message, so one title is one Issue whatever stack the SDK attached, which ca
 captures of one problem. The release that set it opened a new Issue once for each title already
 in Sentry, at that title's first event after the deploy.
 
-These call it, each for a failure its own caller is not told about; the Entra mail router's caller
-sees only a 502:
+These callers report failures that their responses omit.
 
 | Caller | What it reports |
 | ------ | --------------- |
 | `AddressService` | a property lookup Råd til Bolig refused or answered unreadably, or one with the integration not configured, while enrich answers with the picked address alone ([when the provider has no answer](../../../modules/address.md#when-the-provider-has-no-answer)). A timeout, no connection and a 5xx raise nothing |
-| `Registration` | a rollback or abandon step of a failed registration that itself failed (the delete, the detach, the lookup by address, the spend of the flow), and a failed name write |
 | `CalculatorsService` | a calculator run the database refused to persist, answered `persisted: false` |
-| `MeetingsService` | a booking attempt it could not settle, answered as the scheduler answered, and a consultant's row it could not read for a reason other than the database or a caller who left, answered without it ([the consultant's photo](../../../modules/meetings.md#the-consultants-photo)) |
-| `BankListRefresh` | a bank list refresh a request started that failed, or the daily run's once every attempt failed, while the stored list or a 503 is served ([the bank list](../../../modules/onboarding.md#the-bank-list)) |
+| `MeetingsService` | a booking attempt it could not settle, answered as the scheduler answered, and a consultant's row it could not read for a reason other than the database or a caller who left, answered without it ([consultant choice](../../../modules/meetings.md#the-consultant-choice)) |
+| `BankListRefresh` | a bank list refresh a request started that failed, or the daily run's once every attempt failed, while the stored list or a 503 is served ([the bank list](../../../modules/onboarding.md#get-onboardingbanks)) |
 | `OnboardingEndpoints`, at `POST /onboarding/calculate` | a bank list it could not read, while the calculation goes on without the bank ([the bank on the calculation](../../../modules/onboarding.md#the-bank-on-the-calculation)) |
 | `AddressEndpoints`, at `POST /address/enrich` | a bank list it could not read, while the lookup answers without a suggested bank ([the suggested bank](../../../modules/address.md#the-suggested-bank)) |
-| `MeetingFreeTimesRefresh` | once per run in which a month's last kept read still left a consultant's calendar unanswered for a fault of ours, a refused mailbox or no entry for the address in Graph's answer, naming every such consultant, while those months are kept with them counted as busy. A reason in Graph's own code stays a warning on [Backend: Weekly operations (production)](https://finobo-group-aps.sentry.io/dashboard/6733176/): `5016` is Microsoft's, and `ErrorMailRecipientNotFound` or `ErrorNoFreeBusyAccess` is IT's, since the group's addresses come from Entra ([the free times refresh](../../../modules/meetings.md#the-free-times-refresh)) |
-| `UnclaimedCasePurge` | a purge run whose every attempt failed, leaving the cases to the next day's run ([what a failure leaves behind](../../../modules/onboarding.md#what-a-failure-leaves-behind)) |
-| `ServiceBusHubSpotUpload`, in the HubSpot upload | a contact write Service Bus may not have queued, while the user's flow carries on |
-| `ServiceBusSettlement`, in the HubSpot upload | a write it dead-lettered: rejected, or still failing on the queue's last delivery |
-| `ServiceBusUploadProcessor`, in the HubSpot upload | a processor error a person must clear: a missing identity or role, a missing or disabled queue, or a bug in the handler |
-| `ConsultantSync`, in the HubSpot upload | a run Graph or the database stopped, and once per run any owner lookups or photos that failed, leaving the consultant table to the next day's run ([the consultant table](../../../modules/meetings.md#the-consultant-table)) |
-| `OtpSendHandler`, in the Entra mail router | a one-time code Resend did not take, tagged `service: entra-mail-router` |
+| `UnclaimedCasePurge` | a purge run whose every attempt failed, leaving the cases to the next day's run |
 
 Every other Issue is an exception that reached Sentry's middleware and got past `ExpectedClientErrorFilter`.

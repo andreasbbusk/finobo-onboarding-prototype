@@ -37,7 +37,7 @@ import {
   type ActionResult as ActionResultFor,
   type MutationResult,
 } from '~/lib/api/action-result'
-import { setOtpChallengeCookie, setPhoneVerifiedCookie } from '~/lib/auth/onboarding-proof'
+import { setOtpChallengeCookie, setPhoneVerifiedCookie } from '~/lib/onboarding-proof'
 
 import { ONBOARDING_ERROR, type OnboardingErrorCode } from './lib/errors'
 

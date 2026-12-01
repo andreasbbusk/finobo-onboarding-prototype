@@ -5,7 +5,7 @@ using Microsoft.Extensions.Logging;
 namespace FinoboPlatform.Infrastructure.Sms;
 
 /// <summary>
-/// The development stand-in: logs the message and reports it delivered. The body is logged whole,
+/// The prototype's only SMS client: logs the message and reports it delivered. The body is logged whole,
 /// code included, and the recipient masked, since the number is the personal data.
 /// </summary>
 internal sealed partial class LoggingSmsClient : ISmsClient
@@ -22,7 +22,7 @@ internal sealed partial class LoggingSmsClient : ISmsClient
     {
         ArgumentNullException.ThrowIfNull(message);
 
-        // CA1873: one allocation on a development-only client. A lazily formatted wrapper could be serialized
+        // CA1873: one allocation per send, and the prototype sends few. A lazily formatted wrapper could be serialized
         // member-wise by the JSON formatter, unmasked number included.
 #pragma warning disable CA1873
         LogNotSent(MaskedPhone.Of(message.To), message.Body);
@@ -34,6 +34,6 @@ internal sealed partial class LoggingSmsClient : ISmsClient
     [LoggerMessage(
         EventId = 22,
         Level = LogLevel.Information,
-        Message = "SMS (dev stub — not sent) {To} {Body}")]
+        Message = "SMS not sent: the prototype has no provider {To} {Body}")]
     private partial void LogNotSent(string to, string body);
 }

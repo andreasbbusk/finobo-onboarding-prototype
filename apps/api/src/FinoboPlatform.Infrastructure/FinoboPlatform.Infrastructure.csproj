@@ -15,12 +15,9 @@
     <!-- The credential behind a token-authenticated database login. -->
     <PackageReference Include="Azure.Identity" />
     <!-- The meeting invitations' queue, and the dead-letter purge the HubSpot upload shares. -->
-    <PackageReference Include="Azure.Messaging.ServiceBus" />
     <!-- Retry and timeout policies for the outbound HTTP clients. It brings
          Microsoft.Extensions.Http with it, which is where AddHttpClient lives. -->
     <PackageReference Include="Microsoft.Extensions.Http.Resilience" />
-    <PackageReference Include="Microsoft.Graph" />
-    <PackageReference Include="Microsoft.IdentityModel.JsonWebTokens" />
     <PackageReference Include="Npgsql" />
     <PackageReference Include="Npgsql.EntityFrameworkCore.PostgreSQL" />
     <!-- The scrubbing exporters send through its OTLP trace and log exporters. -->
@@ -50,6 +47,7 @@
        without it fails. -->
   <ItemGroup>
     <EmbeddedResource Include="../../pii-redaction.json" LogicalName="pii-redaction.json" />
+    <EmbeddedResource Include="Raadtilbolig/Seed/homes.json" LogicalName="raadtilbolig-homes.json" />
   </ItemGroup>
 
   <!-- The Sentry scrubber's fail-closed branch is only reachable with an injected

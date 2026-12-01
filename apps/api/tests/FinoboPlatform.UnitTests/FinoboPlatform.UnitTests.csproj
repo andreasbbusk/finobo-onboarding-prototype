@@ -8,13 +8,10 @@
     <ProjectReference Include="../../src/FinoboPlatform.Calculator/FinoboPlatform.Calculator.csproj" />
     <ProjectReference Include="../../src/FinoboPlatform.Core/FinoboPlatform.Core.csproj" />
     <!-- Only for LayeringTests, which reads the library's references from the consumer's side. -->
-    <ProjectReference Include="../../src/FinoboPlatform.Email/FinoboPlatform.Email.csproj" />
     <!-- The upload's sender and mapping, and LayeringTests' read of its references. -->
-    <ProjectReference Include="../../src/FinoboPlatform.HubSpotUpload/FinoboPlatform.HubSpotUpload.csproj" />
     <ProjectReference Include="../../src/FinoboPlatform.Infrastructure/FinoboPlatform.Infrastructure.csproj" />
     <!-- The service-token CLI's argument parsing and output, which the rotation
          runbook is written against. -->
-    <ProjectReference Include="../../tools/FinoboPlatform.Tools/FinoboPlatform.Tools.csproj" />
     <!-- The schema runner's parts that need no database. -->
     <ProjectReference Include="../../tools/FinoboPlatform.Migrator/FinoboPlatform.Migrator.csproj" />
   </ItemGroup>

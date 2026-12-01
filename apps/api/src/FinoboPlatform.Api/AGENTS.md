@@ -7,17 +7,16 @@ The ASP.NET Core host: its folder layout, the carve-outs that name its folders, 
 ```
 FinoboPlatform.Api/             the host: endpoints, DI, middleware, the OpenAPI document
   Modules/<Module>/             endpoints, routes, request and response DTOs, the module's DI
-  Modules/Stub/<Name>/          temporary: fixed data until the real endpoint ships (stub-endpoint skill)
-  Auth/                         the .RequireAuth() surface, the policies, the refusal handler
-    Schemes/                    the authentication schemes and the bearer reader
-    Requirements/               the authorization requirements and their handlers
+  Auth/                         the phone-verified-proof policy, its requirement and the refusal handler
+    Requirements/               the authorization requirement and its handler
   OpenApi/                      Document/, RequestValidation/, ResponseValidation/
   Errors/                       the envelope writer, its middleware, the 404 fallback
   Http/                         header and cookie names shared with apps/web
     RateLimiting/               the named policies and the limiter's wiring
     TrustedProxy/               the forwarded-header options and the attributed client IP
+    RequestBodyLimit/           the 1 MB request-body cap
   Telemetry/                    the analytics wiring; Logging/ and Sentry/ below it
-  Configuration/                Key Vault where a vault address is set, and its startup check
+  Configuration/                the Azure credential a managed-identity database login uses
   Database/                     persistence where a connection string is set, and its startup checks
   HubSpot/                      binds the HubSpot section and registers the transport once
   Sms/                          the SMS client, registered once for every module that texts
