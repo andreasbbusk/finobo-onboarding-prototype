@@ -1,0 +1,31 @@
+meta {
+  name: Link person
+  type: http
+  seq: 2
+}
+
+post {
+  url: {{baseUrl}}/household/link
+  body: json
+  auth: inherit
+}
+
+headers {
+  Content-Type: application/json
+}
+
+body:json {
+  {
+    "is_child": false
+  }
+}
+
+docs {
+  Adds a person to the caller's household. `is_child` is the only required key — an
+  empty body plus `is_child` links a placeholder, every other field null. Nested
+  `economy` is refused on a child; `is_part_time` is refused on an adult.
+
+  409 once the household already holds the maximum adults or children for that
+  discriminator. Needs a bearer token **and** a confirmed phone. Answers the same
+  `GetHouseholdResponse` shape as `Get household`.
+}

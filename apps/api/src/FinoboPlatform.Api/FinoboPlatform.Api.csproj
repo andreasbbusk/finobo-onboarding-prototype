@@ -1,0 +1,95 @@
+<Project Sdk="Microsoft.NET.Sdk.Web">
+
+  <PropertyGroup>
+    <RootNamespace>FinoboPlatform.Api</RootNamespace>
+  </PropertyGroup>
+
+  <!--
+    The OpenAPI document is a committed build artifact, not a runtime endpoint:
+    a contract change has to show up as a reviewable diff in the PR that causes
+    it. Microsoft.Extensions.ApiDescription.Server writes it by loading this
+    assembly, building the host and serializing the document the running app
+    would serve, so the file cannot describe anything but the code beside it.
+
+    The output lands at apps/api/openapi.json — two directories up, beside the
+    solution rather than beside the project, because it is the whole backend's
+    contract and the generator in packages/api-contracts reads it from there.
+    The file-name option overrides the default, which is the project name.
+  -->
+  <PropertyGroup>
+    <OpenApiGenerateDocuments>true</OpenApiGenerateDocuments>
+    <OpenApiGenerateDocumentsOnBuild>true</OpenApiGenerateDocumentsOnBuild>
+    <OpenApiDocumentsDirectory>$(MSBuildThisFileDirectory)../..</OpenApiDocumentsDirectory>
+    <OpenApiDocumentFileName>openapi</OpenApiDocumentFileName>
+    <OpenApiGenerateDocumentsOptions>--file-name $(OpenApiDocumentFileName)</OpenApiGenerateDocumentsOptions>
+    <OpenApiDocumentPath>$([MSBuild]::NormalizePath('$(OpenApiDocumentsDirectory)', '$(OpenApiDocumentFileName).json'))</OpenApiDocumentPath>
+  </PropertyGroup>
+
+  <!--
+    Puts the document back into the incremental graph.
+
+    The generator's own target declares one output, a cache file under obj/, so
+    MSBuild reports the build up to date whenever that cache is present — however
+    stale, edited or absent openapi.json itself is. That hides two things: an
+    edit nobody generated, and a generator that has started failing. Deleting the
+    cache when the document is newer than it, or gone, makes both regenerate.
+
+    Inputs/Outputs rather than a condition: MSBuild's own timestamp comparison is
+    what "the document changed after it was generated" means, and a target that
+    is skipped is exactly a document still describing the last generation.
+  -->
+  <Target Name="_InvalidateOpenApiCacheWhenDocumentChanged"
+          BeforeTargets="GenerateOpenApiDocuments"
+          Condition="'$(OpenApiGenerateDocumentsOnBuild)' == 'true'"
+          Inputs="$(OpenApiDocumentPath)"
+          Outputs="$(_OpenApiDocumentsCache)">
+    <!-- _OpenApiDocumentsCache is the generator's private property. Deleting
+         nothing would silently restore the hole, so a rename fails loudly. -->
+    <Error Condition="'$(_OpenApiDocumentsCache)' == ''"
+           Code="FINOBO002"
+           Text="Microsoft.Extensions.ApiDescription.Server no longer defines _OpenApiDocumentsCache. Re-point $(MSBuildProjectName)'s _InvalidateOpenApiCacheWhenDocumentChanged at its replacement, or openapi.json stops being regenerated when it changes." />
+    <Delete Files="$(_OpenApiDocumentsCache)" />
+  </Target>
+
+  <ItemGroup>
+    <PackageReference Include="Azure.Extensions.AspNetCore.Configuration.Secrets" />
+    <PackageReference Include="Azure.Identity" />
+    <PackageReference Include="JsonSchema.Net" />
+    <PackageReference Include="Microsoft.AspNetCore.OpenApi" />
+    <!-- Api only: it carries Microsoft.AspNetCore.Authentication.JwtBearer. -->
+    <PackageReference Include="Microsoft.Identity.Web" />
+    <PackageReference Include="OpenTelemetry.Instrumentation.AspNetCore" />
+    <PackageReference Include="Sentry.AspNetCore" />
+    <!-- UseOtlp, which takes an error event's trace from the current span, and the propagator that reads sentry-trace. -->
+    <PackageReference Include="Sentry.OpenTelemetry.Exporter" />
+  </ItemGroup>
+
+  <!-- Build-time only: the document is written by MSBuild, never by the app. -->
+  <ItemGroup>
+    <PackageReference Include="Microsoft.Extensions.ApiDescription.Server">
+      <PrivateAssets>all</PrivateAssets>
+      <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
+    </PackageReference>
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="../FinoboPlatform.Core/FinoboPlatform.Core.csproj" />
+    <ProjectReference Include="../FinoboPlatform.Email/FinoboPlatform.Email.csproj" />
+    <ProjectReference Include="../FinoboPlatform.HubSpotUpload/FinoboPlatform.HubSpotUpload.csproj" />
+    <ProjectReference Include="../FinoboPlatform.Infrastructure/FinoboPlatform.Infrastructure.csproj" />
+  </ItemGroup>
+
+  <!-- `dotnet run` reads the developer's settings from this folder. Copied, they would reach every test
+       project's output, and a test host in Development would send to the developer's Sentry DSN. -->
+  <ItemGroup>
+    <Content Update="appsettings.Development.json" CopyToOutputDirectory="Never" />
+  </ItemGroup>
+
+  <!-- Top-level statements compile to an internal Program, so the integration
+       test host needs access to it to build a WebApplicationFactory. -->
+  <ItemGroup>
+    <InternalsVisibleTo Include="FinoboPlatform.IntegrationTests" />
+    <InternalsVisibleTo Include="FinoboPlatform.ContractTests" />
+  </ItemGroup>
+
+</Project>

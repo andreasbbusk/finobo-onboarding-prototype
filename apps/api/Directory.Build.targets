@@ -1,0 +1,49 @@
+<Project>
+
+  <!--
+    Host-agnostic reference guard: Core and Infrastructure stay free of ASP.NET Core so a
+    host other than the web API can reference them unchanged; Core also owns no persistence.
+    A project lists forbidden assembly-name prefixes in MustNotReference, and a breach fails
+    the build rather than waiting for review.
+  -->
+
+  <Target Name="_ResolveHostAgnosticInputs">
+    <ItemGroup>
+      <_ForbiddenPrefix Include="$(MustNotReference)" />
+      <_ResolvedAssemblyName Include="@(ReferencePath->'%(Filename)')" />
+    </ItemGroup>
+  </Target>
+
+  <!--
+    Target batching on the prefix, because MSBuild cannot cross-join two item lists in one
+    condition. Each hit keeps its prefix so the error names the broken rule.
+  -->
+  <Target Name="_CollectForbiddenReferences"
+          DependsOnTargets="_ResolveHostAgnosticInputs"
+          Outputs="%(_ForbiddenPrefix.Identity)">
+    <PropertyGroup>
+      <_Prefix>%(_ForbiddenPrefix.Identity)</_Prefix>
+    </PropertyGroup>
+    <ItemGroup>
+      <_ForbiddenReference
+        Include="@(_ResolvedAssemblyName)"
+        Condition="$([System.String]::Copy('%(Identity)').StartsWith('$(_Prefix)'))">
+        <Prefix>$(_Prefix)</Prefix>
+      </_ForbiddenReference>
+    </ItemGroup>
+  </Target>
+
+  <Target Name="VerifyHostAgnosticReferences"
+          AfterTargets="ResolveReferences"
+          DependsOnTargets="_CollectForbiddenReferences"
+          Condition="'$(MustNotReference)' != ''">
+    <ItemGroup>
+      <_ForbiddenPrefixHit Include="@(_ForbiddenReference->'%(Prefix)'->Distinct())" />
+    </ItemGroup>
+    <Error
+      Condition="'@(_ForbiddenReference)' != ''"
+      Code="FINOBO001"
+      Text="$(MSBuildProjectName) resolves @(_ForbiddenReference->Count()) reference(s) under prefix(es) its MustNotReference forbids: @(_ForbiddenPrefixHit->'%(Identity)', ', '). Move the code that needs them into a project that may reference them, or have that project pass the dependency in, as an interface or as an input — see the reference rule in apps/api/src/AGENTS.md." />
+  </Target>
+
+</Project>

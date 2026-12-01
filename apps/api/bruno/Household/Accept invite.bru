@@ -1,0 +1,39 @@
+meta {
+  name: Accept invite
+  type: http
+  seq: 7
+}
+
+post {
+  url: {{baseUrl}}/household/invite/accept
+  body: json
+  auth: inherit
+}
+
+headers {
+  Content-Type: application/json
+}
+
+body:json {
+  {
+    "token": "{{inviteToken}}"
+  }
+}
+
+docs {
+  The Accept button on `/household/invite?token=…`. Paste the raw token from the
+  invite mail into `inviteToken` — never the hash, and never a value from
+  **Get household**, which does not return one.
+
+  Run this **as the invitee**, not as the adult who sent it. Needs a bearer
+  token only — **not** a confirmed phone: a signup invitee reached through the
+  mailed link may not have one yet, and this route is not on the household
+  group's phone guard. **204** with an empty body. Wrong, expired, revoked, or
+  already-accepted tokens are 4xx, and so is a caller who is not the invited
+  person.
+
+  On success, `GET /household` (as this account) shows the inviter's household,
+  including this member's economy. If this account was created with an
+  `inviteToken` (**Onboarding / Create account**), it is already attached to
+  the invited person — sign in and run this directly. Otherwise sign in first.
+}

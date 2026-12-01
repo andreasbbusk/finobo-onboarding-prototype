@@ -1,0 +1,242 @@
+/*
+ * Finobo Theme — shadcn/ui style, Tailwind v4
+ *
+ * Drop this file into a new repo as your CSS entry point:
+ *
+ *   /* app/globals.css *\/
+ *   @import "@finobo/tokens/theme";
+ *
+ * Or copy-paste the contents directly.
+ *
+ * Fonts: import the synced `@finobo/brand` CSS (`src/fonts/brand-fonts.css`)
+ * from the app stylesheet so `@font-face` is available on the html root.
+ *
+ * Brand 2.0 palette (paper.design):
+ *   Cream         #F4EBE4 — the room. Never a control.
+ *   Ink           #354055 — text, selected fill
+ *   Action Coral  #C23543 — the one Go action
+ *   Brand Coral   #E94B5B — logo and display, large only
+ *   Sage          #547340 — done / success. Never the CTA.
+ *   Sage wash     #E4EEDC — tint behind sage.
+ *   Ink muted     #5C564F — quieter ink. Not the outline.
+ *   Coral wash    #FDEEF0 — tint behind coral.
+ *   Score rod     #5A242C — the result score bar.
+ *   Rule          #E8DDD4 — hairline on cream.
+ *   Gold          #A66900 — warning. Never the CTA. Mark only on cream.
+ *   Control       #66605C — outlines and secondary copy
+ *   Destructive   #B62A1F — negative trends and destructive actions. Never coral.
+ *
+ * Type: full Montserrat.
+ */
+
+@import 'tailwindcss';
+
+@custom-variant dark (&:is(.dark *));
+
+:root {
+  --background: oklch(0.945 0.014 60.6);
+  --foreground: oklch(0.371 0.039 263.1);
+
+  --card: oklch(1 0 0);
+  --card-foreground: oklch(0.371 0.039 263.1);
+
+  --popover: oklch(1 0 0);
+  --popover-foreground: oklch(0.371 0.039 263.1);
+
+  --primary: oklch(0.546 0.177 20);
+  --primary-subtle: oklch(1 0 0);
+  --primary-muted: color-mix(in srgb, oklch(0.546 0.177 20) 32%, white);
+  --primary-foreground: oklch(1 0 0);
+
+  --secondary: oklch(0.371 0.039 263.1);
+  --secondary-foreground: oklch(1 0 0);
+
+  --muted: color-mix(in srgb, oklch(0.371 0.039 263.1) 5%, oklch(0.945 0.014 60.6));
+  --muted-foreground: oklch(0.493 0.01 56.1);
+  --placeholder: oklch(0.56 0.01 56.2); /* #79736F, 4.67:1 on card */
+  --chrome: oklch(0.907 0 0); /* #E0E0E0 */
+  --track: color-mix(in srgb, oklch(0.371 0.039 263.1) 52%, oklch(0.945 0.014 60.6));
+
+  --accent: oklch(0.371 0.039 263.1);
+  --accent-foreground: oklch(1 0 0);
+
+  --destructive: oklch(0.51 0.178 29.3); /* #B62A1F */
+  --destructive-foreground: oklch(1 0 0);
+
+  --success: oklch(0.518 0.084 134.1); /* #547340 */
+  --success-foreground: oklch(1 0 0);
+  --ink-muted: oklch(0.457 0.014 71.7); /* #5C564F */
+  --rule: oklch(0.904 0.017 61.9); /* #E8DDD4 */
+  --coral-wash: oklch(0.961 0.016 8.2); /* #FDEEF0 */
+  --sage-wash: oklch(0.937 0.026 130.9); /* #E4EEDC */
+  --score-rod: oklch(0.341 0.08 13.2); /* #5A242C */
+
+  --warning: oklch(0.573 0.124 70.1); /* #A66900 */
+  --warning-foreground: oklch(1 0 0);
+
+  --border: oklch(0.493 0.01 56.1);
+  --input: oklch(0.493 0.01 56.1);
+  --ring: oklch(0.371 0.039 263.1);
+
+  --chart-1: oklch(0.546 0.177 20);
+  --chart-2: oklch(0.371 0.039 263.1);
+  --chart-3: oklch(0.518 0.084 134.1);
+  --chart-4: oklch(0.638 0.193 18.9);
+  --chart-5: oklch(0.945 0.014 60.6);
+
+  --sidebar: oklch(0.945 0.014 60.6);
+  --sidebar-foreground: oklch(0.371 0.039 263.1);
+  --sidebar-primary: oklch(0.546 0.177 20);
+  --sidebar-primary-foreground: oklch(1 0 0);
+  --sidebar-accent: oklch(0.371 0.039 263.1);
+  --sidebar-accent-foreground: oklch(1 0 0);
+  --sidebar-border: oklch(0.493 0.01 56.1);
+  --sidebar-ring: oklch(0.371 0.039 263.1);
+
+  --font-sans:
+    var(--font-montserrat), 'Montserrat', ui-sans-serif, system-ui, -apple-system,
+    BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, 'Noto Sans', sans-serif;
+  --font-serif: ui-serif, Georgia, Cambria, 'Times New Roman', Times, serif;
+  --font-mono:
+    ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', 'Courier New',
+    monospace;
+  --font-heading: var(--font-montserrat), 'Montserrat', ui-sans-serif, system-ui, sans-serif;
+
+  --shadow-sm: 0 1px 4px 0 oklch(0.371 0.039 263.1 / 0.06);
+  --shadow: 0 4px 20px 0 oklch(0.371 0.039 263.1 / 0.08);
+  --shadow-md: 0 4px 20px 0 oklch(0.371 0.039 263.1 / 0.08);
+  --shadow-lg: 0 8px 32px 0 oklch(0.371 0.039 263.1 / 0.1);
+  --shadow-xl: 0 16px 48px 0 oklch(0.371 0.039 263.1 / 0.12);
+  --shadow-2xl: 0 24px 64px 0 oklch(0.371 0.039 263.1 / 0.2);
+  --shadow-xs: 0 1px 2px 0 oklch(0.371 0.039 263.1 / 0.04);
+  --shadow-2xs: 0 1px 2px 0 oklch(0.371 0.039 263.1 / 0.04);
+}
+
+.dark {
+  --background: oklch(0.371 0.039 263.1);
+  --foreground: oklch(0.945 0.014 60.6);
+
+  --card: oklch(0.324 0.033 262.9);
+  --card-foreground: oklch(0.945 0.014 60.6);
+
+  --popover: oklch(0.324 0.033 262.9);
+  --popover-foreground: oklch(0.945 0.014 60.6);
+
+  --primary: oklch(0.546 0.177 20);
+  --primary-subtle: oklch(0.324 0.033 262.9);
+  --primary-muted: color-mix(in srgb, oklch(0.546 0.177 20) 28%, oklch(0.324 0.033 262.9));
+  --primary-foreground: oklch(1 0 0);
+
+  --secondary: oklch(0.293 0.029 265.2);
+  --secondary-foreground: oklch(0.945 0.014 60.6);
+
+  --muted: oklch(0.324 0.033 262.9);
+  --muted-foreground: oklch(0.72 0.012 60);
+  --placeholder: oklch(0.7 0.012 60); /* 4.67:1 on card */
+  --track: color-mix(in srgb, oklch(0.945 0.014 60.6) 35%, oklch(0.324 0.033 262.9));
+
+  --accent: oklch(0.945 0.014 60.6);
+  --accent-foreground: oklch(0.371 0.039 263.1);
+
+  --destructive: oklch(0.72 0.12 28.9);
+  --destructive-foreground: oklch(0.28 0.12 28.9);
+
+  --success: oklch(0.518 0.084 134.1); /* #547340 */
+  --success-foreground: oklch(1 0 0);
+
+  --warning: oklch(0.786 0.119 79.1);
+  --warning-foreground: oklch(0.28 0.08 73.9);
+
+  --border: oklch(0.493 0.01 56.1);
+  --input: oklch(0.493 0.01 56.1);
+  --ring: oklch(0.945 0.014 60.6);
+
+  --chart-1: oklch(0.546 0.177 20);
+  --chart-2: oklch(0.72 0.012 60);
+  --chart-3: oklch(0.518 0.084 134.1);
+  --chart-4: oklch(0.638 0.193 18.9);
+  --chart-5: oklch(0.945 0.014 60.6);
+
+  --sidebar: oklch(0.324 0.033 262.9);
+  --sidebar-foreground: oklch(0.945 0.014 60.6);
+  --sidebar-primary: oklch(0.546 0.177 20);
+  --sidebar-primary-foreground: oklch(1 0 0);
+  --sidebar-accent: oklch(0.293 0.029 265.2);
+  --sidebar-accent-foreground: oklch(0.945 0.014 60.6);
+  --sidebar-border: oklch(0.493 0.01 56.1);
+  --sidebar-ring: oklch(0.945 0.014 60.6);
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-subtle: var(--primary-subtle);
+  --color-primary-muted: var(--primary-muted);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-placeholder: var(--placeholder);
+  --color-chrome: var(--chrome);
+  --color-track: var(--track);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-destructive-foreground: var(--destructive-foreground);
+  --color-success: var(--success);
+  --color-success-foreground: var(--success-foreground);
+  --color-ink-muted: var(--ink-muted);
+  --color-rule: var(--rule);
+  --color-coral-wash: var(--coral-wash);
+  --color-sage-wash: var(--sage-wash);
+  --color-score-rod: var(--score-rod);
+  --color-warning: var(--warning);
+  --color-warning-foreground: var(--warning-foreground);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --color-chart-1: var(--chart-1);
+  --color-chart-2: var(--chart-2);
+  --color-chart-3: var(--chart-3);
+  --color-chart-4: var(--chart-4);
+  --color-chart-5: var(--chart-5);
+  --color-sidebar: var(--sidebar);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar-primary: var(--sidebar-primary);
+  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+  --color-sidebar-accent: var(--sidebar-accent);
+  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+  --color-sidebar-border: var(--sidebar-border);
+  --color-sidebar-ring: var(--sidebar-ring);
+
+  --font-sans: var(--font-sans);
+  --font-serif: var(--font-serif);
+  --font-mono: var(--font-mono);
+  --font-heading: var(--font-heading);
+
+  --radius-pill: 9999px;
+
+  --shadow-2xs: var(--shadow-2xs);
+  --shadow-xs: var(--shadow-xs);
+  --shadow-sm: var(--shadow-sm);
+  --shadow: var(--shadow);
+  --shadow-md: var(--shadow-md);
+  --shadow-lg: var(--shadow-lg);
+  --shadow-xl: var(--shadow-xl);
+  --shadow-2xl: var(--shadow-2xl);
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+  body {
+    @apply bg-background text-foreground font-sans;
+  }
+}

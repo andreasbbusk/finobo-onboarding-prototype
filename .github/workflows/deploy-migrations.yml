@@ -1,0 +1,150 @@
+name: deploy-migrations
+
+# Runs before deploy-app: a revision must never start against an unmigrated schema.
+
+on:
+  workflow_call:
+    inputs:
+      environment:
+        description: dev, staging or prod.
+        required: true
+        type: string
+      migrator-image-tag:
+        description: Existing registry tag, resolved to a digest before deploy.
+        required: true
+        type: string
+      migrator-image-digest:
+        description: Digest the publish job reported; refuses a moved tag. Empty skips the check.
+        required: false
+        default: ''
+        type: string
+      pull-request:
+        description: A pull request number migrates that pull request's preview database with its own job. Empty migrates the environment's own.
+        required: false
+        default: ''
+        type: string
+
+jobs:
+  migrate:
+    name: migrate ${{ inputs.environment }}
+    runs-on: blacksmith-2vcpu-ubuntu-2404
+    timeout-minutes: 45
+
+    # Required: OIDC subject is environment:<name>.
+    environment: ${{ inputs.environment }}
+
+    permissions:
+      id-token: write
+      contents: read
+
+    env:
+      AZURE_EXTENSION_USE_DYNAMIC_INSTALL: yes_without_prompt
+      RESOURCE_GROUP: rg-${{ inputs.environment }}-platform
+
+    steps:
+      - name: Checkout
+        uses: useblacksmith/checkout@75c49b6ed30ce59336e9252425796cfcfac155f8 # v1.8.3
+
+      - name: Check Azure OIDC variables
+        env:
+          AZURE_CLIENT_ID: ${{ vars.AZURE_CLIENT_ID }}
+          AZURE_TENANT_ID: ${{ vars.AZURE_TENANT_ID }}
+          AZURE_SUBSCRIPTION_ID: ${{ vars.AZURE_SUBSCRIPTION_ID }}
+          AZURE_CONTAINER_REGISTRY: ${{ vars.AZURE_CONTAINER_REGISTRY }}
+          GITHUB_ENVIRONMENT: ${{ inputs.environment }}
+        run: .github/scripts/check-azure-oidc-variables.sh
+
+      - name: Log in to Azure
+        uses: azure/login@a641126d1b8aa4d1fa005f4f92df94a3a4c4c906 # v3.1.0
+        with:
+          client-id: ${{ vars.AZURE_CLIENT_ID }}
+          tenant-id: ${{ vars.AZURE_TENANT_ID }}
+          subscription-id: ${{ vars.AZURE_SUBSCRIPTION_ID }}
+
+      - name: Resolve the tag to a manifest
+        id: image
+        env:
+          REGISTRY: ${{ vars.AZURE_CONTAINER_REGISTRY }}
+          IMAGE_NAME: finobo/migrator
+          IMAGE_TAG: ${{ inputs.migrator-image-tag }}
+          EXPECTED_DIGEST: ${{ inputs.migrator-image-digest }}
+          FAILURE_HINT: publish-image.yml pushes this tag, with app migrator.
+        run: .github/scripts/resolve-image-digest.sh
+
+      - name: Deploy the migrations job
+        id: deployment
+        env:
+          ENVIRONMENT_NAME: ${{ inputs.environment }}
+          # The registry the digest was resolved in, so the job cannot pull that digest from another.
+          REGISTRY: ${{ vars.AZURE_CONTAINER_REGISTRY }}
+          MIGRATOR_IMAGE_TAG: ${{ inputs.migrator-image-tag }}
+          IMAGE_DIGEST: ${{ steps.image.outputs.digest }}
+          DEPLOYMENT_NAME: migrate-${{ github.run_id }}-${{ github.run_attempt }}
+          PULL_REQUEST: ${{ inputs.pull-request }}
+        run: |
+          set -euo pipefail
+          preview=()
+          if [ -n "$PULL_REQUEST" ]; then
+            preview=(pullRequestNumber="$PULL_REQUEST")
+          fi
+          outputs=$(az deployment group create \
+            --resource-group "$RESOURCE_GROUP" \
+            --template-file bicep/migrate.bicep \
+            --parameters environmentName="$ENVIRONMENT_NAME" \
+                         containerRegistryName="$REGISTRY" \
+                         containerImageTag="$MIGRATOR_IMAGE_TAG" \
+                         containerImageDigest="$IMAGE_DIGEST" \
+                         "${preview[@]}" \
+            --name "$DEPLOYMENT_NAME" \
+            --query properties.outputs \
+            --output json)
+          echo "job-name=$(echo "$outputs" | jq -r '.jobName.value')" >> "$GITHUB_OUTPUT"
+
+      # 120 polls of 10 s outlast the job's 900 s replica timeout.
+      - name: Run the migrations job
+        id: run
+        env:
+          ENVIRONMENT_NAME: ${{ inputs.environment }}
+          JOB: ${{ steps.deployment.outputs.job-name }}
+        run: .github/scripts/run-container-apps-job.sh "$JOB" "$RESOURCE_GROUP" "log-${ENVIRONMENT_NAME}-platform" 120
+
+      - name: Fail unless the migration succeeded
+        env:
+          JOB: ${{ steps.deployment.outputs.job-name }}
+          EXECUTION: ${{ steps.run.outputs.execution }}
+          STATUS: ${{ steps.run.outputs.status }}
+        run: |
+          set -euo pipefail
+          if [ "$STATUS" != "Succeeded" ]; then
+            echo "::error::$EXECUTION finished as '${STATUS:-unknown}', so the schema is not at the revision this release expects and the API was NOT deployed. The console log above is the job's own output; read it before re-running."
+            exit 1
+          fi
+          echo "$EXECUTION succeeded"
+
+      - name: Summarise
+        if: always()
+        env:
+          ENVIRONMENT_NAME: ${{ inputs.environment }}
+          MIGRATOR_IMAGE_TAG: ${{ inputs.migrator-image-tag }}
+          DIGEST: ${{ steps.image.outputs.digest }}
+          EXECUTION: ${{ steps.run.outputs.execution }}
+          STATUS: ${{ steps.run.outputs.status }}
+        run: |
+          {
+            echo "### migrations — $ENVIRONMENT_NAME"
+            echo
+            echo "| | |"
+            echo "| --- | --- |"
+            echo "| migrator image tag | \`$MIGRATOR_IMAGE_TAG\` |"
+            echo "| manifest | \`$DIGEST\` |"
+            echo "| execution | \`$EXECUTION\` |"
+            echo "| status | $STATUS |"
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Say where the console log is
+        if: steps.run.outputs.status == 'Succeeded'
+        env:
+          JOB: ${{ steps.deployment.outputs.job-name }}
+          EXECUTION: ${{ steps.run.outputs.execution }}
+        run: |
+          echo "Console log of \`$EXECUTION\`: Azure portal → \`$JOB\` → Execution history → View logs." >> "$GITHUB_STEP_SUMMARY"

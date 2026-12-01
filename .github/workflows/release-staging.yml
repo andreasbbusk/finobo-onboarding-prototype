@@ -1,0 +1,143 @@
+name: release-staging
+
+# Every staging commit whose CI passed is released to staging and prod by release-commit.yml, then to dev,
+# unless only docs changed since prod's release (needs-release.sh).
+#
+# CI's completion starts it, so it runs this file as the default branch, staging, holds it, with
+# github.ref staging, and every job runs in an environment whose branch rule admits staging. github.sha
+# is staging's tip when CI finished. The ordering check refuses any commit that is not staging's tip, so
+# where a job releases, github.sha and the commit CI checked are the same.
+
+on:
+  workflow_run:
+    workflows: [ci]
+    types: [completed]
+    branches: [staging]
+
+jobs:
+  # A push to staging whose CI passed, a skipped path-filtered job included, or a ci run dispatched on
+  # staging: the way out when a commit got no CI of its own (docs/build-infra.md, continuous deployment).
+  # A pull request from a branch named staging, or a fork's, is neither. A ci run dispatched on a tag
+  # named staging passes the branches filter, because head_branch is the tag's name and the payload
+  # cannot tell a tag apart. It is harmless: ci runs every job on it, and its commit must be the tip.
+  # Not the tip any more: the newer commit's release ships this one. Only docs changed since the commit
+  # prod runs: nothing to release, and the next change that reaches an app ships this one too. A ci run
+  # dispatched on staging always releases, as the way to force one.
+  newest:
+    if: >-
+      github.event.workflow_run.conclusion == 'success' &&
+      contains(fromJSON('["push", "workflow_dispatch"]'), github.event.workflow_run.event)
+    runs-on: blacksmith-2vcpu-ubuntu-2404
+    timeout-minutes: 5
+    permissions:
+      actions: read
+      contents: read
+      deployments: read
+    outputs:
+      tip: ${{ steps.tip.outputs.tip }}
+      release: ${{ steps.changes.outputs.release }}
+    steps:
+      - name: Checkout
+        uses: useblacksmith/checkout@75c49b6ed30ce59336e9252425796cfcfac155f8 # v1.8.3
+        with:
+          sparse-checkout: .github/scripts
+          persist-credentials: false
+
+      - name: Is this commit staging's tip?
+        id: tip
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SHA: ${{ github.event.workflow_run.head_sha }}
+        run: .github/scripts/is-staging-tip.sh
+
+      - name: Did anything but docs change since prod's release?
+        id: changes
+        if: steps.tip.outputs.tip == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SHA: ${{ github.event.workflow_run.head_sha }}
+          EVENT: ${{ github.event.workflow_run.event }}
+        run: .github/scripts/needs-release.sh
+
+  # The group is on this job, not the workflow, so only a run that will release waits in it. GitHub keeps
+  # one waiting run per group and cancels the older one, so a run that is about to skip must never take
+  # that place from the tip's release.
+  release:
+    needs: newest
+    if: needs.newest.outputs.release == 'true'
+    concurrency:
+      group: release-staging
+      cancel-in-progress: false
+    uses: ./.github/workflows/release-commit.yml
+    permissions:
+      id-token: write
+      contents: read
+    with:
+      sha: ${{ github.event.workflow_run.head_sha }}
+
+  # Dev gets the digests staging ran, in the same order, once prod has them, so the release-staging group
+  # never waits for dev: a dev deploy stuck behind a dev dispatch holds only release-dev. Only a run whose
+  # prod release ran: a re-run of an older run's smoke job skips prod but leaves the release green. So
+  # dev jobs join release-dev in staging's order, and a newer waiting one cancels an older one, so dev
+  # never goes back. Re-run dev alone only while this is staging's newest run: a re-run deploys this
+  # run's digests, which may be older than dev's.
+  dev:
+    needs: release
+    if: needs.release.outputs.promoted == 'true'
+    concurrency:
+      group: release-dev
+      cancel-in-progress: false
+    uses: ./.github/workflows/release-environment.yml
+    permissions:
+      id-token: write
+      contents: read
+    with:
+      environment: dev
+      image-tag: ${{ github.event.workflow_run.head_sha }}
+      api-digest: ${{ needs.release.outputs.api-digest }}
+      migrator-digest: ${{ needs.release.outputs.migrator-digest }}
+      web-digest: ${{ needs.release.outputs.web-digest }}
+      entra-mail-router-digest: ${{ needs.release.outputs.entra-mail-router-digest }}
+
+  # One Teams post per run, once every other job is done (docs/build-infra.md, release notices in Teams).
+  # A run whose CI failed, or a pull request's, posts nothing: it never reached the tip check. A failed
+  # post leaves the release green, so it never reads as a failed release.
+  notify:
+    needs: [newest, release, dev]
+    if: always() && needs.newest.result != 'skipped'
+    continue-on-error: true
+    runs-on: blacksmith-2vcpu-ubuntu-2404
+    timeout-minutes: 5
+    permissions:
+      actions: read
+      checks: read
+      contents: read
+      deployments: read
+      pull-requests: read
+    steps:
+      - name: Checkout
+        uses: useblacksmith/checkout@75c49b6ed30ce59336e9252425796cfcfac155f8 # v1.8.3
+        with:
+          sparse-checkout: .github/scripts
+          persist-credentials: false
+
+      - name: Post the result to Teams
+        env:
+          TEAMS_WEBHOOK_URL: ${{ secrets.TEAMS_DEPLOYMENTS_WEBHOOK_URL }}
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          GH_TOKEN: ${{ github.token }}
+          SHA: ${{ github.event.workflow_run.head_sha }}
+          # Only a release prod got lists what it shipped.
+          SHIPPED_SINCE_ENV: ${{ needs.release.result == 'success' && needs.release.outputs.promoted == 'true' && 'prod' || '' }}
+          TITLE: Release
+          # A stage skips with nothing failed only when the commit is no longer staging's tip, or when only
+          # docs changed since prod's release.
+          SKIP_REASON: ${{ needs.newest.outputs.tip == 'true' && 'only docs changed since the prod release, so the next app change ships it' || 'a newer commit took over, and its release ships this one' }}
+          CONTACT: ${{ needs.release.outputs.smoke-contact }}
+          STAGES: |
+            Build=release / publish
+            Staging=release / staging
+            Smoke=release / smoke
+            Prod=release / prod
+            Dev=dev
+        run: .github/scripts/notify-teams.sh

@@ -1,0 +1,4744 @@
+{
+  "openapi": "3.1.1",
+  "info": {
+    "title": "FinoboPlatform.Api | v1",
+    "version": "1.0.0"
+  },
+  "paths": {
+    "/health": {
+      "get": {
+        "tags": [
+          "health"
+        ],
+        "operationId": "getHealth",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HealthResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/dashboard": {
+      "get": {
+        "tags": [
+          "dashboard"
+        ],
+        "operationId": "getDashboard",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GetDashboardResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/household/invite": {
+      "get": {
+        "tags": [
+          "household"
+        ],
+        "operationId": "resolveHouseholdInvite",
+        "parameters": [
+          {
+            "name": "token",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "minLength": 1,
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResolveHouseholdInviteResponse"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "household"
+        ],
+        "operationId": "createHouseholdInvite",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateInviteRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {
+            "description": "No Content"
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "household"
+        ],
+        "operationId": "revokeHouseholdInvite",
+        "responses": {
+          "204": {
+            "description": "No Content"
+          }
+        }
+      }
+    },
+    "/auth/login": {
+      "post": {
+        "tags": [
+          "auth"
+        ],
+        "operationId": "login",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/LoginRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LoginResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/auth/signup": {
+      "post": {
+        "tags": [
+          "auth"
+        ],
+        "operationId": "signup",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SignUpRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "202": {
+            "description": "Accepted",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SignUpResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/auth/signup/invite": {
+      "post": {
+        "tags": [
+          "auth"
+        ],
+        "operationId": "signupWithInvite",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SignUpWithInviteRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "202": {
+            "description": "Accepted",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SignUpWithInviteResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/auth/signup/confirm": {
+      "post": {
+        "tags": [
+          "auth"
+        ],
+        "operationId": "confirmSignUp",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ConfirmSignUpRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "Created",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ConfirmSignUpResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/auth/verify-email": {
+      "post": {
+        "tags": [
+          "auth"
+        ],
+        "operationId": "verifyEmail",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/VerifyEmailRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {
+            "description": "No Content"
+          }
+        }
+      }
+    },
+    "/auth/forgot-password": {
+      "post": {
+        "tags": [
+          "auth"
+        ],
+        "operationId": "forgotPassword",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ForgotPasswordRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "202": {
+            "description": "Accepted",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ForgotPasswordResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/auth/forgot-password/confirm": {
+      "post": {
+        "tags": [
+          "auth"
+        ],
+        "operationId": "confirmPasswordReset",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ConfirmPasswordResetRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ConfirmPasswordResetResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/auth/refresh": {
+      "post": {
+        "tags": [
+          "auth"
+        ],
+        "operationId": "refresh",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RefreshRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RefreshResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/auth/me": {
+      "get": {
+        "tags": [
+          "auth"
+        ],
+        "operationId": "me",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MeResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/auth/signout/all": {
+      "post": {
+        "tags": [
+          "auth"
+        ],
+        "operationId": "signOutAll",
+        "responses": {
+          "204": {
+            "description": "No Content"
+          }
+        }
+      }
+    },
+    "/auth/email": {
+      "patch": {
+        "tags": [
+          "auth"
+        ],
+        "operationId": "updateEmail",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateEmailRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "202": {
+            "description": "Accepted",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UpdateEmailResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/auth/email/confirm-current": {
+      "post": {
+        "tags": [
+          "auth"
+        ],
+        "operationId": "confirmCurrentEmail",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ConfirmEmailChangeRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "202": {
+            "description": "Accepted"
+          }
+        }
+      }
+    },
+    "/auth/email/confirm": {
+      "post": {
+        "tags": [
+          "auth"
+        ],
+        "operationId": "confirmEmailChange",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ConfirmEmailChangeRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {
+            "description": "No Content"
+          }
+        }
+      }
+    },
+    "/auth/phone": {
+      "patch": {
+        "tags": [
+          "auth"
+        ],
+        "operationId": "updatePhone",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdatePhoneRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "202": {
+            "description": "Accepted",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UpdatePhoneResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/auth/phone/confirm": {
+      "post": {
+        "tags": [
+          "auth"
+        ],
+        "operationId": "confirmPhoneChange",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ConfirmPhoneChangeRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {
+            "description": "No Content"
+          }
+        }
+      }
+    },
+    "/auth/password": {
+      "patch": {
+        "tags": [
+          "auth"
+        ],
+        "operationId": "updatePassword",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdatePasswordRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UpdatePasswordResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/person": {
+      "get": {
+        "tags": [
+          "person"
+        ],
+        "operationId": "getPerson",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GetPersonResponse"
+                }
+              }
+            }
+          }
+        }
+      },
+      "patch": {
+        "tags": [
+          "person"
+        ],
+        "operationId": "updatePerson",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdatePersonRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UpdatePersonResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/person/consents": {
+      "get": {
+        "tags": [
+          "person"
+        ],
+        "operationId": "getConsents",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GetConsentsResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/person/consents/{type}": {
+      "put": {
+        "tags": [
+          "person"
+        ],
+        "operationId": "updateConsent",
+        "parameters": [
+          {
+            "name": "type",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "enum": [
+                "marketing_information",
+                "customer_service_communication",
+                "one_to_one"
+              ],
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateConsentRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Consent"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/person/{id}": {
+      "patch": {
+        "tags": [
+          "person"
+        ],
+        "operationId": "updateHouseholdPerson",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateHouseholdPersonRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GetHouseholdResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/person/{id}/economy": {
+      "get": {
+        "tags": [
+          "person"
+        ],
+        "operationId": "getPersonEconomy",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EconomyResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/person/{id}/economy/history": {
+      "get": {
+        "tags": [
+          "person"
+        ],
+        "operationId": "getPersonEconomyHistory",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EconomyHistoryResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/otp/send": {
+      "post": {
+        "tags": [
+          "otp"
+        ],
+        "operationId": "sendOtp",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SendOtpRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SendOtpResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/otp/verify": {
+      "post": {
+        "tags": [
+          "otp"
+        ],
+        "operationId": "verifyOtp",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/VerifyOtpRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/VerifyOtpResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/address/search": {
+      "get": {
+        "tags": [
+          "address"
+        ],
+        "operationId": "searchAddress",
+        "parameters": [
+          {
+            "name": "query",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "minLength": 4,
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SearchAddressResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/address/enrich": {
+      "post": {
+        "tags": [
+          "address"
+        ],
+        "operationId": "enrichAddress",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/EnrichAddressRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EnrichAddressResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/onboarding/lead": {
+      "post": {
+        "tags": [
+          "onboarding"
+        ],
+        "operationId": "submitLead",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SubmitLeadRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {
+            "description": "No Content"
+          }
+        }
+      }
+    },
+    "/onboarding/banks": {
+      "get": {
+        "tags": [
+          "onboarding"
+        ],
+        "operationId": "listBanks",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ListBanksResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/onboarding/fixed-expenses-estimate": {
+      "post": {
+        "tags": [
+          "onboarding"
+        ],
+        "operationId": "estimateFixedExpenses",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/EstimateFixedExpensesRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EstimateFixedExpensesResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/onboarding/calculate": {
+      "post": {
+        "tags": [
+          "onboarding"
+        ],
+        "operationId": "calculateRefinancing",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CalculateRefinancingRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CalculateRefinancingResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/onboarding/create-account": {
+      "post": {
+        "tags": [
+          "onboarding"
+        ],
+        "operationId": "createAccount",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateAccountRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "202": {
+            "description": "Accepted",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CreateAccountResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/onboarding/confirm-account": {
+      "post": {
+        "tags": [
+          "onboarding"
+        ],
+        "operationId": "confirmAccount",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ConfirmAccountRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "Created",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ConfirmAccountResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/onboarding/result": {
+      "get": {
+        "tags": [
+          "onboarding"
+        ],
+        "operationId": "getResult",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GetResultResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/onboarding/economic-check": {
+      "post": {
+        "tags": [
+          "onboarding"
+        ],
+        "operationId": "acceptEconomicCheck",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AcceptEconomicCheckRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {
+            "description": "No Content"
+          }
+        }
+      }
+    },
+    "/calculators/refinancing": {
+      "post": {
+        "tags": [
+          "calculators"
+        ],
+        "operationId": "refinancingCalculator",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RefinancingCalculatorRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RefinancingCalculatorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/meetings/slots": {
+      "get": {
+        "tags": [
+          "meetings"
+        ],
+        "operationId": "getMeetingSlots",
+        "parameters": [
+          {
+            "name": "monthOffset",
+            "in": "query",
+            "schema": {
+              "maximum": 12,
+              "minimum": 0,
+              "type": "integer",
+              "format": "int32",
+              "default": 0
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GetMeetingSlotsResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/meetings/book": {
+      "post": {
+        "tags": [
+          "meetings"
+        ],
+        "operationId": "bookMeeting",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/BookMeetingRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BookMeetingResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/household": {
+      "get": {
+        "tags": [
+          "household"
+        ],
+        "operationId": "getHousehold",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GetHouseholdResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/household/link": {
+      "post": {
+        "tags": [
+          "household"
+        ],
+        "operationId": "linkHouseholdPerson",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/LinkPersonRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GetHouseholdResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/household/unlink": {
+      "post": {
+        "tags": [
+          "household"
+        ],
+        "operationId": "unlinkHouseholdPerson",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UnlinkPersonRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GetHouseholdResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/household/invite/accept": {
+      "post": {
+        "tags": [
+          "household"
+        ],
+        "operationId": "acceptHouseholdInvite",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AcceptInviteRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {
+            "description": "No Content"
+          }
+        }
+      }
+    },
+    "/household/leave": {
+      "post": {
+        "tags": [
+          "household"
+        ],
+        "operationId": "leaveHousehold",
+        "responses": {
+          "204": {
+            "description": "No Content"
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "AcceptEconomicCheckRequest": {
+        "required": [
+          "acceptedEconomicCheck",
+          "email",
+          "consents"
+        ],
+        "type": "object",
+        "properties": {
+          "acceptedEconomicCheck": {
+            "type": "boolean",
+            "description": "The answer: `true` accepts the economic check, `false` declines it."
+          },
+          "email": {
+            "maxLength": 100,
+            "pattern": "^(?:[A-Za-z0-9_'+\\-]+\\.)*[A-Za-z0-9_'+\\-]*[A-Za-z0-9_+-]@(?:[A-Za-z0-9][A-Za-z0-9\\-]*\\.)+[A-Za-z]{2,}$",
+            "type": "string",
+            "description": "The email address the contact step collected, at most 100 characters.",
+            "format": "email"
+          },
+          "consents": {
+            "maxItems": 10,
+            "minItems": 1,
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ContactConsentInput"
+            },
+            "description": "One to ten consent decisions; the answer reaches HubSpot only with marketing consent."
+          },
+          "result": {
+            "description": "The projection the caller was shown when they answered. Absent when the calculation failed, and then the answer is not queued for HubSpot.",
+            "$ref": "#/components/schemas/AcceptedCalculation"
+          }
+        },
+        "description": "The caller's answer to the economic check, and the result they were shown."
+      },
+      "AcceptedCalculation": {
+        "required": [
+          "monthlySavings",
+          "yearlySavings",
+          "debtReduction",
+          "freeEquity",
+          "newMonthlyPayment"
+        ],
+        "type": "object",
+        "properties": {
+          "monthlySavings": {
+            "type": "number",
+            "description": "Kroner saved per month.",
+            "format": "double"
+          },
+          "yearlySavings": {
+            "type": "number",
+            "description": "Kroner saved per year.",
+            "format": "double"
+          },
+          "debtReduction": {
+            "type": "number",
+            "description": "Kroner taken off the principal.",
+            "format": "double"
+          },
+          "freeEquity": {
+            "type": "number",
+            "description": "Kroner of equity released.",
+            "format": "double"
+          },
+          "newMonthlyPayment": {
+            "type": "number",
+            "description": "Total monthly payment after the refinancing, in kroner.",
+            "format": "double"
+          }
+        },
+        "description": "The calculation the caller accepted, echoed back by the client that was shown it."
+      },
+      "AcceptInviteRequest": {
+        "required": [
+          "token"
+        ],
+        "type": "object",
+        "properties": {
+          "token": {
+            "minLength": 1,
+            "type": "string"
+          }
+        },
+        "description": "The raw invite token from the landing page's Accept button. Never the hash."
+      },
+      "AddressSuggestion": {
+        "required": [
+          "id",
+          "displayLabel",
+          "address",
+          "zipCode",
+          "city"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "The provider's address slug. This is what `POST /address/enrich` takes."
+          },
+          "displayLabel": {
+            "type": "string",
+            "description": "The whole address on one line, ready to show in a picker."
+          },
+          "address": {
+            "maxLength": 255,
+            "type": "string",
+            "description": "Street and house number, trimmed, at most 255 characters."
+          },
+          "zipCode": {
+            "maximum": 9999,
+            "minimum": 1000,
+            "type": "integer",
+            "description": "Danish postcode, 1000 to 9999.",
+            "format": "int32"
+          },
+          "city": {
+            "maxLength": 120,
+            "type": "string",
+            "description": "Town, trimmed, at most 120 characters."
+          }
+        },
+        "description": "One autocomplete match."
+      },
+      "Attribution": {
+        "type": "object",
+        "properties": {
+          "utmSource": {
+            "maxLength": 255,
+            "type": "string",
+            "description": "The `utm_source` query parameter, verbatim."
+          },
+          "utmMedium": {
+            "maxLength": 255,
+            "type": "string",
+            "description": "The `utm_medium` query parameter, verbatim."
+          },
+          "utmCampaign": {
+            "maxLength": 255,
+            "type": "string",
+            "description": "The `utm_campaign` query parameter, verbatim."
+          },
+          "utmTerm": {
+            "maxLength": 255,
+            "type": "string",
+            "description": "The `utm_term` query parameter, verbatim."
+          },
+          "utmContent": {
+            "maxLength": 255,
+            "type": "string",
+            "description": "The `utm_content` query parameter, verbatim."
+          },
+          "gclid": {
+            "maxLength": 255,
+            "type": "string",
+            "description": "Google Ads click id."
+          },
+          "fbclid": {
+            "maxLength": 500,
+            "type": "string",
+            "description": "Meta Ads click id."
+          },
+          "ttclid": {
+            "maxLength": 500,
+            "type": "string",
+            "description": "TikTok Ads click id."
+          },
+          "hutk": {
+            "maxLength": 64,
+            "type": "string",
+            "description": "HubSpot visitor token from the `hubspotutk` cookie."
+          },
+          "npPartnershipAttr": {
+            "maxLength": 500,
+            "type": "string",
+            "description": "Partner attribution from the `fnb_np_attr` cookie, verbatim."
+          },
+          "ga": {
+            "maxLength": 200,
+            "type": "string",
+            "description": "Google Analytics client id from the `_ga` cookie."
+          },
+          "gaSession": {
+            "maxLength": 200,
+            "type": "string",
+            "description": "Google Analytics session from the property's `_ga_…` cookie."
+          },
+          "fbp": {
+            "maxLength": 200,
+            "type": "string",
+            "description": "Meta browser id from the `_fbp` cookie."
+          },
+          "fbc": {
+            "maxLength": 500,
+            "type": "string",
+            "description": "Meta click id from the `_fbc` cookie. Never built from `fbclid`."
+          },
+          "gclAu": {
+            "maxLength": 200,
+            "type": "string",
+            "description": "Google Ads conversion linker from the `_gcl_au` cookie."
+          },
+          "ttp": {
+            "maxLength": 200,
+            "type": "string",
+            "description": "TikTok browser id from the `_ttp` cookie."
+          },
+          "liFatId": {
+            "maxLength": 500,
+            "type": "string",
+            "description": "LinkedIn click id, from the URL first and the `li_fat_id` cookie otherwise."
+          },
+          "landingPage": {
+            "maxLength": 2000,
+            "type": "string",
+            "description": "The http or https URL the visitor first landed on with UTM parameters."
+          }
+        },
+        "description": "Marketing attribution carried from the landing page. Every field is optional, and the browser\nsends a cookie's value only where the visitor's cookie consent allows it."
+      },
+      "AuthSession": {
+        "required": [
+          "accessToken",
+          "refreshToken",
+          "expiresAt"
+        ],
+        "type": "object",
+        "properties": {
+          "accessToken": {
+            "type": "string",
+            "description": "Sent as `Authorization: Bearer` on later calls."
+          },
+          "refreshToken": {
+            "type": "string",
+            "description": "Exchanged at `POST /auth/refresh`."
+          },
+          "expiresAt": {
+            "type": [
+              "null",
+              "integer"
+            ],
+            "description": "Expiry as Unix seconds, or null when unknown.",
+            "format": "int64"
+          }
+        },
+        "description": "The session tokens a client holds on to. Returned in the body, never as a cookie."
+      },
+      "AuthUser": {
+        "required": [
+          "id",
+          "email"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "The account's unique id."
+          },
+          "email": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "The account's email address, or null for a phone-only account."
+          }
+        },
+        "description": "The account, as clients are told about it."
+      },
+      "BankResponse": {
+        "required": [
+          "name"
+        ],
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "description": "The bank's display name."
+          }
+        },
+        "description": "One bank."
+      },
+      "BookMeetingRequest": {
+        "required": [
+          "firstName",
+          "lastName",
+          "email",
+          "startsAt",
+          "consents"
+        ],
+        "type": "object",
+        "properties": {
+          "firstName": {
+            "maxLength": 120,
+            "minLength": 1,
+            "type": "string",
+            "description": "Given name, 1 to 120 characters. Surrounding whitespace is trimmed."
+          },
+          "lastName": {
+            "maxLength": 120,
+            "minLength": 1,
+            "type": "string",
+            "description": "Family name, 1 to 120 characters. Surrounding whitespace is trimmed."
+          },
+          "email": {
+            "maxLength": 100,
+            "pattern": "^(?:[A-Za-z0-9_'+\\-]+\\.)*[A-Za-z0-9_'+\\-]*[A-Za-z0-9_+-]@(?:[A-Za-z0-9][A-Za-z0-9\\-]*\\.)+[A-Za-z]{2,}$",
+            "type": "string",
+            "description": "Email address, at most 100 characters. It identifies the person and receives the invitation.",
+            "format": "email"
+          },
+          "startsAt": {
+            "type": "string",
+            "description": "The chosen slot's `startsAt`, as `GET /meetings/slots` answered it.",
+            "format": "date-time"
+          },
+          "placement": {
+            "enum": [
+              "result_yes",
+              "result_no"
+            ],
+            "type": "string",
+            "description": "Which answer to the economic check led to the booking card, `result_yes` or `result_no`.\nThe booking's PostHog event carries it. May be omitted."
+          },
+          "consents": {
+            "maxItems": 10,
+            "minItems": 1,
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ContactConsentInput"
+            },
+            "description": "One to ten consent decisions; booking requires marketing consent."
+          }
+        },
+        "description": "Who books, and which of the link's free times they chose."
+      },
+      "BookMeetingResponse": {
+        "required": [
+          "outcome",
+          "startsAt",
+          "endsAt",
+          "consultant"
+        ],
+        "type": "object",
+        "properties": {
+          "outcome": {
+            "description": "`booked` by this request, or `already_booked` before it.",
+            "$ref": "#/components/schemas/MeetingBookingOutcome"
+          },
+          "startsAt": {
+            "type": "string",
+            "description": "When the booked meeting starts: the requested time.",
+            "format": "date-time"
+          },
+          "endsAt": {
+            "type": "string",
+            "description": "When the booked meeting ends.",
+            "format": "date-time"
+          },
+          "consultant": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "description": "Who the meeting is with, or null where no consultant is known; the meeting is booked either way.",
+                "$ref": "#/components/schemas/MeetingConsultant"
+              }
+            ]
+          }
+        },
+        "description": "The person's booked meeting. Every outcome without one is an error envelope."
+      },
+      "CalculateRefinancingRequest": {
+        "required": [
+          "propertyValue",
+          "valueSource",
+          "loans",
+          "email",
+          "consents",
+          "property",
+          "household"
+        ],
+        "type": "object",
+        "properties": {
+          "propertyValue": {
+            "multipleOf": 0.01,
+            "maximum": 9999999999,
+            "minimum": 1,
+            "type": "number",
+            "description": "What the property is worth, in kroner. At least 1.",
+            "format": "double"
+          },
+          "valueSource": {
+            "enum": [
+              "avm",
+              "last_sale",
+              "public_valuation",
+              "user_input"
+            ],
+            "type": "string",
+            "description": "Where `propertyValue` came from: `avm`, `last_sale` or `public_valuation`\nas `estimatedValueSignal` said, or `user_input` where the customer set it."
+          },
+          "loans": {
+            "maxItems": 13,
+            "minItems": 1,
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/LoanInput"
+            },
+            "description": "The loans the case is about: at least one, and within each category's limit.",
+            "x-max-loans-per-category": {
+              "banklaan": 2,
+              "car": 2,
+              "consumer": 2,
+              "family": 2,
+              "realkredit": 3,
+              "student": 2
+            }
+          },
+          "email": {
+            "maxLength": 100,
+            "pattern": "^(?:[A-Za-z0-9_'+\\-]+\\.)*[A-Za-z0-9_'+\\-]*[A-Za-z0-9_+-]@(?:[A-Za-z0-9][A-Za-z0-9\\-]*\\.)+[A-Za-z]{2,}$",
+            "type": "string",
+            "description": "The email address the contact step collected, at most 100 characters.",
+            "format": "email"
+          },
+          "consents": {
+            "maxItems": 10,
+            "minItems": 1,
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ContactConsentInput"
+            },
+            "description": "One to ten consent decisions; the calculation reaches HubSpot only with marketing consent."
+          },
+          "property": {
+            "description": "The property the caller confirmed, as `POST /address/enrich` returned it. Its `zipCode` is the one calculated with.",
+            "$ref": "#/components/schemas/EnrichedPropertyInput"
+          },
+          "goals": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/GoalInput"
+            },
+            "description": "What the caller wants Finobo's help with, each kind at most once. Omitted, none."
+          },
+          "household": {
+            "description": "How many adults and children live in the caller's household.",
+            "$ref": "#/components/schemas/HouseholdSizeInput"
+          },
+          "bank": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "The bank the household's adults use, exactly as `GET /onboarding/banks` names it. Omitted or not listed, none."
+          },
+          "fixedMonthlyExpenses": {
+            "multipleOf": 0.01,
+            "maximum": 1000000,
+            "minimum": 0,
+            "type": [
+              "null",
+              "number"
+            ],
+            "description": "The household's fixed expenses, in kroner a month. Omitted, none.",
+            "format": "double"
+          },
+          "income": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "description": "Each adult's gross salary. Omitted or null, none.",
+                "$ref": "#/components/schemas/HouseholdIncomeInput"
+              }
+            ]
+          }
+        },
+        "description": "A case to calculate before an account exists, with who it is for and the property they confirmed."
+      },
+      "CalculateRefinancingResponse": {
+        "required": [
+          "monthlySavings",
+          "yearlySavings",
+          "debtReduction",
+          "freeEquity",
+          "currentMonthlyPayment",
+          "newMonthlyPayment",
+          "loanToValue",
+          "persisted",
+          "goals",
+          "caseId",
+          "currentLoanCount",
+          "newLoanCount"
+        ],
+        "type": "object",
+        "properties": {
+          "monthlySavings": {
+            "type": "number",
+            "description": "Total saving per month after the refinancing, in kroner.",
+            "format": "double"
+          },
+          "yearlySavings": {
+            "type": "number",
+            "description": "Twelve months of the monthly saving, in kroner, rounded up to the whole 1,000.",
+            "format": "double"
+          },
+          "debtReduction": {
+            "type": "number",
+            "description": "How far the new principal is below what the loans it moves owe, in kroner.",
+            "format": "double"
+          },
+          "freeEquity": {
+            "type": "number",
+            "description": "Equity left after the refinancing, in kroner: the uplifted value less the new loan and the loans on the\nproperty that stay. A property-level figure, not the sum of the loans.",
+            "format": "double"
+          },
+          "currentMonthlyPayment": {
+            "type": "number",
+            "description": "What the current loans cost together per month, in kroner.",
+            "format": "double"
+          },
+          "newMonthlyPayment": {
+            "type": "number",
+            "description": "Total monthly payment after the refinancing, in kroner: the new loan's first payment plus what the loans\nit leaves cost today.",
+            "format": "double"
+          },
+          "loanToValue": {
+            "type": "number",
+            "description": "Loan-to-value after the refinancing: the new loan and the loans on the property that stay, over the uplifted\nvalue. A fraction rounded to 4 decimals, so 0.5735 is 57.35 %; above 1 when the debt exceeds the value. 0 also\nmeans the property had no value.",
+            "format": "double"
+          },
+          "persisted": {
+            "type": "boolean",
+            "description": "Whether the run was stored with the case. False means the figures are correct but were not stored; the case\nitself was."
+          },
+          "goals": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/GoalKind"
+            },
+            "description": "The kinds of the goals the request named, in its order. Their free text is not echoed."
+          },
+          "caseId": {
+            "type": "string",
+            "description": "The case the calculation was stored as, claimable within the phone proof's lifetime. A bearer key: keep it out of logs.",
+            "format": "uuid"
+          },
+          "currentLoanCount": {
+            "type": "integer",
+            "description": "How many loans there are today, every kind of loan counted.",
+            "format": "int32"
+          },
+          "newLoanCount": {
+            "type": "integer",
+            "description": "How many loans there are after the refinancing: the loans that stay, plus the new loan when any loan moves,\nso currentLoanCount when none moves.",
+            "format": "int32"
+          }
+        },
+        "description": "What the caller's own figures come to, and the id of the case they were stored with."
+      },
+      "CalculatorResult": {
+        "required": [
+          "monthlySavings",
+          "yearlySavings",
+          "debtReduction",
+          "freeEquity",
+          "currentMonthlyPayment",
+          "newMonthlyPayment",
+          "loanToValue"
+        ],
+        "type": "object",
+        "properties": {
+          "monthlySavings": {
+            "type": "number",
+            "description": "Total saving per month after the refinancing, in kroner.",
+            "format": "double"
+          },
+          "yearlySavings": {
+            "type": "number",
+            "description": "Twelve months of the monthly saving, in kroner, rounded up to the whole 1,000.",
+            "format": "double"
+          },
+          "debtReduction": {
+            "type": "number",
+            "description": "How far the new principal is below what the loans it moves owe, in kroner.",
+            "format": "double"
+          },
+          "freeEquity": {
+            "type": "number",
+            "description": "Equity left after the refinancing, in kroner: the uplifted value less the new loan and the loans on the\nproperty that stay. A property-level figure, not the sum of the loans.",
+            "format": "double"
+          },
+          "currentMonthlyPayment": {
+            "type": "number",
+            "description": "What the current loans cost together per month, in kroner.",
+            "format": "double"
+          },
+          "newMonthlyPayment": {
+            "type": "number",
+            "description": "Total monthly payment after the refinancing, in kroner: the new loan's first payment plus what the loans\nit leaves cost today.",
+            "format": "double"
+          },
+          "loanToValue": {
+            "type": "number",
+            "description": "Loan-to-value after the refinancing: the new loan and the loans on the property that stay, over the uplifted\nvalue. A fraction rounded to 4 decimals, so 0.5735 is 57.35 %; above 1 when the debt exceeds the value. 0 also\nmeans the property had no value.",
+            "format": "double"
+          }
+        },
+        "description": "The figures a stored calculator run showed."
+      },
+      "ConfirmAccountRequest": {
+        "required": [
+          "flowId",
+          "code"
+        ],
+        "type": "object",
+        "properties": {
+          "flowId": {
+            "type": "string",
+            "description": "The handle `POST /onboarding/create-account` answered with.",
+            "format": "uuid"
+          },
+          "code": {
+            "maxLength": 8,
+            "minLength": 8,
+            "type": "string",
+            "description": "The eight digits from the email. Exactly eight characters."
+          }
+        },
+        "description": "The registration to finish, and the code that was mailed to the case's address."
+      },
+      "ConfirmAccountResponse": {
+        "required": [
+          "user",
+          "session"
+        ],
+        "type": "object",
+        "properties": {
+          "user": {
+            "description": "The new account: its id and email address.",
+            "$ref": "#/components/schemas/AuthUser"
+          },
+          "session": {
+            "description": "The access and refresh tokens, and when the access token expires.",
+            "$ref": "#/components/schemas/AuthSession"
+          }
+        },
+        "description": "The account the funnel produced, and the session it was issued."
+      },
+      "ConfirmEmailChangeRequest": {
+        "required": [
+          "flowId",
+          "code"
+        ],
+        "type": "object",
+        "properties": {
+          "flowId": {
+            "type": "string",
+            "description": "The handle the change was started under.",
+            "format": "uuid"
+          },
+          "code": {
+            "maxLength": 6,
+            "minLength": 6,
+            "type": "string",
+            "description": "The six digits from the email. Exactly six characters."
+          }
+        },
+        "description": "The change in progress, and the code mailed for the step being confirmed."
+      },
+      "ConfirmPasswordResetRequest": {
+        "required": [
+          "flowId",
+          "code",
+          "password",
+          "confirm"
+        ],
+        "type": "object",
+        "properties": {
+          "flowId": {
+            "type": "string",
+            "description": "The handle the reset was opened under.",
+            "format": "uuid"
+          },
+          "code": {
+            "maxLength": 8,
+            "minLength": 8,
+            "type": "string",
+            "description": "The eight digits from the email. Exactly eight characters."
+          },
+          "password": {
+            "maxLength": 256,
+            "minLength": 8,
+            "type": "string",
+            "description": "The new password. 8 to 256 characters, and not trimmed."
+          },
+          "confirm": {
+            "type": "string",
+            "description": "The new password again. No bounds of its own, so a short value fails on the match."
+          }
+        },
+        "description": "The reset to finish, the code that was mailed to its address, and the new password."
+      },
+      "ConfirmPasswordResetResponse": {
+        "required": [
+          "user",
+          "session"
+        ],
+        "type": "object",
+        "properties": {
+          "user": {
+            "description": "The account the reset was for.",
+            "$ref": "#/components/schemas/AuthUser"
+          },
+          "session": {
+            "description": "A fresh token pair. Every session the account held before the reset is revoked.",
+            "$ref": "#/components/schemas/AuthSession"
+          }
+        },
+        "description": "The account whose password was just reset, signed in on the one it chose."
+      },
+      "ConfirmPhoneChangeRequest": {
+        "required": [
+          "flowId",
+          "code"
+        ],
+        "type": "object",
+        "properties": {
+          "flowId": {
+            "type": "string",
+            "description": "The handle the change was started under.",
+            "format": "uuid"
+          },
+          "code": {
+            "maxLength": 6,
+            "minLength": 6,
+            "type": "string",
+            "description": "The six digits from the SMS. Exactly six characters."
+          }
+        },
+        "description": "The change in progress, and the code texted to the new number."
+      },
+      "ConfirmSignUpRequest": {
+        "required": [
+          "flowId",
+          "code"
+        ],
+        "type": "object",
+        "properties": {
+          "flowId": {
+            "type": "string",
+            "description": "The handle the registration was opened under.",
+            "format": "uuid"
+          },
+          "code": {
+            "maxLength": 8,
+            "minLength": 8,
+            "type": "string",
+            "description": "The eight digits from the email. Exactly eight characters."
+          }
+        },
+        "description": "The registration to finish, and the code that was mailed to the address it registers."
+      },
+      "ConfirmSignUpResponse": {
+        "required": [
+          "user",
+          "session"
+        ],
+        "type": "object",
+        "properties": {
+          "user": {
+            "description": "The new account: its id and email address.",
+            "$ref": "#/components/schemas/AuthUser"
+          },
+          "session": {
+            "description": "The access and refresh tokens, and when the access token expires.",
+            "$ref": "#/components/schemas/AuthSession"
+          }
+        },
+        "description": "The account the registration created, and the session it was issued."
+      },
+      "Consent": {
+        "required": [
+          "consent_type",
+          "granted"
+        ],
+        "type": "object",
+        "properties": {
+          "consent_type": {
+            "description": "Which consent: `marketing_information`, `customer_service_communication` or `one_to_one`.",
+            "$ref": "#/components/schemas/ConsentType"
+          },
+          "granted": {
+            "type": "boolean",
+            "description": "The caller's latest recorded decision. False for a type never decided."
+          }
+        },
+        "description": "Current consent state for a single type."
+      },
+      "ConsentType": {
+        "enum": [
+          "marketing_information",
+          "customer_service_communication",
+          "one_to_one"
+        ],
+        "description": "The consent types Finobo records."
+      },
+      "ContactConsentInput": {
+        "required": [
+          "consentType",
+          "granted"
+        ],
+        "type": "object",
+        "properties": {
+          "consentType": {
+            "description": "Which consent: `marketing_information`, `customer_service_communication` or `one_to_one`.",
+            "$ref": "#/components/schemas/ConsentType"
+          },
+          "granted": {
+            "type": "boolean",
+            "description": "Whether it was granted."
+          }
+        },
+        "description": "One consent decision taken on the contact form."
+      },
+      "ContactInput": {
+        "required": [
+          "firstName",
+          "lastName",
+          "email",
+          "consents"
+        ],
+        "type": "object",
+        "properties": {
+          "firstName": {
+            "maxLength": 120,
+            "minLength": 1,
+            "type": "string",
+            "description": "Given name, 1 to 120 characters. Surrounding whitespace is trimmed."
+          },
+          "lastName": {
+            "maxLength": 120,
+            "minLength": 1,
+            "type": "string",
+            "description": "Family name, 1 to 120 characters. Surrounding whitespace is trimmed."
+          },
+          "email": {
+            "maxLength": 100,
+            "pattern": "^(?:[A-Za-z0-9_'+\\-]+\\.)*[A-Za-z0-9_'+\\-]*[A-Za-z0-9_+-]@(?:[A-Za-z0-9][A-Za-z0-9\\-]*\\.)+[A-Za-z]{2,}$",
+            "type": "string",
+            "description": "Email address, at most 100 characters. A domain with a dot is required, so `a@b` and a\ntrailing dot are rejected.",
+            "format": "email"
+          },
+          "phone": {
+            "pattern": "^\\+45[2-9][0-9]{7}$",
+            "type": "string",
+            "description": "Mobile number in canonical E.164 — `+45` and eight digits. May be omitted."
+          },
+          "consents": {
+            "maxItems": 10,
+            "minItems": 1,
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ContactConsentInput"
+            },
+            "description": "One to ten consent decisions. Personal data is never collected without one."
+          }
+        },
+        "description": "A person's contact details and the consents they gave with them."
+      },
+      "CreateAccountRequest": {
+        "required": [
+          "property",
+          "goals",
+          "loans",
+          "contact"
+        ],
+        "type": "object",
+        "properties": {
+          "property": {
+            "description": "The address the caller confirmed, exactly as `POST /address/enrich` returned it,\nincluding the opaque `enrichmentData` blob.",
+            "$ref": "#/components/schemas/EnrichedPropertyInput"
+          },
+          "goals": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/GoalInput"
+            },
+            "description": "What the caller wants out of it, each kind at most once. May be empty — the goal step is skippable."
+          },
+          "loans": {
+            "maxItems": 13,
+            "minItems": 1,
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/LoanInput"
+            },
+            "description": "The loans the case is about: at least one, and within each category's limit.",
+            "x-max-loans-per-category": {
+              "banklaan": 2,
+              "car": 2,
+              "consumer": 2,
+              "family": 2,
+              "realkredit": 3,
+              "student": 2
+            }
+          },
+          "contact": {
+            "description": "Who the caller is, and the consents they gave.",
+            "$ref": "#/components/schemas/RegisterContactInput"
+          },
+          "inviteToken": {
+            "minLength": 1,
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "A live household invite token. Omitted on an ordinary signup."
+          },
+          "household": {
+            "description": "How many adults and children the new household starts with. Omitted, one adult and no children;\nignored with an `inviteToken`.",
+            "$ref": "#/components/schemas/HouseholdSizeInput"
+          }
+        },
+        "description": "The whole pre-account case, submitted with the phone-verified proof cookie."
+      },
+      "CreateAccountResponse": {
+        "required": [
+          "flowId"
+        ],
+        "type": "object",
+        "properties": {
+          "flowId": {
+            "type": "string",
+            "description": "The opaque handle `POST /onboarding/confirm-account` presents with the mailed code.",
+            "format": "uuid"
+          }
+        },
+        "description": "The registration that was opened over the persisted case. No account exists yet."
+      },
+      "CreateInviteRequest": {
+        "required": [
+          "email",
+          "first_name"
+        ],
+        "type": "object",
+        "properties": {
+          "email": {
+            "pattern": "^(?:[A-Za-z0-9_'+\\-]+\\.)*[A-Za-z0-9_'+\\-]*[A-Za-z0-9_+-]@(?:[A-Za-z0-9][A-Za-z0-9\\-]*\\.)+[A-Za-z]{2,}$",
+            "type": "string",
+            "description": "The address to invite. Surrounding whitespace is trimmed before the format is checked.",
+            "format": "email"
+          },
+          "first_name": {
+            "maxLength": 120,
+            "minLength": 1,
+            "type": "string",
+            "description": "Given name. Trimmed, then 1 to 120 characters."
+          }
+        },
+        "description": "Who to invite. Required: email and first name. Job, dates and income are a later person patch, not this body."
+      },
+      "DashboardGoalResponse": {
+        "required": [
+          "id",
+          "kind"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "The goal's id, stable across reads, for keying a list on.",
+            "format": "uuid"
+          },
+          "kind": {
+            "type": "string",
+            "description": "What the goal is about, as onboarding recorded it."
+          }
+        },
+        "description": "One of the caller's goals. The free-text note they may have written is not published."
+      },
+      "DashboardLoanResponse": {
+        "required": [
+          "id",
+          "category",
+          "remaining_debt",
+          "interest_rate",
+          "rate_type",
+          "remaining_term_years",
+          "refinancing_date"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "The loan's id, stable across reads, for keying a list on.",
+            "format": "uuid"
+          },
+          "category": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "What kind of loan it is: `realkredit`, `banklaan` and so on. Free text."
+          },
+          "remaining_debt": {
+            "type": [
+              "null",
+              "number"
+            ],
+            "description": "Kroner still owed, or null where nobody recorded any.",
+            "format": "double"
+          },
+          "interest_rate": {
+            "type": [
+              "null",
+              "number"
+            ],
+            "description": "Percent per year, or null where nobody recorded any.",
+            "format": "double"
+          },
+          "rate_type": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "Whether the rate is fixed or variable, or null where unknown."
+          },
+          "remaining_term_years": {
+            "type": [
+              "null",
+              "integer"
+            ],
+            "description": "Whole years left to run, or null where unknown.",
+            "format": "int32"
+          },
+          "refinancing_date": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "Next refinancing date for a mortgage that has one, null otherwise.",
+            "format": "date"
+          }
+        },
+        "description": "One of the caller's live loans."
+      },
+      "DashboardStatsResponse": {
+        "required": [
+          "total_debt",
+          "avg_interest_rate",
+          "property_value",
+          "ltv"
+        ],
+        "type": "object",
+        "properties": {
+          "total_debt": {
+            "type": [
+              "null",
+              "number"
+            ],
+            "description": "Kroner owed across the caller's live loans. Null where they have none.",
+            "format": "double"
+          },
+          "avg_interest_rate": {
+            "type": [
+              "null",
+              "number"
+            ],
+            "description": "Percent per year, weighted by remaining debt. Null where no loan carries both a debt and a rate.",
+            "format": "double"
+          },
+          "property_value": {
+            "type": [
+              "null",
+              "number"
+            ],
+            "description": "Kroner, from their newest valuation. Null where none exists.",
+            "format": "double"
+          },
+          "ltv": {
+            "type": [
+              "null",
+              "number"
+            ],
+            "description": "Debt as a fraction of that valuation, so 0.8 is 80 percent. Null where either side is missing.",
+            "format": "double"
+          }
+        },
+        "description": "The four headline figures. Each is a plain number, never a formatted string, and null\nwhere the rows behind it are absent — which is not the same as zero."
+      },
+      "EconomyHistoryResponse": {
+        "required": [
+          "gross_income_history",
+          "net_income_history"
+        ],
+        "type": "object",
+        "properties": {
+          "gross_income_history": {
+            "minItems": 1,
+            "type": "array",
+            "items": {
+              "type": "number",
+              "format": "double"
+            },
+            "description": "Every recorded gross figure, oldest first. Last element is current."
+          },
+          "net_income_history": {
+            "minItems": 1,
+            "type": "array",
+            "items": {
+              "type": "number",
+              "format": "double"
+            },
+            "description": "Every recorded net figure, oldest first. Last element is current."
+          }
+        },
+        "description": "Every recorded income figure for one adult, oldest first. The last element of\neach array is current. A graph reads only these arrays."
+      },
+      "EconomyResponse": {
+        "required": [
+          "gross_income_monthly",
+          "net_income_monthly"
+        ],
+        "type": "object",
+        "properties": {
+          "gross_income_monthly": {
+            "multipleOf": 0.01,
+            "maximum": 10000000,
+            "minimum": 0,
+            "type": "number",
+            "description": "Gross monthly income in kroner. The latest figure.",
+            "format": "double"
+          },
+          "net_income_monthly": {
+            "multipleOf": 0.01,
+            "maximum": 10000000,
+            "minimum": 0,
+            "type": "number",
+            "description": "Net monthly income in kroner. Never above the gross figure.",
+            "format": "double"
+          }
+        },
+        "description": "One adult's current income. Figures are never null. Published nested on a household\nmember and as `GET /person/{id}/economy`. History is a separate\n`GET /person/{id}/economy/history`."
+      },
+      "EconomyWrite": {
+        "type": "object",
+        "properties": {
+          "gross_income_monthly": {
+            "multipleOf": 0.01,
+            "maximum": 10000000,
+            "minimum": 0,
+            "type": "number",
+            "description": "Gross monthly income in kroner, adult only. Omit to skip; send `0` to set\nzero. Do not send null.",
+            "format": "double"
+          },
+          "net_income_monthly": {
+            "multipleOf": 0.01,
+            "maximum": 10000000,
+            "minimum": 0,
+            "type": "number",
+            "description": "Net monthly income in kroner, adult only. Must not exceed `gross_income_monthly`.\nOmit to skip; send `0` to set zero. Do not send null.",
+            "format": "double"
+          }
+        },
+        "description": "Current income for a household-member write. History is GET-only. Omit a key to skip;\nsend `0` to set zero. Do not send null."
+      },
+      "EnrichAddressRequest": {
+        "required": [
+          "slug"
+        ],
+        "type": "object",
+        "properties": {
+          "slug": {
+            "minLength": 1,
+            "type": "string",
+            "description": "The provider's slug, from the `id` of a `GET /address/search` suggestion.\nWhitespace only is rejected with `slug is required`."
+          },
+          "displayLabel": {
+            "type": "string",
+            "description": "What the picker showed. Read only when the provider has no answer, as the address to fall back on\nbefore the slug. May be omitted."
+          }
+        },
+        "description": "The address to enrich, identified by the slug a search suggestion carried."
+      },
+      "EnrichAddressResponse": {
+        "required": [
+          "property",
+          "registeredLoans",
+          "suggestedBank"
+        ],
+        "type": "object",
+        "properties": {
+          "property": {
+            "description": "Everything known about the address that was asked for.",
+            "$ref": "#/components/schemas/EnrichedProperty"
+          },
+          "registeredLoans": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/RegisteredLoan"
+            },
+            "description": "The mortgages and bank loans registered against the property that carry a balance. Empty means none\nRåd til Bolig knows of, or that it did not answer, not that the property has no debt."
+          },
+          "suggestedBank": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "description": "The listed bank the registered loans point to, to preselect as the customer's. Null where none does.",
+                "$ref": "#/components/schemas/BankResponse"
+              }
+            ]
+          }
+        },
+        "description": "The answer to `POST /address/enrich`."
+      },
+      "EnrichedProperty": {
+        "required": [
+          "address",
+          "zipCode",
+          "city",
+          "propertyType",
+          "squareMeters",
+          "estimatedValue",
+          "bbrNumber"
+        ],
+        "type": "object",
+        "properties": {
+          "address": {
+            "maxLength": 255,
+            "type": "string",
+            "description": "Street and house number, trimmed, at most 255 characters."
+          },
+          "zipCode": {
+            "maximum": 9999,
+            "minimum": 1000,
+            "type": "integer",
+            "description": "Danish postcode, 1000 to 9999.",
+            "format": "int32"
+          },
+          "city": {
+            "maxLength": 120,
+            "type": "string",
+            "description": "Town, trimmed, at most 120 characters."
+          },
+          "propertyType": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "The property type as a Danish label, or null where the provider gave none."
+          },
+          "squareMeters": {
+            "maximum": 9999,
+            "minimum": 0,
+            "type": [
+              "null",
+              "integer"
+            ],
+            "description": "Weighted floor area in whole square metres, 0 to 9999, or null where unknown.",
+            "format": "int32"
+          },
+          "estimatedValue": {
+            "multipleOf": 0.01,
+            "type": [
+              "null",
+              "number"
+            ],
+            "description": "What the property is estimated to be worth, in kroner, or null where unknown.",
+            "format": "double"
+          },
+          "bbrNumber": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "The provider's own id for the property, or null where it has none."
+          },
+          "estimatedValueSignal": {
+            "enum": [
+              "avm",
+              "last_sale",
+              "public_valuation"
+            ],
+            "type": "string",
+            "description": "Where the provider's `estimatedValue` came from, `avm`, `last_sale` or\n`public_valuation`, and absent where there is no estimate."
+          },
+          "enrichmentData": {
+            "type": "object",
+            "description": "Opaque provenance produced by this API and echoed back unchanged into registration.\nNothing in it is a contract; capped at 32 768 serialized characters."
+          }
+        },
+        "description": "A property, enriched. Member order is the serialization order."
+      },
+      "EnrichedPropertyInput": {
+        "required": [
+          "address",
+          "zipCode",
+          "city",
+          "propertyType",
+          "squareMeters",
+          "estimatedValue",
+          "bbrNumber"
+        ],
+        "type": "object",
+        "properties": {
+          "address": {
+            "maxLength": 255,
+            "type": "string",
+            "description": "Street and house number, trimmed, at most 255 characters."
+          },
+          "zipCode": {
+            "maximum": 9999,
+            "minimum": 1000,
+            "type": "integer",
+            "description": "Danish postcode, 1000 to 9999.",
+            "format": "int32"
+          },
+          "city": {
+            "maxLength": 120,
+            "type": "string",
+            "description": "Town, trimmed, at most 120 characters."
+          },
+          "propertyType": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "The property type as a Danish label, or null where the provider gave none."
+          },
+          "squareMeters": {
+            "maximum": 9999,
+            "minimum": 0,
+            "type": [
+              "null",
+              "integer"
+            ],
+            "description": "Weighted floor area in whole square metres, 0 to 9999, or null where unknown.",
+            "format": "int32"
+          },
+          "estimatedValue": {
+            "multipleOf": 0.01,
+            "type": [
+              "null",
+              "number"
+            ],
+            "description": "What the property is estimated to be worth, in kroner, or null where unknown.",
+            "format": "double"
+          },
+          "bbrNumber": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "The provider's own id for the property, or null where it has none."
+          },
+          "estimatedValueSignal": {
+            "enum": [
+              "avm",
+              "last_sale",
+              "public_valuation"
+            ],
+            "type": "string",
+            "description": "Where the provider's `estimatedValue` came from, `avm`, `last_sale` or\n`public_valuation`, as the enrich response said. May be omitted."
+          },
+          "estimatedValueSource": {
+            "enum": [
+              "raadtilbolig",
+              "user_input"
+            ],
+            "type": "string",
+            "description": "Where `estimatedValue` came from: `raadtilbolig` for the server's own\nenrichment, `user_input` where the customer corrected it. May be omitted."
+          },
+          "enrichmentData": {
+            "type": "object",
+            "description": "Opaque provenance produced by this API and echoed back unchanged into registration.\nNothing in it is a contract; capped at 32 768 serialized characters."
+          }
+        },
+        "description": "The enriched property the caller confirmed, as `POST /address/enrich` returned it."
+      },
+      "EstimateFixedExpensesRequest": {
+        "required": [
+          "household"
+        ],
+        "type": "object",
+        "properties": {
+          "household": {
+            "description": "How many adults and children live in the household.",
+            "$ref": "#/components/schemas/HouseholdSizeInput"
+          },
+          "income": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "description": "Each adult's gross salary. The estimate uses the sum of those given, and the household's base alone without any.",
+                "$ref": "#/components/schemas/HouseholdIncomeInput"
+              }
+            ]
+          }
+        },
+        "description": "The household to estimate fixed monthly expenses for."
+      },
+      "EstimateFixedExpensesResponse": {
+        "required": [
+          "fixedMonthlyExpenses"
+        ],
+        "type": "object",
+        "properties": {
+          "fixedMonthlyExpenses": {
+            "multipleOf": 0.01,
+            "type": "number",
+            "description": "Fixed monthly expenses in whole kroner: insurance and other fixed bills, not the mortgage, subscriptions, food or savings.",
+            "format": "double"
+          }
+        },
+        "description": "What a household like the one asked about typically spends on fixed bills."
+      },
+      "ForgotPasswordRequest": {
+        "required": [
+          "email"
+        ],
+        "type": "object",
+        "properties": {
+          "email": {
+            "pattern": "^(?:[A-Za-z0-9_'+\\-]+\\.)*[A-Za-z0-9_'+\\-]*[A-Za-z0-9_+-]@(?:[A-Za-z0-9][A-Za-z0-9\\-]*\\.)+[A-Za-z]{2,}$",
+            "type": "string",
+            "description": "The account's email address.",
+            "format": "email"
+          }
+        },
+        "description": "The address to open a password reset for. The answer is 202 either way."
+      },
+      "ForgotPasswordResponse": {
+        "required": [
+          "flowId"
+        ],
+        "type": "object",
+        "properties": {
+          "flowId": {
+            "type": "string",
+            "description": "The handle the confirmation carries; an unknown address gets one that opens nothing.",
+            "format": "uuid"
+          }
+        },
+        "description": "The reset the confirm step presents its code against."
+      },
+      "GetConsentsResponse": {
+        "required": [
+          "consents"
+        ],
+        "type": "object",
+        "properties": {
+          "consents": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Consent"
+            },
+            "description": "One entry per consent type, in a fixed order. A type never decided is present with\n`granted: false`, so the list is a complete state set."
+          }
+        },
+        "description": "The caller's current state for every consent type."
+      },
+      "GetDashboardResponse": {
+        "required": [
+          "stats",
+          "loans",
+          "goals",
+          "valuations"
+        ],
+        "type": "object",
+        "properties": {
+          "stats": {
+            "description": "The four headline figures.",
+            "$ref": "#/components/schemas/DashboardStatsResponse"
+          },
+          "loans": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/DashboardLoanResponse"
+            },
+            "description": "Their live loans, oldest first."
+          },
+          "goals": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/DashboardGoalResponse"
+            },
+            "description": "Their goals, oldest first."
+          },
+          "valuations": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PropertyValuationResponse"
+            },
+            "description": "Their property valuation log, oldest first."
+          }
+        },
+        "description": "The caller's dashboard. A caller who has recorded nothing gets this shape with three\nempty arrays and four null figures — a well-formed answer, not a 404."
+      },
+      "GetHouseholdResponse": {
+        "required": [
+          "id",
+          "adults",
+          "children",
+          "invite"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "The household's id.",
+            "format": "uuid"
+          },
+          "adults": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/HouseholdPersonResponse"
+            },
+            "description": "The household's adult members."
+          },
+          "children": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/HouseholdPersonResponse"
+            },
+            "description": "The household's children."
+          },
+          "invite": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "description": "The household's live invite, or null.",
+                "$ref": "#/components/schemas/InviteResponse"
+              }
+            ]
+          }
+        },
+        "description": "The caller's household. Every key is always present; the arrays are empty rather than\nnull, and `invite` is null where there is no live invite."
+      },
+      "GetMeetingSlotsResponse": {
+        "required": [
+          "timeZone",
+          "slots"
+        ],
+        "type": "object",
+        "properties": {
+          "timeZone": {
+            "type": "string",
+            "description": "The IANA zone the month and the times are in: `Europe/Copenhagen`."
+          },
+          "slots": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/MeetingSlot"
+            },
+            "description": "The free times, earliest first. Empty when the month has none left."
+          }
+        },
+        "description": "The meeting link's free times in one month."
+      },
+      "GetPersonResponse": {
+        "required": [
+          "first_name",
+          "last_name",
+          "address",
+          "zip_code",
+          "city",
+          "email",
+          "phone"
+        ],
+        "type": "object",
+        "properties": {
+          "first_name": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "Given name, or null."
+          },
+          "last_name": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "Family name, or null."
+          },
+          "address": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "Street address, or null."
+          },
+          "zip_code": {
+            "type": [
+              "null",
+              "integer"
+            ],
+            "description": "Danish postcode, or null.",
+            "format": "int32"
+          },
+          "city": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "Town, or null."
+          },
+          "email": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "Sign-in email. Read-only here — change it through the auth endpoints."
+          },
+          "phone": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "Verified phone in E.164. Read-only here."
+          }
+        },
+        "description": "The caller's profile. Every key is always present, an unfilled field null. There is no\n`id` — the caller is always the authenticated user."
+      },
+      "GetResultResponse": {
+        "required": [
+          "result",
+          "goals"
+        ],
+        "type": "object",
+        "properties": {
+          "result": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "description": "Their newest stored run, or null where no run of theirs was stored. A caller with no person row\nat all gets a 404 instead.",
+                "$ref": "#/components/schemas/CalculatorResult"
+              }
+            ]
+          },
+          "goals": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/GoalKind"
+            },
+            "description": "Their goal kinds in the purpose step's order, also where `result` is null."
+          }
+        },
+        "description": "The caller's own stored calculator result, and their goals."
+      },
+      "GoalInput": {
+        "required": [
+          "kind"
+        ],
+        "type": "object",
+        "properties": {
+          "kind": {
+            "enum": [
+              "renovation",
+              "investing",
+              "room",
+              "purchase",
+              "overview",
+              "move",
+              "other"
+            ],
+            "type": "string",
+            "description": "Which goal."
+          },
+          "freeText": {
+            "maxLength": 2000,
+            "type": "string",
+            "description": "The caller's own words, at most 2,000 characters. Required where the kind is `other`, refused on any other kind."
+          }
+        },
+        "description": "One thing the caller wants Finobo's help with."
+      },
+      "GoalKind": {
+        "enum": [
+          "renovation",
+          "investing",
+          "room",
+          "purchase",
+          "overview",
+          "move",
+          "other"
+        ],
+        "description": "What a person wants Finobo's help with, in the order the onboarding purpose step offers it."
+      },
+      "HealthResponse": {
+        "required": [
+          "status"
+        ],
+        "type": "object",
+        "properties": {
+          "status": {
+            "type": "string",
+            "description": "Always `ok`. A host that cannot answer does not answer at all."
+          }
+        },
+        "description": "The liveness answer. Needs no credential and touches no database."
+      },
+      "HouseholdIncomeInput": {
+        "type": "object",
+        "properties": {
+          "firstAdultGrossMonthlySalary": {
+            "multipleOf": 0.01,
+            "maximum": 10000000,
+            "minimum": 0,
+            "type": [
+              "null",
+              "number"
+            ],
+            "description": "The caller's gross salary, in kroner a month. Omitted, none.",
+            "format": "double"
+          },
+          "secondAdultGrossMonthlySalary": {
+            "multipleOf": 0.01,
+            "maximum": 10000000,
+            "minimum": 0,
+            "type": [
+              "null",
+              "number"
+            ],
+            "description": "The second adult's gross salary, in kroner a month, refused where `household.adults` is 1. Omitted, none.",
+            "format": "double"
+          }
+        },
+        "description": "What each adult in the caller's household earns."
+      },
+      "HouseholdPersonResponse": {
+        "required": [
+          "id",
+          "first_name",
+          "last_name",
+          "date_of_birth",
+          "age",
+          "is_eighteen_or_above",
+          "is_part_time",
+          "job_title",
+          "hired_on",
+          "seniority_years",
+          "economy",
+          "email",
+          "phone",
+          "has_login",
+          "is_self"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "The person row's id.",
+            "format": "uuid"
+          },
+          "first_name": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "Given name, or null."
+          },
+          "last_name": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "Family name, or null."
+          },
+          "date_of_birth": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "Date of birth, or null.",
+            "format": "date"
+          },
+          "age": {
+            "type": [
+              "null",
+              "integer"
+            ],
+            "description": "Age in whole years, or null. Derived from DateOfBirth.",
+            "format": "int32"
+          },
+          "is_eighteen_or_above": {
+            "type": "boolean",
+            "description": "Whether the person is eighteen or older. Derived from DateOfBirth."
+          },
+          "is_part_time": {
+            "type": "boolean",
+            "description": "Whether the person lives with the caller part time. False on an adult."
+          },
+          "job_title": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "Job title, or null."
+          },
+          "hired_on": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "Start date of the current job, or null.",
+            "format": "date"
+          },
+          "seniority_years": {
+            "type": [
+              "null",
+              "integer"
+            ],
+            "description": "Whole years in the current job, or null. Derived from HiredOn.",
+            "format": "int32"
+          },
+          "economy": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "description": "Current income, or null when there is none. History is a separate read.",
+                "$ref": "#/components/schemas/EconomyResponse"
+              }
+            ]
+          },
+          "email": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "Email, or null."
+          },
+          "phone": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "Phone, or null."
+          },
+          "has_login": {
+            "type": "boolean",
+            "description": "Whether this person has an account of their own. Never exposes the auth user id itself."
+          },
+          "is_self": {
+            "type": "boolean",
+            "description": "Whether this person is the caller."
+          }
+        },
+        "description": "A person in the household. `economy` is their income, or null when they have\nnone."
+      },
+      "HouseholdSizeInput": {
+        "required": [
+          "adults",
+          "children"
+        ],
+        "type": "object",
+        "properties": {
+          "adults": {
+            "maximum": 2,
+            "minimum": 1,
+            "type": "integer",
+            "description": "Adults, the caller included.",
+            "format": "int32"
+          },
+          "children": {
+            "maximum": 10,
+            "minimum": 0,
+            "type": "integer",
+            "description": "Children.",
+            "format": "int32"
+          }
+        },
+        "description": "How many people live in the caller's household."
+      },
+      "InviteResponse": {
+        "required": [
+          "email",
+          "expires_at",
+          "created_at"
+        ],
+        "type": "object",
+        "properties": {
+          "email": {
+            "type": "string",
+            "description": "The invited address, joined from the invited person."
+          },
+          "expires_at": {
+            "type": "string",
+            "description": "When the invite stops being acceptable.",
+            "format": "date-time"
+          },
+          "created_at": {
+            "type": "string",
+            "description": "When it was sent.",
+            "format": "date-time"
+          }
+        },
+        "description": "The caller's household's live invite. No token — this is a read, not the accept link."
+      },
+      "LinkPersonRequest": {
+        "required": [
+          "is_child"
+        ],
+        "type": "object",
+        "properties": {
+          "is_child": {
+            "type": "boolean",
+            "description": "Whether the new person is a child. The discriminator; chooses the cap and the GET array."
+          },
+          "first_name": {
+            "maxLength": 120,
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "Given name, at most 120 characters. Omit to skip; send null to clear."
+          },
+          "last_name": {
+            "maxLength": 120,
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "Family name, at most 120 characters. Omit to skip; send null to clear."
+          },
+          "date_of_birth": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "Date of birth. Omit to skip; send null to clear.",
+            "format": "date"
+          },
+          "job_title": {
+            "maxLength": 120,
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "Job title, at most 120 characters. Refused on a child. Omit to skip; send null to clear."
+          },
+          "hired_on": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "Start date of the current job. Refused on a child. Omit to skip; send null to clear.",
+            "format": "date"
+          },
+          "email": {
+            "pattern": "^(?:[A-Za-z0-9_'+\\-]+\\.)*[A-Za-z0-9_'+\\-]*[A-Za-z0-9_+-]@(?:[A-Za-z0-9][A-Za-z0-9\\-]*\\.)+[A-Za-z]{2,}$",
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "Email. Omit to skip; send null to clear.",
+            "format": "email"
+          },
+          "phone": {
+            "pattern": "^\\+45[2-9][0-9]{7}$",
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "Mobile number in canonical E.164. Omit to skip; send null to clear."
+          },
+          "economy": {
+            "description": "Current income, adult only. History is GET-only. Omit to skip; do not send null.",
+            "$ref": "#/components/schemas/EconomyWrite"
+          },
+          "is_part_time": {
+            "type": "boolean",
+            "description": "Whether the child lives with the caller part time. Child-only. On a new child,\nomitted means false."
+          }
+        },
+        "description": "A new member of the caller's household. Only `is_child` is required — an empty body\nplus `is_child` declares a placeholder, names and every other field null."
+      },
+      "ListBanksResponse": {
+        "required": [
+          "banks",
+          "other"
+        ],
+        "type": "object",
+        "properties": {
+          "banks": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/BankResponse"
+            },
+            "description": "One per bank, without the option for a bank not listed."
+          },
+          "other": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "description": "The option for a bank not listed, or null where there is none.",
+                "$ref": "#/components/schemas/BankResponse"
+              }
+            ]
+          }
+        },
+        "description": "The banks a customer can pick from, sorted by name."
+      },
+      "LoanInput": {
+        "required": [
+          "category"
+        ],
+        "type": "object",
+        "anyOf": [
+          {
+            "$ref": "#/components/schemas/LoanInputMortgage"
+          },
+          {
+            "$ref": "#/components/schemas/LoanInputBankLoan"
+          },
+          {
+            "$ref": "#/components/schemas/LoanInputCarLoan"
+          },
+          {
+            "$ref": "#/components/schemas/LoanInputConsumerLoan"
+          },
+          {
+            "$ref": "#/components/schemas/LoanInputStudentLoan"
+          },
+          {
+            "$ref": "#/components/schemas/LoanInputFamilyLoan"
+          }
+        ],
+        "description": "One loan the caller already holds, with the fields its `category` takes.",
+        "discriminator": {
+          "propertyName": "category",
+          "mapping": {
+            "realkredit": "#/components/schemas/LoanInputMortgage",
+            "banklaan": "#/components/schemas/LoanInputBankLoan",
+            "car": "#/components/schemas/LoanInputCarLoan",
+            "consumer": "#/components/schemas/LoanInputConsumerLoan",
+            "student": "#/components/schemas/LoanInputStudentLoan",
+            "family": "#/components/schemas/LoanInputFamilyLoan"
+          }
+        }
+      },
+      "LoanInputBankLoan": {
+        "required": [
+          "remainingDebt",
+          "interestRate",
+          "remainingTermYears",
+          "rateType",
+          "repayment"
+        ],
+        "properties": {
+          "category": {
+            "enum": [
+              "banklaan"
+            ],
+            "type": "string"
+          },
+          "id": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "The client's own id for the loan. May be omitted; one is generated server-side.",
+            "format": "uuid"
+          },
+          "remainingDebt": {
+            "multipleOf": 0.01,
+            "maximum": 9999999999,
+            "minimum": 0,
+            "type": "number",
+            "description": "Outstanding principal in kroner.",
+            "format": "double"
+          },
+          "interestRate": {
+            "multipleOf": 0.0001,
+            "maximum": 100,
+            "minimum": 0,
+            "type": "number",
+            "description": "Annual rate in percent, interest plus any contribution on the debt — 4.5, never 0.045.",
+            "format": "double"
+          },
+          "remainingTermYears": {
+            "maximum": 50,
+            "minimum": 1,
+            "type": "integer",
+            "description": "Whole years left on the loan. 50 leaves headroom above the 30 a Danish mortgage runs.",
+            "format": "int32"
+          },
+          "rateType": {
+            "enum": [
+              "fast",
+              "variabel"
+            ],
+            "type": "string",
+            "description": "`fast` or `variabel`."
+          },
+          "repayment": {
+            "enum": [
+              "afdrag",
+              "afdragsfri"
+            ],
+            "type": "string",
+            "description": "`afdrag` (amortising) or `afdragsfri` (interest-only)."
+          },
+          "note": {
+            "maxLength": 2000,
+            "type": "string",
+            "description": "Whatever the caller typed about the loan, at most 2,000 characters. May be omitted."
+          }
+        },
+        "additionalProperties": false,
+        "description": "A `banklaan`: a loan on the home from a bank."
+      },
+      "LoanInputCarLoan": {
+        "required": [
+          "remainingDebt",
+          "interestRate",
+          "monthlyPayment"
+        ],
+        "properties": {
+          "category": {
+            "enum": [
+              "car"
+            ],
+            "type": "string"
+          },
+          "id": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "The client's own id for the loan. May be omitted; one is generated server-side.",
+            "format": "uuid"
+          },
+          "remainingDebt": {
+            "multipleOf": 0.01,
+            "maximum": 9999999999,
+            "minimum": 0,
+            "type": "number",
+            "description": "Outstanding principal in kroner.",
+            "format": "double"
+          },
+          "interestRate": {
+            "multipleOf": 0.0001,
+            "maximum": 100,
+            "minimum": 0,
+            "type": "number",
+            "description": "Annual rate in percent, interest plus any contribution on the debt — 4.5, never 0.045.",
+            "format": "double"
+          },
+          "monthlyPayment": {
+            "maximum": 9999999999,
+            "minimum": 0,
+            "type": "number",
+            "description": "What the loan costs each month today, in kroner, and what the calculation prices it at; 0 for a loan not being paid off.",
+            "format": "double"
+          }
+        },
+        "additionalProperties": false,
+        "description": "A car loan."
+      },
+      "LoanInputConsumerLoan": {
+        "required": [
+          "remainingDebt",
+          "interestRate",
+          "monthlyPayment"
+        ],
+        "properties": {
+          "category": {
+            "enum": [
+              "consumer"
+            ],
+            "type": "string"
+          },
+          "id": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "The client's own id for the loan. May be omitted; one is generated server-side.",
+            "format": "uuid"
+          },
+          "remainingDebt": {
+            "multipleOf": 0.01,
+            "maximum": 9999999999,
+            "minimum": 0,
+            "type": "number",
+            "description": "Outstanding principal in kroner.",
+            "format": "double"
+          },
+          "interestRate": {
+            "multipleOf": 0.0001,
+            "maximum": 100,
+            "minimum": 0,
+            "type": "number",
+            "description": "Annual rate in percent, interest plus any contribution on the debt — 4.5, never 0.045.",
+            "format": "double"
+          },
+          "monthlyPayment": {
+            "maximum": 9999999999,
+            "minimum": 0,
+            "type": "number",
+            "description": "What the loan costs each month today, in kroner, and what the calculation prices it at; 0 for a loan not being paid off.",
+            "format": "double"
+          }
+        },
+        "additionalProperties": false,
+        "description": "A consumer loan."
+      },
+      "LoanInputFamilyLoan": {
+        "required": [
+          "remainingDebt",
+          "interestRate",
+          "monthlyPayment"
+        ],
+        "properties": {
+          "category": {
+            "enum": [
+              "family"
+            ],
+            "type": "string"
+          },
+          "id": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "The client's own id for the loan. May be omitted; one is generated server-side.",
+            "format": "uuid"
+          },
+          "remainingDebt": {
+            "multipleOf": 0.01,
+            "maximum": 9999999999,
+            "minimum": 0,
+            "type": "number",
+            "description": "Outstanding principal in kroner.",
+            "format": "double"
+          },
+          "interestRate": {
+            "multipleOf": 0.0001,
+            "maximum": 100,
+            "minimum": 0,
+            "type": "number",
+            "description": "Annual rate in percent, interest plus any contribution on the debt — 4.5, never 0.045.",
+            "format": "double"
+          },
+          "monthlyPayment": {
+            "maximum": 9999999999,
+            "minimum": 0,
+            "type": "number",
+            "description": "What the loan costs each month today, in kroner, and what the calculation prices it at; 0 for a loan not being paid off.",
+            "format": "double"
+          }
+        },
+        "additionalProperties": false,
+        "description": "A loan from family."
+      },
+      "LoanInputMortgage": {
+        "required": [
+          "remainingDebt",
+          "interestRate",
+          "remainingTermYears",
+          "rateType",
+          "repayment"
+        ],
+        "properties": {
+          "category": {
+            "enum": [
+              "realkredit"
+            ],
+            "type": "string"
+          },
+          "id": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "The client's own id for the loan. May be omitted; one is generated server-side.",
+            "format": "uuid"
+          },
+          "remainingDebt": {
+            "multipleOf": 0.01,
+            "maximum": 9999999999,
+            "minimum": 0,
+            "type": "number",
+            "description": "Outstanding principal in kroner.",
+            "format": "double"
+          },
+          "interestRate": {
+            "multipleOf": 0.0001,
+            "maximum": 100,
+            "minimum": 0,
+            "type": "number",
+            "description": "Annual rate in percent, interest plus any contribution on the debt — 4.5, never 0.045.",
+            "format": "double"
+          },
+          "remainingTermYears": {
+            "maximum": 50,
+            "minimum": 1,
+            "type": "integer",
+            "description": "Whole years left on the loan. 50 leaves headroom above the 30 a Danish mortgage runs.",
+            "format": "int32"
+          },
+          "rateType": {
+            "enum": [
+              "fast",
+              "variabel"
+            ],
+            "type": "string",
+            "description": "`fast` or `variabel`."
+          },
+          "repayment": {
+            "enum": [
+              "afdrag",
+              "afdragsfri"
+            ],
+            "type": "string",
+            "description": "`afdrag` (amortising) or `afdragsfri` (interest-only)."
+          },
+          "note": {
+            "maxLength": 2000,
+            "type": "string",
+            "description": "Whatever the caller typed about the loan, at most 2,000 characters. May be omitted."
+          },
+          "variableSubtype": {
+            "enum": [
+              "F1",
+              "F2",
+              "F3",
+              "F4",
+              "F5",
+              "F10",
+              "F_KORT",
+              "RENTE_MAX",
+              "FLEX_T",
+              "FLEX_LIFE",
+              "OTHER"
+            ],
+            "type": "string",
+            "description": "The F-number or product name of a variable mortgage. May be omitted."
+          },
+          "otherVariableRateType": {
+            "maxLength": 120,
+            "type": "string",
+            "description": "The caller's own words, where the subtype is `OTHER`, at most 120 characters. May be omitted."
+          },
+          "refinancingDate": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "Next refinancing as a calendar date, `YYYY-MM-DD`. A full timestamp is rejected. May be omitted.",
+            "format": "date"
+          }
+        },
+        "additionalProperties": false,
+        "description": "A `realkredit` loan."
+      },
+      "LoanInputStudentLoan": {
+        "required": [
+          "remainingDebt",
+          "interestRate",
+          "monthlyPayment"
+        ],
+        "properties": {
+          "category": {
+            "enum": [
+              "student"
+            ],
+            "type": "string"
+          },
+          "id": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "The client's own id for the loan. May be omitted; one is generated server-side.",
+            "format": "uuid"
+          },
+          "remainingDebt": {
+            "multipleOf": 0.01,
+            "maximum": 9999999999,
+            "minimum": 0,
+            "type": "number",
+            "description": "Outstanding principal in kroner.",
+            "format": "double"
+          },
+          "interestRate": {
+            "multipleOf": 0.0001,
+            "maximum": 100,
+            "minimum": 0,
+            "type": "number",
+            "description": "Annual rate in percent, interest plus any contribution on the debt — 4.5, never 0.045.",
+            "format": "double"
+          },
+          "monthlyPayment": {
+            "maximum": 9999999999,
+            "minimum": 0,
+            "type": "number",
+            "description": "What the loan costs each month today, in kroner, and what the calculation prices it at; 0 for a loan not being paid off.",
+            "format": "double"
+          }
+        },
+        "additionalProperties": false,
+        "description": "A student loan."
+      },
+      "LoginRequest": {
+        "required": [
+          "email",
+          "password"
+        ],
+        "type": "object",
+        "properties": {
+          "email": {
+            "pattern": "^(?:[A-Za-z0-9_'+\\-]+\\.)*[A-Za-z0-9_'+\\-]*[A-Za-z0-9_+-]@(?:[A-Za-z0-9][A-Za-z0-9\\-]*\\.)+[A-Za-z]{2,}$",
+            "type": "string",
+            "description": "The account's email address.",
+            "format": "email"
+          },
+          "password": {
+            "minLength": 8,
+            "type": "string",
+            "description": "The account password. At least 8 characters, and not trimmed, so spaces count."
+          }
+        },
+        "description": "Email and password, exchanged for a session."
+      },
+      "LoginResponse": {
+        "required": [
+          "user",
+          "session"
+        ],
+        "type": "object",
+        "properties": {
+          "user": {
+            "description": "The signed-in account: its id and email address.",
+            "$ref": "#/components/schemas/AuthUser"
+          },
+          "session": {
+            "description": "The access and refresh tokens, and when the access token expires.",
+            "$ref": "#/components/schemas/AuthSession"
+          }
+        },
+        "description": "Who signed in, and the session they were given."
+      },
+      "MeetingBookingOutcome": {
+        "enum": [
+          "booked",
+          "already_booked"
+        ],
+        "description": "How a booking request ended when it ended with a meeting."
+      },
+      "MeetingConsultant": {
+        "required": [
+          "firstName",
+          "photo"
+        ],
+        "type": "object",
+        "properties": {
+          "firstName": {
+            "type": "string"
+          },
+          "photo": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "A data URI of the consultant's photo, or null when there is none."
+          }
+        },
+        "description": "The customer consultant the booked meeting is with."
+      },
+      "MeetingSlot": {
+        "required": [
+          "startsAt",
+          "endsAt"
+        ],
+        "type": "object",
+        "properties": {
+          "startsAt": {
+            "type": "string",
+            "description": "When the meeting starts, with the zone's offset.",
+            "format": "date-time"
+          },
+          "endsAt": {
+            "type": "string",
+            "description": "When it ends. The link's one meeting length after the start.",
+            "format": "date-time"
+          }
+        },
+        "description": "One bookable time on the meeting link."
+      },
+      "MeResponse": {
+        "required": [
+          "user"
+        ],
+        "type": "object",
+        "properties": {
+          "user": {
+            "description": "The account behind the bearer token.",
+            "$ref": "#/components/schemas/AuthUser"
+          }
+        },
+        "description": "The caller, as their own session describes them."
+      },
+      "PropertyValuationResponse": {
+        "required": [
+          "created_at",
+          "value",
+          "source"
+        ],
+        "type": "object",
+        "properties": {
+          "created_at": {
+            "type": "string",
+            "description": "When the valuation was written, UTC, ISO 8601.",
+            "format": "date-time"
+          },
+          "value": {
+            "multipleOf": 0.01,
+            "type": "number",
+            "description": "The valuation in kroner.",
+            "format": "double"
+          },
+          "source": {
+            "type": "string",
+            "description": "Where the value came from: `avm`, `last_sale`, `public_valuation` or `user_input`."
+          }
+        },
+        "description": "One entry in the caller's append-only property valuation log."
+      },
+      "RefinancingCalculatorRequest": {
+        "required": [
+          "propertyValue",
+          "valueSource",
+          "zipCode",
+          "loans"
+        ],
+        "type": "object",
+        "properties": {
+          "propertyValue": {
+            "multipleOf": 0.01,
+            "maximum": 9999999999,
+            "minimum": 1,
+            "type": "number",
+            "description": "What the property is worth, in kroner. At least 1.",
+            "format": "double"
+          },
+          "valueSource": {
+            "enum": [
+              "avm",
+              "last_sale",
+              "public_valuation",
+              "user_input"
+            ],
+            "type": "string",
+            "description": "Where `propertyValue` came from: `avm`, `last_sale` or `public_valuation`\nas `estimatedValueSignal` said, or `user_input` where the customer set it."
+          },
+          "zipCode": {
+            "maximum": 9999,
+            "minimum": 1000,
+            "type": "integer",
+            "description": "The property's Danish postcode, 1000 to 9999.",
+            "format": "int32"
+          },
+          "loans": {
+            "maxItems": 13,
+            "minItems": 1,
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/LoanInput"
+            },
+            "description": "The loans the case is about: at least one, and within each category's limit.",
+            "x-max-loans-per-category": {
+              "banklaan": 2,
+              "car": 2,
+              "consumer": 2,
+              "family": 2,
+              "realkredit": 3,
+              "student": 2
+            }
+          }
+        },
+        "description": "A whole case to calculate: what the property is worth, where it is, and the loans on it."
+      },
+      "RefinancingCalculatorResponse": {
+        "required": [
+          "monthlySavings",
+          "yearlySavings",
+          "debtReduction",
+          "freeEquity",
+          "currentMonthlyPayment",
+          "newMonthlyPayment",
+          "loanToValue",
+          "persisted",
+          "currentLoanCount",
+          "newLoanCount"
+        ],
+        "type": "object",
+        "properties": {
+          "monthlySavings": {
+            "type": "number",
+            "description": "Total saving per month after the refinancing, in kroner.",
+            "format": "double"
+          },
+          "yearlySavings": {
+            "type": "number",
+            "description": "Twelve months of the monthly saving, in kroner, rounded up to the whole 1,000.",
+            "format": "double"
+          },
+          "debtReduction": {
+            "type": "number",
+            "description": "How far the new principal is below what the loans it moves owe, in kroner.",
+            "format": "double"
+          },
+          "freeEquity": {
+            "type": "number",
+            "description": "Equity left after the refinancing, in kroner: the uplifted value less the new loan and the loans on the\nproperty that stay. A property-level figure, not the sum of the loans.",
+            "format": "double"
+          },
+          "currentMonthlyPayment": {
+            "type": "number",
+            "description": "What the current loans cost together per month, in kroner.",
+            "format": "double"
+          },
+          "newMonthlyPayment": {
+            "type": "number",
+            "description": "Total monthly payment after the refinancing, in kroner: the new loan's first payment plus what the loans\nit leaves cost today.",
+            "format": "double"
+          },
+          "loanToValue": {
+            "type": "number",
+            "description": "Loan-to-value after the refinancing: the new loan and the loans on the property that stay, over the uplifted\nvalue. A fraction rounded to 4 decimals, so 0.5735 is 57.35 %; above 1 when the debt exceeds the value. 0 also\nmeans the property had no value.",
+            "format": "double"
+          },
+          "persisted": {
+            "type": "boolean",
+            "description": "Whether the run was stored for the person. False means the figures are correct but were not stored;\nno route serves a stored run back."
+          },
+          "currentLoanCount": {
+            "type": "integer",
+            "description": "How many loans there are today, every kind of loan counted.",
+            "format": "int32"
+          },
+          "newLoanCount": {
+            "type": "integer",
+            "description": "How many loans there are after the refinancing: the loans that stay, plus the new loan when any loan moves,\nso currentLoanCount when none moves.",
+            "format": "int32"
+          }
+        },
+        "description": "What the run concluded, and whether it was stored."
+      },
+      "RefreshRequest": {
+        "required": [
+          "refreshToken"
+        ],
+        "type": "object",
+        "properties": {
+          "refreshToken": {
+            "minLength": 1,
+            "type": "string",
+            "description": "The `refreshToken` from a previous session response."
+          }
+        },
+        "description": "The opaque refresh token, exchanged for a fresh session."
+      },
+      "RefreshResponse": {
+        "required": [
+          "user",
+          "session"
+        ],
+        "type": "object",
+        "properties": {
+          "user": {
+            "description": "The account the refresh token belonged to.",
+            "$ref": "#/components/schemas/AuthUser"
+          },
+          "session": {
+            "description": "A replacement token pair; its refresh token takes the place of the one presented.",
+            "$ref": "#/components/schemas/AuthSession"
+          }
+        },
+        "description": "The same account, with fresh tokens."
+      },
+      "RegisterContactInput": {
+        "required": [
+          "firstName",
+          "lastName",
+          "email",
+          "phone",
+          "consents"
+        ],
+        "type": "object",
+        "properties": {
+          "firstName": {
+            "maxLength": 120,
+            "minLength": 1,
+            "type": "string",
+            "description": "Given name, 1 to 120 characters. Trimmed."
+          },
+          "lastName": {
+            "maxLength": 120,
+            "minLength": 1,
+            "type": "string",
+            "description": "Family name, 1 to 120 characters. Trimmed."
+          },
+          "email": {
+            "pattern": "^(?:[A-Za-z0-9_'+\\-]+\\.)*[A-Za-z0-9_'+\\-]*[A-Za-z0-9_+-]@(?:[A-Za-z0-9][A-Za-z0-9\\-]*\\.)+[A-Za-z]{2,}$",
+            "type": "string",
+            "description": "Email address. This is where the confirmation link is sent.",
+            "format": "email"
+          },
+          "phone": {
+            "pattern": "^\\+45[2-9][0-9]{7}$",
+            "type": "string",
+            "description": "Mobile number in E.164, `+45` and eight digits. Must be the one the OTP funnel verified."
+          },
+          "consents": {
+            "minItems": 1,
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ContactConsentInput"
+            },
+            "description": "At least one consent decision. Contact details are never stored without one."
+          }
+        },
+        "description": "A person's contact details at account creation. The mobile number is required here."
+      },
+      "RegisteredLoan": {
+        "required": [
+          "category",
+          "remainingDebt",
+          "interestRate",
+          "remainingTermYears",
+          "refinancingDate",
+          "lender"
+        ],
+        "type": "object",
+        "properties": {
+          "category": {
+            "enum": [
+              "realkredit",
+              "banklaan"
+            ],
+            "type": "string",
+            "description": "`realkredit` or `banklaan`, as a loan in the create-account body takes it."
+          },
+          "remainingDebt": {
+            "multipleOf": 0.01,
+            "type": "number",
+            "description": "Outstanding principal in kroner, an estimate by Råd til Bolig.",
+            "format": "double"
+          },
+          "interestRate": {
+            "multipleOf": 0.0001,
+            "type": [
+              "null",
+              "number"
+            ],
+            "description": "Annual rate in percent to two decimals, interest plus contribution, an estimate by Råd til Bolig. Null where unknown.",
+            "format": "double"
+          },
+          "remainingTermYears": {
+            "maximum": 50,
+            "minimum": 0,
+            "type": [
+              "null",
+              "integer"
+            ],
+            "description": "Whole years left, an estimate by Råd til Bolig. Null where unknown.",
+            "format": "int32"
+          },
+          "rateType": {
+            "enum": [
+              "fast",
+              "variabel"
+            ],
+            "type": "string",
+            "description": "`fast` for a fixed-rate loan and `variabel` for any other, absent where Råd til Bolig named no variant."
+          },
+          "variableSubtype": {
+            "enum": [
+              "F_KORT"
+            ],
+            "type": "string",
+            "description": "`F_KORT` on a CITA6 loan, and absent on any other."
+          },
+          "refinancingDate": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "Next refinancing as a calendar date. Null where unknown.",
+            "format": "date"
+          },
+          "lender": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "The lender's name as Råd til Bolig spells it, for display only. Null where unknown."
+          }
+        },
+        "description": "A mortgage or bank loan registered against the property, to prefill a loan with."
+      },
+      "ResolveHouseholdInviteResponse": {
+        "required": [
+          "has_login"
+        ],
+        "type": "object",
+        "properties": {
+          "has_login": {
+            "type": "boolean",
+            "description": "True when the invited person has an account of their own."
+          }
+        },
+        "description": "Whether the invitee already has a login. No email, no token — this is a public lookup."
+      },
+      "SearchAddressResponse": {
+        "required": [
+          "suggestions"
+        ],
+        "type": "object",
+        "properties": {
+          "suggestions": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AddressSuggestion"
+            },
+            "description": "The matches, best first, as the provider ordered them. May be empty."
+          }
+        },
+        "description": "The answer to `GET /address/search`."
+      },
+      "SendOtpRequest": {
+        "required": [
+          "phone"
+        ],
+        "type": "object",
+        "properties": {
+          "phone": {
+            "pattern": "^\\+45[2-9][0-9]{7}$",
+            "type": "string",
+            "description": "Danish mobile number in canonical E.164 — `+45` then eight digits, the first of\nwhich is 2 to 9. Surrounding whitespace is trimmed before the format is checked."
+          }
+        },
+        "additionalProperties": false,
+        "description": "The number to send a verification code to. Strict: any key not listed here is a 400."
+      },
+      "SendOtpResponse": {
+        "required": [
+          "sent",
+          "expiresInSeconds",
+          "challengeToken"
+        ],
+        "type": "object",
+        "properties": {
+          "sent": {
+            "enum": [
+              true
+            ],
+            "type": "boolean",
+            "description": "Always true. A failure is an error envelope, never this body."
+          },
+          "expiresInSeconds": {
+            "maximum": 2147483647,
+            "minimum": 1,
+            "type": "integer",
+            "description": "Seconds the code stays verifiable — 300.",
+            "format": "int32"
+          },
+          "challengeToken": {
+            "minLength": 1,
+            "type": "string",
+            "description": "The signed challenge. Opaque: hand it back on verify, do not parse it."
+          }
+        },
+        "description": "The code is on its way, and here is the challenge to answer it with."
+      },
+      "SignUpRequest": {
+        "required": [
+          "email",
+          "first_name",
+          "last_name"
+        ],
+        "type": "object",
+        "properties": {
+          "email": {
+            "pattern": "^(?:[A-Za-z0-9_'+\\-]+\\.)*[A-Za-z0-9_'+\\-]*[A-Za-z0-9_+-]@(?:[A-Za-z0-9][A-Za-z0-9\\-]*\\.)+[A-Za-z]{2,}$",
+            "type": "string",
+            "description": "The email address to register, which the mailed code proves.",
+            "format": "email"
+          },
+          "first_name": {
+            "maxLength": 120,
+            "minLength": 1,
+            "type": "string",
+            "description": "Given name. Trimmed, then 1 to 120 characters."
+          },
+          "last_name": {
+            "maxLength": 120,
+            "minLength": 1,
+            "type": "string",
+            "description": "Family name. Trimmed, then 1 to 120 characters."
+          }
+        },
+        "description": "A registration to open, with no password: the server draws one (D145)."
+      },
+      "SignUpResponse": {
+        "required": [
+          "flowId"
+        ],
+        "type": "object",
+        "properties": {
+          "flowId": {
+            "type": "string",
+            "description": "The opaque handle `POST /auth/signup/confirm` presents with the mailed code.",
+            "format": "uuid"
+          }
+        },
+        "description": "The registration that was opened, and nothing else — no account exists yet."
+      },
+      "SignUpWithInviteRequest": {
+        "required": [
+          "inviteToken",
+          "last_name"
+        ],
+        "type": "object",
+        "properties": {
+          "inviteToken": {
+            "minLength": 1,
+            "type": "string",
+            "description": "The raw token from the invite link. Never the hash."
+          },
+          "last_name": {
+            "maxLength": 120,
+            "minLength": 1,
+            "type": "string",
+            "description": "Family name, which the invite never carries. Trimmed, then 1 to 120 characters."
+          }
+        },
+        "description": "A registration to open for the person an invite names; the address and first name come from that person."
+      },
+      "SignUpWithInviteResponse": {
+        "required": [
+          "flowId",
+          "masked_email"
+        ],
+        "type": "object",
+        "properties": {
+          "flowId": {
+            "type": "string",
+            "description": "The opaque handle `POST /auth/signup/confirm` presents with the mailed code.",
+            "format": "uuid"
+          },
+          "masked_email": {
+            "type": "string",
+            "description": "Where the code was mailed, masked: the first character, one • per remaining local-part character, then the domain. A one-character local part is masked entirely."
+          }
+        },
+        "description": "The registration that was opened for the invited person — no account exists yet."
+      },
+      "SubmitLeadRequest": {
+        "required": [
+          "contact"
+        ],
+        "type": "object",
+        "properties": {
+          "contact": {
+            "description": "Who the lead is. The number is usually still absent at this step.",
+            "$ref": "#/components/schemas/ContactInput"
+          },
+          "attribution": {
+            "description": "Where they came from. May be omitted.",
+            "$ref": "#/components/schemas/Attribution"
+          },
+          "visit": {
+            "description": "The browser visit it was sent from. May be omitted.",
+            "$ref": "#/components/schemas/Visit"
+          }
+        },
+        "description": "The initial lead from the contact step, sent before the number is proved."
+      },
+      "UnlinkPersonRequest": {
+        "required": [
+          "person_id"
+        ],
+        "type": "object",
+        "properties": {
+          "person_id": {
+            "type": "string",
+            "description": "The person row's id.",
+            "format": "uuid"
+          }
+        },
+        "description": "Which person to remove from the caller's household."
+      },
+      "UpdateConsentRequest": {
+        "required": [
+          "granted"
+        ],
+        "type": "object",
+        "properties": {
+          "granted": {
+            "type": "boolean",
+            "description": "Whether the caller grants this consent. Required — an empty body is a 400."
+          }
+        },
+        "description": "The consent decision being recorded. Source and policy version are stamped server-side."
+      },
+      "UpdateEmailRequest": {
+        "required": [
+          "email"
+        ],
+        "type": "object",
+        "properties": {
+          "email": {
+            "pattern": "^(?:[A-Za-z0-9_'+\\-]+\\.)*[A-Za-z0-9_'+\\-]*[A-Za-z0-9_+-]@(?:[A-Za-z0-9][A-Za-z0-9\\-]*\\.)+[A-Za-z]{2,}$",
+            "type": "string",
+            "description": "The new email address.",
+            "format": "email"
+          }
+        },
+        "description": "The address the caller wants to move to, effective once both mailed codes are confirmed."
+      },
+      "UpdateEmailResponse": {
+        "required": [
+          "flowId"
+        ],
+        "type": "object",
+        "properties": {
+          "flowId": {
+            "type": "string",
+            "description": "What both confirm steps present alongside their codes.",
+            "format": "uuid"
+          }
+        },
+        "description": "The handle for a mailed email change; the account keeps the old address until both codes come back."
+      },
+      "UpdateHouseholdPersonRequest": {
+        "type": "object",
+        "properties": {
+          "first_name": {
+            "maxLength": 120,
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "Given name, at most 120 characters. Omit to skip; send null to clear."
+          },
+          "last_name": {
+            "maxLength": 120,
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "Family name, at most 120 characters. Omit to skip; send null to clear."
+          },
+          "date_of_birth": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "Date of birth. Omit to skip; send null to clear.",
+            "format": "date"
+          },
+          "job_title": {
+            "maxLength": 120,
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "Job title, at most 120 characters. Refused on a child. Omit to skip; send null to clear."
+          },
+          "hired_on": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "Start date of the current job. Refused on a child. Omit to skip; send null to clear.",
+            "format": "date"
+          },
+          "email": {
+            "pattern": "^(?:[A-Za-z0-9_'+\\-]+\\.)*[A-Za-z0-9_'+\\-]*[A-Za-z0-9_+-]@(?:[A-Za-z0-9][A-Za-z0-9\\-]*\\.)+[A-Za-z]{2,}$",
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "Email. Omit to skip; send null to clear.",
+            "format": "email"
+          },
+          "phone": {
+            "pattern": "^\\+45[2-9][0-9]{7}$",
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "Mobile number in canonical E.164. Omit to skip; send null to clear."
+          },
+          "economy": {
+            "description": "Current income, adult only. History is GET-only. Omit to skip; do not send null.",
+            "$ref": "#/components/schemas/EconomyWrite"
+          },
+          "is_part_time": {
+            "type": "boolean",
+            "description": "Whether the child lives with the caller part time. Child-only. On a new child,\nomitted means false."
+          }
+        },
+        "description": "A partial update of another household member's identity, employment and — on an adult —\nnested `economy`. Send only the keys you want changed, at least one. An omitted key\nskips; a JSON `null` clears the field. `economy` cannot be null — omit to skip,\nsend figures (including `0`) to set them. Email and phone are rejected when that\nperson already has a login; the caller's own stay on `PATCH /person`."
+      },
+      "UpdatePasswordRequest": {
+        "required": [
+          "password",
+          "confirm"
+        ],
+        "type": "object",
+        "properties": {
+          "password": {
+            "maxLength": 256,
+            "minLength": 8,
+            "type": "string",
+            "description": "The new password. 8 to 256 characters, and not trimmed."
+          },
+          "confirm": {
+            "type": "string",
+            "description": "The new password again. No bounds of its own, so a short value fails on the match."
+          }
+        },
+        "description": "A new password, typed twice."
+      },
+      "UpdatePasswordResponse": {
+        "required": [
+          "user",
+          "session"
+        ],
+        "type": "object",
+        "properties": {
+          "user": {
+            "description": "The account whose password changed.",
+            "$ref": "#/components/schemas/AuthUser"
+          },
+          "session": {
+            "description": "A replacement token pair. Every session the account held, this one included, is revoked.",
+            "$ref": "#/components/schemas/AuthSession"
+          }
+        },
+        "description": "The same account, signed in again on the password it just chose."
+      },
+      "UpdatePersonRequest": {
+        "type": "object",
+        "properties": {
+          "first_name": {
+            "maxLength": 120,
+            "minLength": 1,
+            "type": "string",
+            "description": "Given name, 1 to 120 characters. Cannot be cleared."
+          },
+          "last_name": {
+            "maxLength": 120,
+            "minLength": 1,
+            "type": "string",
+            "description": "Family name, 1 to 120 characters. Cannot be cleared."
+          },
+          "address": {
+            "maxLength": 255,
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "Street address, at most 255 characters. Send null to clear it."
+          },
+          "zip_code": {
+            "maximum": 9999,
+            "minimum": 1000,
+            "type": [
+              "null",
+              "integer"
+            ],
+            "description": "Danish postcode, 1000 to 9999. Send null to clear it.",
+            "format": "int32"
+          },
+          "city": {
+            "maxLength": 120,
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "Town, at most 120 characters. Send null to clear it."
+          }
+        },
+        "description": "A partial update of the caller's editable profile fields. Send only the keys you want\nchanged, at least one. A null clears a nullable column and is rejected elsewhere."
+      },
+      "UpdatePersonResponse": {
+        "required": [
+          "id",
+          "first_name",
+          "last_name",
+          "address",
+          "zip_code",
+          "city",
+          "email",
+          "phone"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "The person id every other row of theirs hangs off.",
+            "format": "uuid"
+          },
+          "first_name": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "Given name, or null."
+          },
+          "last_name": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "Family name, or null."
+          },
+          "address": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "Street address, or null."
+          },
+          "zip_code": {
+            "type": [
+              "null",
+              "integer"
+            ],
+            "description": "Danish postcode, or null.",
+            "format": "int32"
+          },
+          "city": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "Town, or null."
+          },
+          "email": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "Sign-in email. Read-only here — change it through the auth endpoints."
+          },
+          "phone": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "Verified phone in E.164. Read-only here."
+          }
+        },
+        "description": "The caller's profile as stored after the update. Same keys as `GET /person`, plus `id`."
+      },
+      "UpdatePhoneRequest": {
+        "required": [
+          "phone"
+        ],
+        "type": "object",
+        "properties": {
+          "phone": {
+            "pattern": "^\\+45[2-9][0-9]{7}$",
+            "type": "string",
+            "description": "Danish mobile number in canonical E.164 — `+45` then eight digits, the first of\nwhich is 2 to 9. Surrounding whitespace is trimmed before the format is checked."
+          }
+        },
+        "description": "The number the caller wants to move to, effective once the texted code is confirmed."
+      },
+      "UpdatePhoneResponse": {
+        "required": [
+          "flowId"
+        ],
+        "type": "object",
+        "properties": {
+          "flowId": {
+            "type": "string",
+            "description": "What the confirm step presents alongside the code.",
+            "format": "uuid"
+          }
+        },
+        "description": "The handle for a texted phone change; the account keeps the old number until the code comes back."
+      },
+      "VerifyEmailRequest": {
+        "required": [
+          "flowId"
+        ],
+        "type": "object",
+        "properties": {
+          "flowId": {
+            "type": "string",
+            "description": "The handle the registration was opened under.",
+            "format": "uuid"
+          }
+        },
+        "description": "The open registration whose code should be mailed again."
+      },
+      "VerifyOtpLead": {
+        "required": [
+          "contact"
+        ],
+        "type": "object",
+        "properties": {
+          "contact": {
+            "description": "Who the lead is. Required when a lead is sent at all.",
+            "$ref": "#/components/schemas/ContactInput"
+          },
+          "attribution": {
+            "description": "Where they came from. May be omitted.",
+            "$ref": "#/components/schemas/Attribution"
+          }
+        },
+        "description": "The optional lead payload attached to a verification: who proved the number, and where they came from."
+      },
+      "VerifyOtpRequest": {
+        "required": [
+          "code"
+        ],
+        "type": "object",
+        "properties": {
+          "code": {
+            "maxLength": 4,
+            "minLength": 4,
+            "type": "string",
+            "description": "The four digits from the message. Exactly four characters."
+          },
+          "lead": {
+            "description": "Contact and attribution to record once the number is proved. May be omitted.",
+            "$ref": "#/components/schemas/VerifyOtpLead"
+          }
+        },
+        "description": "The code the caller typed, and an optional lead to record with it. The challenge travels\nas the `finobo_otp_challenge` cookie, not in this body."
+      },
+      "VerifyOtpResponse": {
+        "required": [
+          "verified",
+          "phoneVerifiedToken",
+          "expiresInSeconds"
+        ],
+        "type": "object",
+        "properties": {
+          "verified": {
+            "enum": [
+              true
+            ],
+            "type": "boolean",
+            "description": "Always true. A failure is an error envelope, never this body."
+          },
+          "phoneVerifiedToken": {
+            "minLength": 1,
+            "type": "string",
+            "description": "The signed proof of the number. Opaque: present it, do not parse it."
+          },
+          "expiresInSeconds": {
+            "maximum": 2147483647,
+            "minimum": 1,
+            "type": "integer",
+            "description": "Seconds that proof is accepted — 3600.",
+            "format": "int32"
+          }
+        },
+        "description": "The number is proved, and here is the proof."
+      },
+      "Visit": {
+        "required": [
+          "cookieConsentMarketing",
+          "cookieConsentStatistics"
+        ],
+        "type": "object",
+        "properties": {
+          "cookieConsentMarketing": {
+            "type": "boolean",
+            "description": "Whether the visitor accepted marketing cookies."
+          },
+          "cookieConsentStatistics": {
+            "type": "boolean",
+            "description": "Whether the visitor accepted statistics cookies."
+          },
+          "pageLocation": {
+            "maxLength": 2000,
+            "type": "string",
+            "description": "The page URL the lead was sent from."
+          },
+          "userAgent": {
+            "maxLength": 512,
+            "type": "string",
+            "description": "The visitor's browser user agent. The API's own request carries the web tier's."
+          },
+          "posthogDistinctId": {
+            "maxLength": 200,
+            "type": "string",
+            "description": "The visitor's PostHog distinct id. Sent only with statistics consent."
+          }
+        },
+        "description": "The browser visit the lead was sent from, as the web tier saw it."
+      }
+    }
+  },
+  "tags": [
+    {
+      "name": "health"
+    },
+    {
+      "name": "dashboard"
+    },
+    {
+      "name": "household"
+    },
+    {
+      "name": "auth"
+    },
+    {
+      "name": "person"
+    },
+    {
+      "name": "otp"
+    },
+    {
+      "name": "address"
+    },
+    {
+      "name": "onboarding"
+    },
+    {
+      "name": "calculators"
+    },
+    {
+      "name": "meetings"
+    }
+  ]
+}

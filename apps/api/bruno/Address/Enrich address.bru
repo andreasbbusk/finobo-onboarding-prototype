@@ -1,0 +1,107 @@
+meta {
+  name: Enrich address
+  type: http
+  seq: 2
+}
+
+post {
+  url: {{baseUrl}}/address/enrich
+  body: json
+  auth: none
+}
+
+headers {
+  Content-Type: application/json
+}
+
+body:json {
+  {
+    "slug": "{{addressSlug}}",
+    "displayLabel": "Njalsgade 21, 2300 København S"
+  }
+}
+
+script:post-response {
+  // Echo the enriched property verbatim into the calculator and create-account bodies,
+  // as the web does. Hand-copying it loses fields such as the slug in enrichmentData.
+  const json = res.getBody();
+  if (json && json.property) {
+    bru.setEnvVar('enrichedProperty', JSON.stringify(json.property));
+  } else {
+    console.warn('Enrich address response carried no property');
+  }
+}
+
+docs {
+  Pre-account, like **Search addresses**. `slug` is the `id` of a suggestion that
+  endpoint answered with; `displayLabel`, optional, is its label. The provider's answer
+  is the source of truth for every address field, and the label is read only when the
+  provider has no answer (below).
+
+  **Run Search addresses first.** Its post-response script stores the first suggestion's
+  `id` in `addressSlug`, and that variable is what this body sends. The slugs are
+  Raadtilbolig's and they move, so a literal committed here eventually stops resolving.
+  `displayLabel` is a literal because only the fallback reads it.
+
+  A `slug` of nothing but whitespace is a 400 `bad_request` carrying
+  `slug is required`, which is the service's own message rather than the
+  validator's. An empty string is the validator's 400 — which is also what an
+  `addressSlug` you never filled gives you, so forgetting Search is a 400 rather than
+  something stranger. A slug outside lowercase `a-z`, digits and hyphens, with no letter
+  or digit, or over 200 characters, is a 400 `bad_request` before the cache or the
+  provider, since Råd til Bolig would refuse it with a 4xx that reads as an outage.
+
+  Per client IP, 15 requests per minute -> 429, a quarter of the search limit:
+  **every uncached call is a write** to `platform.property_enrichment_cache`, and
+  the row lives for 30 days. A slug that is already cached answers from the
+  database and never reaches the provider.
+
+  The post-response script stores the answered `property` whole in `enrichedProperty`, which
+  **Onboarding / Calculate refinancing** and **Onboarding / Create account** send as their
+  `property`, so nothing needs pasting.
+
+  Answers `{ "property": { … }, "registeredLoans": [ … ], "suggestedBank": { "name": … } }`.
+  Two of the property's keys are optional and absent here rather than null:
+  `estimatedValueSignal` (`avm`, `last_sale` or `public_valuation`, the rung `estimatedValue` came from) where there is no estimate,
+  and `enrichmentData` when there is none. A rung whose amount rounds to 0 or less
+  counts as no estimate. `squareMeters` is 0 to 9999, and null where the provider's area
+  rounds outside that, so `POST /onboarding/calculate` accepts any size this answer carries.
+  `enrichmentData` is opaque provenance — echo it back into
+  registration, never read fields out of it. `estimatedValueSource` is not part of
+  this answer: the client adds it to the create-account body when the user corrects
+  the value on the confirm step.
+
+  `registeredLoans` sits beside `property`, so the echoed property never carries it.
+  Each entry is a mortgage or bank loan with a balance: `category` (`realkredit` or
+  `banklaan`), `remainingDebt`, `interestRate` (interest plus contribution, percent to two decimals)
+  and `remainingTermYears` (0 to 50). The last three are Råd til Bolig's estimates,
+  and null where it sent none. Then `rateType` (`fast` for `Fastforrentet`, `variabel`
+  for any other variant) and `variableSubtype` (`F_KORT` for a CITA6 loan only), both
+  absent rather than null where they do not apply, and `refinancingDate` and `lender`
+  (display only), null where unknown. There is no `repayment`. `[]` means none Råd til
+  Bolig knows of, or that it did not answer, not that the property has no debt.
+
+  `suggestedBank` is the bank from **Onboarding / List banks** the loans point to, or null:
+  each mortgage's submitter CVR first, then each bank loan's lender CVR, and the first CVR a
+  stored bank's HubSpot value matches wins; the CVRs themselves are never returned. It reads
+  `platform.bank` as stored and never refreshes it, so it is null until **List banks** or the daily 05:00 refresh has filled the table, and always null
+  locally without a HubSpot key. A list that cannot be read is null too, with a Sentry issue,
+  and the answer is still 200.
+
+  **A provider failure or 404 still answers 200.** The property then carries only the
+  address, from `displayLabel` when it reads as `street, 1234 city` and otherwise from
+  the slug. `propertyType`, `squareMeters`, `estimatedValue` and `bbrNumber` are null,
+  `estimatedValueSignal` is absent, `registeredLoans` is `[]`, `suggestedBank` is null, and
+  `enrichmentData` holds only the slug. It is never cached, so the next call asks the
+  provider again, and a failure raises a Sentry error. Only a pick that reads as no address keeps the old
+  answers: 502 `bad_gateway` for a failure, 404 `not_found` for a miss. With this body's
+  `displayLabel`, a provider that did not answer and an unconfigured integration both
+  answer 200 here, and both raise the Sentry error.
+
+  **An answer with an `error`**, as when Tinglysning is down, is a 200 with the property's
+  facts, `registeredLoans: []` and `suggestedBank: null`. It is never cached, so the loans come back once
+  Tinglysning does, and it logs one warning with the code rather than raising a Sentry error.
+
+  Needs a database as well as the provider, since the cache and the bank list are where
+  `IEnrichmentCache` and `IBankRepository` are resolved.
+}

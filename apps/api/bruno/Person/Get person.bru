@@ -1,0 +1,16 @@
+meta {
+  name: Get person
+  type: http
+  seq: 1
+}
+
+get {
+  url: {{baseUrl}}/person
+  body: none
+  auth: inherit
+}
+
+docs {
+  Answers the seven contract keys and deliberately not `id` — the caller is always
+  the authenticated user. A caller with no `platform.person` row gets a 404.
+}

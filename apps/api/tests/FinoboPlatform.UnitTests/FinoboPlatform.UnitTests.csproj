@@ -1,0 +1,37 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <RootNamespace>FinoboPlatform.UnitTests</RootNamespace>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="../../src/FinoboPlatform.Calculator/FinoboPlatform.Calculator.csproj" />
+    <ProjectReference Include="../../src/FinoboPlatform.Core/FinoboPlatform.Core.csproj" />
+    <!-- Only for LayeringTests, which reads the library's references from the consumer's side. -->
+    <ProjectReference Include="../../src/FinoboPlatform.Email/FinoboPlatform.Email.csproj" />
+    <!-- The upload's sender and mapping, and LayeringTests' read of its references. -->
+    <ProjectReference Include="../../src/FinoboPlatform.HubSpotUpload/FinoboPlatform.HubSpotUpload.csproj" />
+    <ProjectReference Include="../../src/FinoboPlatform.Infrastructure/FinoboPlatform.Infrastructure.csproj" />
+    <!-- The service-token CLI's argument parsing and output, which the rotation
+         runbook is written against. -->
+    <ProjectReference Include="../../tools/FinoboPlatform.Tools/FinoboPlatform.Tools.csproj" />
+    <!-- The schema runner's parts that need no database. -->
+    <ProjectReference Include="../../tools/FinoboPlatform.Migrator/FinoboPlatform.Migrator.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.CodeAnalysis.CSharp" />
+  </ItemGroup>
+
+  <!-- Raadtilbolig's recorded rate quotes and their requests, read from the assembly so no test depends on its working directory. -->
+  <ItemGroup>
+    <EmbeddedResource Include="Modules/Calculators/Refinancing/RaadtilboligRates/*.json" LogicalName="RaadtilboligRates/%(Filename)%(Extension)" />
+    <EmbeddedResource Include="Modules/Address/RaadtilboligBolig/*.json" LogicalName="RaadtilboligBolig/%(Filename)%(Extension)" />
+  </ItemGroup>
+
+  <!-- The redaction cases, kept beside the rules because the API tests run them. -->
+  <ItemGroup>
+    <EmbeddedResource Include="../../pii-redaction.cases.json" LogicalName="pii-redaction.cases.json" />
+  </ItemGroup>
+
+</Project>

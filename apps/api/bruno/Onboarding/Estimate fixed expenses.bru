@@ -1,0 +1,42 @@
+meta {
+  name: Estimate fixed expenses
+  type: http
+  seq: 8
+}
+
+post {
+  url: {{baseUrl}}/onboarding/fixed-expenses-estimate
+  body: json
+  auth: none
+}
+
+headers {
+  Content-Type: application/json
+}
+
+body:json {
+  {
+    "household": { "adults": 2, "children": 2 },
+    "income": {
+      "firstAdultGrossMonthlySalary": 50000,
+      "secondAdultGrossMonthlySalary": 26000
+    }
+  }
+}
+
+docs {
+  What a household like this one typically spends on fixed bills a month,
+  `{ fixedMonthlyExpenses }` in whole kroner: `a + b × the household's gross monthly income`,
+  with `a` and `b` set by the household's adults and children, at most 1 000 000, the most
+  **Calculate refinancing** takes for `fixedMonthlyExpenses`. This example answers 24733. No
+  credential: the expenses step comes before the phone check.
+
+  `household` and `income` are the `HouseholdSizeInput` and `HouseholdIncomeInput`
+  **Calculate refinancing** takes: `adults` 1-2, `children` 0-10, and each optional salary
+  0 to 10 000 000 kr. The income is the salaries given added up, each rounded to whole kroner,
+  so two adults with one salary count that salary; without any salary, `income` omitted or
+  null included, the answer is `a` alone. A household or salary outside those ranges, or a
+  `secondAdultGrossMonthlySalary` with `adults` 1, is a **400** `bad_request`.
+
+  Per client IP, 40 requests per minute -> 429 `too_many_requests`.
+}

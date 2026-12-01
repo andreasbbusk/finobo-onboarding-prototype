@@ -1,0 +1,20 @@
+{
+  "$schema": "https://turbo.build/schema.json",
+  "extends": ["//"],
+  "tasks": {
+    "typecheck": {
+      "inputs": [
+        "$TURBO_EXTENDS$",
+        "$TURBO_ROOT$/apps/api/pii-redaction.json",
+        "$TURBO_ROOT$/apps/api/pii-redaction.cases.json"
+      ]
+    },
+    "test": {
+      "inputs": [
+        "$TURBO_DEFAULT$",
+        "$TURBO_ROOT$/apps/api/pii-redaction.json",
+        "$TURBO_ROOT$/apps/api/pii-redaction.cases.json"
+      ]
+    }
+  }
+}

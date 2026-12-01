@@ -1,0 +1,30 @@
+<Project>
+
+  <!--
+    Warnings are errors: the nullable and analyzer warnings a warning-only build lets
+    through are the ones that become null-reference bugs on consumer credit data.
+  -->
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <LangVersion>latest</LangVersion>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+    <EnforceCodeStyleInBuild>true</EnforceCodeStyleInBuild>
+    <AnalysisLevel>latest-recommended</AnalysisLevel>
+    <IsPackable>false</IsPackable>
+
+    <!--
+      The doc file is generated because IDE0005 runs during build only then (roslyn#41640).
+      CS1591 is off because XML docs are a convention, not a compiler rule; CS1573 is off so
+      a member can document only the parameter that needs it.
+    -->
+    <GenerateDocumentationFile>true</GenerateDocumentationFile>
+    <NoWarn>$(NoWarn);CS1591;CS1573</NoWarn>
+
+    <!-- NU1900 is NuGet failing to reach the vulnerability database: a network condition,
+         not a defect, so a flaky feed must not turn the build red. -->
+    <WarningsNotAsErrors>$(WarningsNotAsErrors);NU1900</WarningsNotAsErrors>
+  </PropertyGroup>
+
+</Project>

@@ -1,0 +1,104 @@
+{
+  "property": {
+    "property_type": "house",
+    "address": "Pantevej 12, 5000 Odense C",
+    "address_slug": "pantevej-12-5000-odense-c",
+    "point": {
+      "x": 10.39,
+      "y": 55.4
+    },
+    "postal_code": "5000",
+    "city": "Odense C",
+    "property_id": 100034567,
+    "address_slug_prefix": "pan",
+    "weighted_area": 171.0,
+    "building_construction_year": 1964.0,
+    "latest_valuation_year": 2024,
+    "latest_property_valuation": 1298000.0,
+    "current_purchase_date": null,
+    "current_purchase_price": 497250.0,
+    "current_transfer_type": "Almindelig fri handel",
+    "predicted_total_purchase_sum": 1115384.358030908,
+    "scope": "property"
+  },
+  "property_candidates": [
+    {
+      "property_type": "house",
+      "address": "Pantevej 12, 5000 Odense C",
+      "address_slug": "pantevej-12-5000-odense-c",
+      "point": {
+        "x": 10.39,
+        "y": 55.4
+      },
+      "postal_code": "5000",
+      "city": "Odense C",
+      "property_id": 100034567,
+      "address_slug_prefix": "pan",
+      "weighted_area": 171.0,
+      "building_construction_year": 1964.0,
+      "latest_valuation_year": 2024,
+      "latest_property_valuation": 1298000.0,
+      "current_purchase_date": null,
+      "current_purchase_price": 497250.0,
+      "current_transfer_type": "Almindelig fri handel",
+      "predicted_total_purchase_sum": 1115384.358030908,
+      "scope": "property"
+    }
+  ],
+  "address_link_status": "matched",
+  "selected_registry_uuid": null,
+  "registry_objects": [
+    {
+      "registry_uuid": "00000000-0000-4000-8000-000000000002",
+      "registry_kind": "property",
+      "registrations": [],
+      "loans": [
+        {
+          "loan_type": "Bank lån",
+          "loan_variant": "Variabelt",
+          "interest_rate": 3.51,
+          "remaining_loan_term": 0.0,
+          "payments_per_term": 12.0,
+          "interest_only_terms": 0.0,
+          "contribution_rate": 0.0,
+          "principal": 97000.0,
+          "lender": "AL Sydbank A/S",
+          "lender_vat": 12626509,
+          "registration_submitter_vat": null,
+          "principal_balance": 0.0,
+          "refinance_date": null
+        },
+        {
+          "loan_type": "Realkredit lån",
+          "loan_variant": "F5",
+          "interest_rate": 3.53,
+          "remaining_loan_term": 30.0,
+          "payments_per_term": 4.0,
+          "interest_only_terms": 10.0,
+          "contribution_rate": 0.57,
+          "principal": 641000.0,
+          "lender": "Totalkredit",
+          "lender_vat": 21832278,
+          "registration_submitter_vat": 64806815,
+          "principal_balance": 641000.0,
+          "refinance_date": "2031-10-01"
+        },
+        {
+          "loan_type": "Bank lån",
+          "loan_variant": "nationalbankensDiskonto",
+          "interest_rate": 5.01,
+          "remaining_loan_term": 10.0,
+          "payments_per_term": 12.0,
+          "interest_only_terms": 0.0,
+          "contribution_rate": 0.0,
+          "principal": 368000.0,
+          "lender": "Sparekassen Danmark",
+          "lender_vat": 64806815,
+          "registration_submitter_vat": 64806815,
+          "principal_balance": 368000.0,
+          "refinance_date": null
+        }
+      ]
+    }
+  ]
+}

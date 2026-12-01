@@ -1,0 +1,51 @@
+name: repo-title
+
+# The pull request title becomes the squash commit's subject, so it follows commitlint.config.js
+# like any commit. Its own workflow so `edited` re-runs it on a title change without re-running
+# ci.yml on every body edit (gh stack rewrites bodies). Required on staging (staging-ci.json).
+
+on:
+  pull_request:
+    # Not on drafts: ready_for_review checks the title once the PR is ready (PLAT-1161).
+    types: [opened, edited, synchronize, reopened, ready_for_review]
+
+concurrency:
+  group: repo-title-${{ github.event.pull_request.number || github.sha }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  repo-title:
+    name: repo-title
+    # Dependabot writes its own titles.
+    if: "!startsWith(github.head_ref, 'dependabot/') && !github.event.pull_request.draft"
+    runs-on: blacksmith-2vcpu-ubuntu-2404
+    timeout-minutes: 10
+    steps:
+      - name: Checkout
+        uses: useblacksmith/checkout@75c49b6ed30ce59336e9252425796cfcfac155f8 # v1.8.3
+        with:
+          persist-credentials: false
+
+      - name: Setup pnpm
+        uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+
+      - name: Setup Node.js
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+
+      # The root package alone carries commitlint; the workspace packages are not needed.
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile --filter finobo
+
+      # The title is attacker-controlled; pass it via env, not into the script.
+      - name: Pull request title follows commitlint.config.js
+        env:
+          PR_TITLE: ${{ github.event.pull_request.title }}
+          # A title has no footer: lets a `!` title through without BREAKING CHANGE:.
+          COMMITLINT_PR_TITLE: 'true'
+        run: printf '%s\n' "$PR_TITLE" | pnpm exec commitlint

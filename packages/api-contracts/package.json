@@ -1,0 +1,38 @@
+{
+  "name": "@finobo/api-contracts",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "license": "UNLICENSED",
+  "sideEffects": false,
+  "exports": {
+    "./shared": "./shared/index.ts",
+    "./client": "./client/api-fetch.ts",
+    "./generated/client": "./generated/contracts.ts",
+    "./generated/zod": "./generated/contracts.zod.ts",
+    "./generated/routes": "./generated/routes.ts",
+    "./generated/loan-limits": "./generated/loan-limits.ts",
+    "./overlays": "./overlays/index.ts"
+  },
+  "scripts": {
+    "generate": "orval --config ./orval.config.ts && tsx ./scripts/generate-constants.ts && prettier --write ./generated ./__fixtures__/generated",
+    "lint": "eslint .",
+    "typecheck": "tsc --noEmit && tsc --noEmit -p tsconfig.tools.json",
+    "test": "vitest run",
+    "test:watch": "vitest"
+  },
+  "dependencies": {
+    "zod": "catalog:"
+  },
+  "devDependencies": {
+    "@finobo/config-eslint": "workspace:*",
+    "@finobo/config-typescript": "workspace:*",
+    "@types/node": "catalog:",
+    "eslint": "catalog:",
+    "orval": "^8.48.0",
+    "prettier": "catalog:",
+    "tsx": "^4.23.15",
+    "typescript": "catalog:",
+    "vitest": "catalog:"
+  }
+}

@@ -1,0 +1,67 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!--
+    Adapters for everything outside the process: EF Core, the RLS scope, Entra,
+    inMobile, Raadtilbolig, PostHog, Sentry, Service Bus. May reference Core, never ASP.NET
+    Core — that is what keeps an Azure Functions host able to reuse it unchanged.
+    Mail sending lives in FinoboPlatform.Email instead: the Resend SDK brings ASP.NET Core.
+  -->
+  <PropertyGroup>
+    <RootNamespace>FinoboPlatform.Infrastructure</RootNamespace>
+    <MustNotReference>Microsoft.AspNetCore;FinoboPlatform.Email</MustNotReference>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <!-- The credential behind a token-authenticated database login. -->
+    <PackageReference Include="Azure.Identity" />
+    <!-- The meeting invitations' queue, and the dead-letter purge the HubSpot upload shares. -->
+    <PackageReference Include="Azure.Messaging.ServiceBus" />
+    <!-- Retry and timeout policies for the outbound HTTP clients. It brings
+         Microsoft.Extensions.Http with it, which is where AddHttpClient lives. -->
+    <PackageReference Include="Microsoft.Extensions.Http.Resilience" />
+    <PackageReference Include="Microsoft.Graph" />
+    <PackageReference Include="Microsoft.IdentityModel.JsonWebTokens" />
+    <PackageReference Include="Npgsql" />
+    <PackageReference Include="Npgsql.EntityFrameworkCore.PostgreSQL" />
+    <!-- The scrubbing exporters send through its OTLP trace and log exporters. -->
+    <PackageReference Include="OpenTelemetry.Exporter.OpenTelemetryProtocol" />
+    <!-- AddOpenTelemetry, for the request tracing both hosts share. -->
+    <PackageReference Include="OpenTelemetry.Extensions.Hosting" />
+    <!-- A span per outgoing HTTP call, with the request at hand to template its path. -->
+    <PackageReference Include="OpenTelemetry.Instrumentation.Http" />
+    <PackageReference Include="PostHog" />
+    <PackageReference Include="Sentry" />
+    <!-- SentryLoggingOptions, so the settings every host shares include MinimumEventLevel. -->
+    <PackageReference Include="Sentry.Extensions.Logging" />
+    <!-- Design-time only: `dotnet ef` loads it out of this project's build
+         output to reverse-engineer the platform schema. PrivateAssets keeps it
+         out of everything that references Infrastructure. -->
+    <PackageReference Include="Microsoft.EntityFrameworkCore.Design">
+      <PrivateAssets>all</PrivateAssets>
+      <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
+    </PackageReference>
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="../FinoboPlatform.Core/FinoboPlatform.Core.csproj" />
+  </ItemGroup>
+
+  <!-- The redaction rules, embedded so every host that scrubs carries the same file and a build
+       without it fails. -->
+  <ItemGroup>
+    <EmbeddedResource Include="../../pii-redaction.json" LogicalName="pii-redaction.json" />
+  </ItemGroup>
+
+  <!-- The Sentry scrubber's fail-closed branch is only reachable with an injected
+       failure, so the unit tests need the internal seam that takes one. The
+       integration tests need PersonRepository and its write-path method, which is
+       what lets a real 42501 be raised through the same path the module uses. The
+       contract tests' live directory finds a user with the same Graph filter the
+       adapter builds. -->
+  <ItemGroup>
+    <InternalsVisibleTo Include="FinoboPlatform.UnitTests" />
+    <InternalsVisibleTo Include="FinoboPlatform.IntegrationTests" />
+    <InternalsVisibleTo Include="FinoboPlatform.ContractTests" />
+  </ItemGroup>
+
+</Project>

@@ -1,0 +1,32 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!--
+    How mail is sent: the Resend client, its options, the two stand-ins and AddPlatformEmail.
+    A library every host that sends mail references and calls in-process; the host binds the
+    options and decides which stand-in its environment allows. Core keeps the port and the
+    templates. Not in Infrastructure, because the official Resend SDK depends on
+    Microsoft.AspNetCore.WebUtilities, which FINOBO001 forbids there.
+  -->
+  <PropertyGroup>
+    <RootNamespace>FinoboPlatform.Email</RootNamespace>
+    <MustNotReference>FinoboPlatform.Api;FinoboPlatform.Infrastructure;Microsoft.EntityFrameworkCore;Npgsql</MustNotReference>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <!-- The send's timeout; it also brings the configuration binder. -->
+    <PackageReference Include="Microsoft.Extensions.Http.Resilience" />
+    <PackageReference Include="Resend" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="../FinoboPlatform.Core/FinoboPlatform.Core.csproj" />
+  </ItemGroup>
+
+  <!-- The contract tests assert which client a configuration registers, and the email-change
+       attempt-cap test builds the fail-closed stand-in; the clients stay internal. -->
+  <ItemGroup>
+    <InternalsVisibleTo Include="FinoboPlatform.ContractTests" />
+    <InternalsVisibleTo Include="FinoboPlatform.IntegrationTests" />
+  </ItemGroup>
+
+</Project>

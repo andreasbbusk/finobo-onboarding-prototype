@@ -1,0 +1,78 @@
+name: infra-what-if
+
+# Shows what main.bicep would change in dev, staging and prod before a bicep/ pull request merges.
+# Runs as the read-only what-if identity platform.bicep declares, not an environment's deploy
+# identity: that identity trusts the pull_request subject, so this job names no GitHub
+# environment, which prod and staging would refuse from a pull request branch anyway.
+
+on:
+  pull_request:
+    # Not on drafts: a draft's pushes run nothing, and ready_for_review runs it (PLAT-1161).
+    types: [opened, synchronize, reopened, ready_for_review]
+    paths:
+      - 'bicep/**'
+      - '.github/workflows/infra-what-if.yml'
+
+concurrency:
+  group: infra-what-if-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  infra-what-if:
+    name: infra-what-if (${{ matrix.environment }})
+    # Skipped, not failed, until platform.bicep has created the identity and its client id is a
+    # repository variable. Forks get no OIDC token from GitHub, and are skipped here as well, and
+    # so is a draft (PLAT-1161).
+    if: >-
+      vars.AZURE_WHAT_IF_CLIENT_ID != '' &&
+      github.event.pull_request.head.repo.full_name == github.repository &&
+      !github.event.pull_request.draft
+    runs-on: blacksmith-2vcpu-ubuntu-2404
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        environment: [dev, staging, prod]
+
+    permissions:
+      id-token: write
+      contents: read
+
+    steps:
+      - name: Checkout
+        uses: useblacksmith/checkout@75c49b6ed30ce59336e9252425796cfcfac155f8 # v1.8.3
+        with:
+          persist-credentials: false
+
+      - name: Log in to Azure
+        uses: azure/login@a641126d1b8aa4d1fa005f4f92df94a3a4c4c906 # v3.1.0
+        with:
+          client-id: ${{ vars.AZURE_WHAT_IF_CLIENT_ID }}
+          tenant-id: ${{ vars.AZURE_TENANT_ID }}
+          subscription-id: ${{ vars.AZURE_SUBSCRIPTION_ID }}
+
+      # deploy-infrastructure.yml's what-if, plus ProviderNoRbac: the default validation checks the
+      # caller could write every resource, which a read-only identity cannot.
+      - name: what-if ${{ matrix.environment }}
+        env:
+          ENVIRONMENT: ${{ matrix.environment }}
+          AZURE_CORE_NO_COLOR: 'true'
+        run: |
+          set -euo pipefail
+          az deployment group what-if \
+            --resource-group "rg-${ENVIRONMENT}-platform" \
+            --template-file bicep/main.bicep \
+            --parameters "bicep/params/${ENVIRONMENT}.bicepparam" \
+            --validation-level ProviderNoRbac \
+            --exclude-change-types Ignore NoChange \
+            | tee what-if.txt
+          {
+            echo "### main.bicep what-if: ${ENVIRONMENT}"
+            echo
+            echo '```text'
+            cat what-if.txt
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"

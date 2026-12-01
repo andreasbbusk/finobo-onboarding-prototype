@@ -1,0 +1,56 @@
+meta {
+  name: Get slots
+  type: http
+  seq: 1
+}
+
+get {
+  url: {{baseUrl}}/meetings/slots?monthOffset=0
+  body: none
+  auth: none
+}
+
+params:query {
+  monthOffset: 0
+}
+
+script:post-response {
+  // Feeds Book meeting. A slot is only bookable while it is free, so it is chained from
+  // this response rather than committed as a literal that goes stale.
+  const json = res.getBody();
+  const first = json && json.slots && json.slots[0];
+  if (first && first.startsAt) {
+    bru.setEnvVar('meetingStartsAt', first.startsAt);
+    console.log('Stored meetingStartsAt ' + first.startsAt + ' for Book meeting.');
+  } else {
+    console.warn('No free slot this month: try a higher monthOffset.');
+  }
+}
+
+docs {
+  The meeting link's free times in one month. No credential: booking is offered before
+  an account exists, and the result page shows it whatever the economic-check answer.
+
+  `monthOffset` is optional, 0 to 12, and counts months past the current one in
+  Copenhagen time; anything else is a 400 `bad_request`. The answer is `timeZone`
+  (always `Europe/Copenhagen`) and `slots`, earliest first, each a `startsAt` and an
+  `endsAt` with the zone's offset. An empty `slots` means the month has nothing left.
+  The script stores the first `startsAt` in `meetingStartsAt` for **Book meeting**.
+
+  Where the environment's consultant group is configured, the times come from the
+  consultants' Outlook calendars through Microsoft Graph: each half hour in opening hours
+  (every day 08:00 to 20:00, Copenhagen time) at least 30 minutes ahead and less than two
+  months out, where at least one consultant is free. A month past that is empty. Graph's
+  answer for a month is kept for the background refresh's interval plus its longest run,
+  about 21 minutes with today's interval and retries, so the next run replaces it before
+  it expires. A Graph failure is a 502 `bad_gateway`.
+  Elsewhere a stub answers: two times on each of the first three days left in the month.
+
+  Either way, on every request, no time is offered on a day in
+  `platform.meeting_closed_day` (holidays and the Christmas closing), a consultant
+  our own bookings hold at a time is not free at it, and a consultant counts only within
+  their dates in `platform.finobo_consultant` (locally, `pnpm dev:infra` seeds the stub's
+  two); a failed read of any of them is a 500.
+
+  Per client IP, 40 requests per minute -> 429 `too_many_requests`.
+}

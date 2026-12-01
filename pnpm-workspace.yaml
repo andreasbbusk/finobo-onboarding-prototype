@@ -1,0 +1,103 @@
+packages:
+  - 'apps/*'
+  - 'packages/*'
+  # Not a JavaScript package. It joins the workspace so its Bicep templates are covered by
+  # the repo-wide `pnpm lint`, rather than by a script somebody has to remember to run.
+  - 'bicep'
+
+# Only allow build (postinstall) scripts for trusted native deps that the
+# frameworks pull in. Add here rather than enabling global hoisting.
+allowBuilds:
+  '@sentry/cli': true
+  core-js: true
+  esbuild: true
+  sharp: true
+  unrs-resolver: true
+
+# Refuse newly published versions for 7 days (supply-chain window). The key
+# must stay camelCase: pnpm ignores a kebab-case key in this file. Since 12.3
+# an explicit minimumReleaseAge is strict by default, and 12.3.2–12.4.1 then
+# refuse Dependabot's --no-save updates. Strict stays off so a range can still
+# resolve when every match is inside the window; pnpm records those versions
+# in minimumReleaseAgeExclude below.
+minimumReleaseAge: 10080
+minimumReleaseAgeStrict: false
+
+# pnpm 12 writes a second YAML document (packageManagerDependencies) when it
+# manages the packageManager pin. GitHub's dependency graph reads only the
+# first document, so the graph is empty (dependabot-core#15904, pnpm#13805).
+# managePackageManagerVersions was removed; pmOnFail: ignore is what stops
+# that document. It also skips pnpm's own switch to the packageManager pin —
+# CI still installs that pin via pnpm/action-setup. Remove this when GitHub
+# supports multi-document lockfiles.
+pmOnFail: ignore
+
+# Peer settings used to live in .npmrc. pnpm only reads registry and auth
+# settings from .npmrc, so these have to be camelCase here.
+autoInstallPeers: true
+strictPeerDependencies: false
+
+# Shared versions live here. Dependabot updates the catalog, and every
+# workspace reference follows it. strict rejects a direct version for a
+# catalogued dependency on pnpm add. Do not point an override at catalog:
+# (pnpm#9660): the lockfile then drops the package from catalogs and records
+# a literal specifier, so Dependabot does not treat it as a catalog entry.
+catalogMode: strict
+catalog:
+  '@commitlint/cli': ^21.2.4
+  '@commitlint/config-conventional': ^21.2.4
+  '@eslint-react/eslint-plugin': ^5.30.3
+  '@playwright/test': 1.65.1
+  '@tailwindcss/vite': 4.3.5
+  '@types/node': 26.6.6
+  '@types/react': 19.3.0
+  '@types/react-dom': 19.3.0
+  '@vitejs/plugin-react': 6.3.0
+  '@vitest/browser': 5.1.0
+  '@vitest/browser-playwright': 5.1.0
+  '@vitest/coverage-v8': 5.1.0
+  eslint: ^10.15.0
+  lucide-react: 1.74.0
+  motion: 14.14.0
+  prettier: ^3.10.1
+  react: 19.3.1
+  react-dom: 19.3.1
+  tailwindcss: 4.3.5
+  tsup: ^8.0.0
+  typescript: ^5.7.0
+  vite: ^8.3.8
+  vitest: 5.1.0
+  zod: 4.6.7
+
+# Auto-written by pnpm when a range had to take a version younger than 7 days.
+# Drop entries as those versions age out (or set minimumReleaseAgeExcludePrune).
+minimumReleaseAgeExclude:
+  - '@posthog/core@1.48.8'
+  - '@posthog/types@1.405.1'
+  - '@vercel/nft@1.11.0'
+  - bare-url@2.5.2
+  - crossws@0.4.12
+  - dompurify@3.4.14
+  - globby@16.2.4
+  - magic-string@1.2.2
+  - ohash@2.0.12
+  - open@11.0.1
+  - rollup-plugin-visualizer@7.1.1
+  - seroval-plugins@1.6.3
+  - seroval@1.6.3
+  - terser@5.50.0
+  - wsl-utils@1.0.0
+  - '@tanstack/react-router@1.170.41'
+  - '@tanstack/react-start-client@1.168.39'
+  - '@tanstack/react-start-rsc@0.1.59'
+  - '@tanstack/react-start-server@1.167.46'
+  - '@tanstack/react-start@1.168.60'
+  - '@tanstack/react-store@0.11.2'
+  - '@tanstack/router-core@1.171.34'
+  - '@tanstack/router-generator@1.167.40'
+  - '@tanstack/router-plugin@1.168.42'
+  - '@tanstack/start-client-core@1.170.34'
+  - '@tanstack/start-plugin-core@1.171.49'
+  - '@tanstack/start-server-core@1.169.39'
+  - '@tanstack/start-storage-context@1.167.36'
+  - '@tanstack/store@0.11.2'

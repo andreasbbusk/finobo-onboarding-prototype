@@ -1,0 +1,38 @@
+# Local HTTPS dev domains. *.finobo.dev resolves to 127.0.0.1 in public DNS, and
+# scripts/dev.sh runs this beside `turbo dev`. Ports are set in each app, not here:
+# web in apps/web/vite.config.ts, storybook in its dev script, api in launchSettings.json.
+{
+	# scripts/caddy.sh trusts the CA itself, so it can ask for the password without a terminal.
+	skip_install_trust
+}
+
+*.finobo.dev {
+	tls internal
+
+	# Caddy listens on every interface (binding 443 to loopback alone needs root on macOS), so drop
+	# requests from other machines, or anyone on the same network reaches the apps and the API.
+	@remote not remote_ip 127.0.0.1 ::1
+	handle @remote {
+		abort
+	}
+
+	@app host app.finobo.dev
+	handle @app {
+		reverse_proxy localhost:3000
+	}
+
+	@storybook host storybook.finobo.dev
+	handle @storybook {
+		reverse_proxy localhost:6006
+	}
+
+	# Started separately with `dotnet run`, so this answers 502 until it is up.
+	@api host api.finobo.dev
+	handle @api {
+		reverse_proxy localhost:4001
+	}
+
+	handle {
+		respond "No dev service mapped to {host}" 404
+	}
+}

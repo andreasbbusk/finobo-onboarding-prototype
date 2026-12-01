@@ -1,0 +1,20 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/FinoboPlatform.Api/FinoboPlatform.Api.csproj" />
+    <Project Path="src/FinoboPlatform.EntraMailRouter/FinoboPlatform.EntraMailRouter.csproj" />
+    <Project Path="src/FinoboPlatform.Calculator/FinoboPlatform.Calculator.csproj" />
+    <Project Path="src/FinoboPlatform.Core/FinoboPlatform.Core.csproj" />
+    <Project Path="src/FinoboPlatform.Email/FinoboPlatform.Email.csproj" />
+    <Project Path="src/FinoboPlatform.HubSpotUpload/FinoboPlatform.HubSpotUpload.csproj" />
+    <Project Path="src/FinoboPlatform.Infrastructure/FinoboPlatform.Infrastructure.csproj" />
+  </Folder>
+  <Folder Name="/tools/">
+    <Project Path="tools/FinoboPlatform.Migrator/FinoboPlatform.Migrator.csproj" />
+    <Project Path="tools/FinoboPlatform.Tools/FinoboPlatform.Tools.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/FinoboPlatform.ContractTests/FinoboPlatform.ContractTests.csproj" />
+    <Project Path="tests/FinoboPlatform.IntegrationTests/FinoboPlatform.IntegrationTests.csproj" />
+    <Project Path="tests/FinoboPlatform.UnitTests/FinoboPlatform.UnitTests.csproj" />
+  </Folder>
+</Solution>

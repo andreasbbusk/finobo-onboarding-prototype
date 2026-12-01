@@ -1,0 +1,56 @@
+{
+  "property": {
+    "property_type": "owner_apartment",
+    "address": "Prøvegade 12, 3. th, 8000 Aarhus C",
+    "address_slug": "provegade-12-3-th-8000-aarhus-c",
+    "point": {
+      "x": 10.2,
+      "y": 56.15
+    },
+    "postal_code": "8000",
+    "city": "Aarhus C",
+    "property_id": 100067890,
+    "address_slug_prefix": "pro",
+    "weighted_area": 81.0,
+    "building_construction_year": 1936.0,
+    "latest_valuation_year": 2020,
+    "latest_property_valuation": 2890000.0,
+    "current_purchase_date": "2022-06-10T00:00:00",
+    "current_purchase_price": 3050000.0,
+    "current_transfer_type": "Almindelig fri handel",
+    "predicted_total_purchase_sum": 3725118.4419302875
+  },
+  "property_candidates": [
+    {
+      "property_type": "owner_apartment",
+      "address": "Prøvegade 12, 3. th, 8000 Aarhus C",
+      "address_slug": "provegade-12-3-th-8000-aarhus-c",
+      "point": {
+        "x": 10.2,
+        "y": 56.15
+      },
+      "postal_code": "8000",
+      "city": "Aarhus C",
+      "property_id": 100067890,
+      "address_slug_prefix": "pro",
+      "weighted_area": 81.0,
+      "building_construction_year": 1936.0,
+      "latest_valuation_year": 2020,
+      "latest_property_valuation": 2890000.0,
+      "current_purchase_date": "2022-06-10T00:00:00",
+      "current_purchase_price": 3050000.0,
+      "current_transfer_type": "Almindelig fri handel",
+      "predicted_total_purchase_sum": 3725118.4419302875
+    }
+  ],
+  "address_link_status": "matched",
+  "selected_registry_uuid": null,
+  "registry_objects": [
+    {
+      "registry_uuid": "00000000-0000-4000-8000-000000000003",
+      "registry_kind": "property",
+      "registrations": [],
+      "loans": []
+    }
+  ]
+}

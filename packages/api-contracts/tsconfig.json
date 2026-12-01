@@ -1,0 +1,9 @@
+{
+  "extends": "@finobo/config-typescript/base.json",
+  "compilerOptions": {
+    "noEmit": true,
+    "lib": ["ES2023", "DOM", "DOM.Iterable"]
+  },
+  "include": ["shared", "client", "generated", "overlays", "__fixtures__"],
+  "exclude": ["node_modules", "**/*.test.ts"]
+}

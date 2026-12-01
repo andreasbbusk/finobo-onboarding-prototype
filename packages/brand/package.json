@@ -1,0 +1,29 @@
+{
+  "name": "@finobo/brand",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "license": "UNLICENSED",
+  "sideEffects": false,
+  "dependencies": {
+    "@finobo/tokens": "workspace:*"
+  },
+  "exports": {
+    ".": "./src/index.ts",
+    "./fonts": "./src/fonts.ts",
+    "./metadata": "./src/metadata.ts"
+  },
+  "scripts": {
+    "sync-brand": "tsx scripts/sync-assets.ts",
+    "lint": "eslint .",
+    "typecheck": "tsc --noEmit"
+  },
+  "devDependencies": {
+    "@finobo/config-eslint": "workspace:*",
+    "@finobo/config-typescript": "workspace:*",
+    "@types/node": "catalog:",
+    "eslint": "catalog:",
+    "tsx": "^4.23.15",
+    "typescript": "catalog:"
+  }
+}

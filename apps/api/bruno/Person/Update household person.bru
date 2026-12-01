@@ -1,0 +1,37 @@
+meta {
+  name: Update household person
+  type: http
+  seq: 7
+}
+
+patch {
+  url: {{baseUrl}}/person/3a9f7b1c-8e2d-4c6a-9b0f-1d4e6a2c8f53
+  body: json
+  auth: inherit
+}
+
+headers {
+  Content-Type: application/json
+}
+
+body:json {
+  {
+    "first_name": "Bo"
+  }
+}
+
+docs {
+  A partial update of another household member — identity, employment and, on an
+  adult, nested `economy`. Send only the keys you want changed, at least one — an
+  empty body is a 400. An omitted key skips it; a JSON `null` clears it. `economy`
+  cannot be null — omit to skip, send figures (`0` included) to set them; a changed
+  income appends a new `platform.economy` row rather than rewriting the current one.
+
+  `economy` is refused on a child; `is_part_time` is refused on an adult; `email`
+  and `phone` are refused once that member has their own login — the caller's own
+  identity fields stay on `PATCH /person`.
+
+  Needs a bearer token **and** a confirmed phone. 404 on an unknown id or one
+  belonging to another household. Answers the same `GetHouseholdResponse` shape as
+  `Get household`.
+}

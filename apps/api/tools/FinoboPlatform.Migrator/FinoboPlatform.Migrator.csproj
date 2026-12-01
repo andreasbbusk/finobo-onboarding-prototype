@@ -1,0 +1,31 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!--
+    Not a mode of FinoboPlatform.Api: `dotnet build` boots that host to emit openapi.json.
+    Outside src/ because src/ bans System.Console and a runner reports to a terminal.
+  -->
+  <PropertyGroup>
+    <RootNamespace>FinoboPlatform.Migrator</RootNamespace>
+    <OutputType>Exe</OutputType>
+    <MustNotReference>Microsoft.AspNetCore</MustNotReference>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="../../src/FinoboPlatform.Infrastructure/FinoboPlatform.Infrastructure.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="dbup-postgresql" />
+  </ItemGroup>
+
+  <!-- The SQL ships inside the assembly, so the runner needs nothing but itself. -->
+  <ItemGroup>
+    <EmbeddedResource Include="Sql/**/*.sql" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <InternalsVisibleTo Include="FinoboPlatform.UnitTests" />
+    <InternalsVisibleTo Include="FinoboPlatform.IntegrationTests" />
+  </ItemGroup>
+
+</Project>

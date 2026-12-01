@@ -1,0 +1,451 @@
+name: preview-deploy
+
+# Every push to a pull request with the preview label updates its preview in dev, deploying only what
+# the pull request changes against staging (docs/build-infra.md#preview-deployments). The run is the
+# pull request's own copy of this file, with dev's deploy identity: an accepted risk, because that
+# identity is already open to every branch. preview-cleanup.yml removes the preview with the label.
+
+on:
+  pull_request:
+    types: [labeled, synchronize, reopened]
+
+# preview-cleanup.yml uses the same group, so a deploy and a removal of one preview never overlap.
+# Only a run that deploys joins it: the group keeps one waiting run, so any other label added would
+# cancel a deploy waiting there.
+concurrency:
+  group: >-
+    ${{ (github.event.action == 'labeled' && github.event.label.name == 'preview' ||
+         github.event.action != 'labeled' && contains(github.event.pull_request.labels.*.name, 'preview')) &&
+        format('preview-{0}', github.event.pull_request.number) || github.run_id }}
+  cancel-in-progress: false
+
+permissions: {}
+
+# An explicit bash adds pipefail, so a failing script piped into tee fails its step.
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  repo-plan:
+    name: repo-plan
+    # The label being added, or a push to a pull request that has it. A fork gets no preview: its
+    # code would run with dev's identity.
+    if: >-
+      github.event.pull_request.state == 'open' &&
+      github.event.pull_request.head.repo.full_name == github.repository &&
+      (github.event.action == 'labeled' && github.event.label.name == 'preview' ||
+       github.event.action != 'labeled' && contains(github.event.pull_request.labels.*.name, 'preview'))
+    runs-on: blacksmith-2vcpu-ubuntu-2404
+    timeout-minutes: 10
+
+    # Required: OIDC subject is environment:dev.
+    environment: dev
+
+    permissions:
+      id-token: write
+      contents: read
+      pull-requests: read
+
+    outputs:
+      image-tag: pr-${{ github.event.pull_request.number }}-${{ github.event.pull_request.head.sha }}
+      own-api: ${{ steps.plan.outputs.own-api }}
+      web: ${{ steps.plan.outputs.web }}
+      own-database: ${{ steps.plan.outputs.own-database }}
+      deploy-api: ${{ steps.plan.outputs.deploy-api }}
+      migrate: ${{ steps.plan.outputs.migrate }}
+      reset-database: ${{ steps.plan.outputs.reset-database }}
+      prune: ${{ steps.plan.outputs.prune }}
+      api-url: ${{ steps.state.outputs.api-url }}
+      live: ${{ steps.live.outputs.live }}
+
+    steps:
+      # A re-run replays the event as it was, so it could recreate a preview its removal already took
+      # down. The pull request as it is now decides. Not live ends the run quietly: every later job and
+      # step, the comment included, is skipped, so the removal's comment stands.
+      - name: Confirm the pull request is open and has the preview label
+        id: live
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PULL_REQUEST: ${{ github.event.pull_request.number }}
+        run: |
+          set -euo pipefail
+          pr=$(gh pr view "$PULL_REQUEST" --repo "$GITHUB_REPOSITORY" --json state,labels)
+          if [ "$(jq -r .state <<<"$pr")" = OPEN ] && jq -e '.labels | any(.name == "preview")' <<<"$pr" > /dev/null; then
+            echo "live=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "live=false" >> "$GITHUB_OUTPUT"
+            echo "::notice::#$PULL_REQUEST is no longer open with the preview label, so this run deploys nothing."
+          fi
+
+      # The head, not the merge ref, so what changed is the branch's own work. All history, for the
+      # merge base with staging and the commits earlier deploys ran.
+      - name: Checkout the pull request's head
+        if: steps.live.outputs.live == 'true'
+        uses: useblacksmith/checkout@75c49b6ed30ce59336e9252425796cfcfac155f8 # v1.8.3
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          fetch-depth: 0
+
+      - name: Log in to Azure
+        if: steps.live.outputs.live == 'true'
+        uses: azure/login@a641126d1b8aa4d1fa005f4f92df94a3a4c4c906 # v3.1.0
+        with:
+          client-id: ${{ vars.AZURE_CLIENT_ID }}
+          tenant-id: ${{ vars.AZURE_TENANT_ID }}
+          subscription-id: ${{ vars.AZURE_SUBSCRIPTION_ID }}
+
+      - name: Read what dev holds for this preview
+        if: steps.live.outputs.live == 'true'
+        id: state
+        env:
+          PULL_REQUEST: ${{ github.event.pull_request.number }}
+        run: .github/scripts/read-preview-state.sh | tee -a "$GITHUB_OUTPUT"
+
+      - name: Decide what this push deploys
+        if: steps.live.outputs.live == 'true'
+        id: plan
+        env:
+          STAGING: origin/staging
+          HEAD: ${{ github.event.pull_request.head.sha }}
+          API_SHA: ${{ steps.state.outputs.api-sha }}
+          MIGRATED_SHA: ${{ steps.state.outputs.migrated-sha }}
+          API_EXISTS: ${{ steps.state.outputs.api-exists }}
+          WEB_EXISTS: ${{ steps.state.outputs.web-exists }}
+          DATABASE_EXISTS: ${{ steps.state.outputs.database-exists }}
+        run: .github/scripts/plan-preview.sh | tee -a "$GITHUB_OUTPUT"
+
+      # Each API holds up to three of the dev server's connections (docs/api/reference/data-layer.md).
+      # Counted from the apps, so a half-removed preview's API counts.
+      - name: Refuse a sixth preview with its own API
+        if: steps.plan.outputs.own-api == 'true' && steps.state.outputs.api-exists != 'true'
+        env:
+          OTHER_APIS: ${{ steps.state.outputs.other-apis }}
+        run: |
+          set -euo pipefail
+          read -ra others <<<"$OTHER_APIS"
+          if [ "${#others[@]}" -ge 5 ]; then
+            echo "::error::dev already runs ${#others[@]} other preview APIs ($OTHER_APIS), and five is what its database has connections for. Remove the preview label from one of those pull requests, or close it, then push again. A pull request that leaves apps/api alone needs no API of its own."
+            exit 1
+          fi
+          echo "dev runs ${#others[@]} other preview APIs"
+
+  # A web app on dev's API meets staging's API, so it does not deploy behind a breaking change there:
+  # the check that blocks the merge (contracts-behind.yml), with no waiver. The last good preview stays.
+  web-behind:
+    name: web-behind
+    needs: repo-plan
+    if: needs.repo-plan.outputs.own-api == 'false'
+    runs-on: blacksmith-2vcpu-ubuntu-2404
+    timeout-minutes: 10
+
+    permissions:
+      contents: read
+
+    # Behind only when the check itself failed, not when the install before it did.
+    outputs:
+      behind: ${{ steps.check.outcome == 'failure' }}
+      changes: ${{ steps.changes.outputs.changes }}
+
+    steps:
+      - name: Checkout the pull request's head
+        uses: useblacksmith/checkout@75c49b6ed30ce59336e9252425796cfcfac155f8 # v1.8.3
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Setup pnpm
+        uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+
+      - name: Setup Node.js
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      # Once, so the check and the list below always mean the same point.
+      - name: Find where the branch left staging
+        id: merge-base
+        # An assignment, so a failed merge-base fails this step rather than handing on an empty sha.
+        run: |
+          set -euo pipefail
+          sha=$(git merge-base origin/staging HEAD)
+          echo "sha=$sha" >> "$GITHUB_OUTPUT"
+
+      - name: Behind a breaking change on staging?
+        id: check
+        env:
+          MERGE_BASE: ${{ steps.merge-base.outputs.sha }}
+        run: .github/scripts/contracts-behind.sh "$MERGE_BASE" origin/staging
+
+      # For the comment: the commits that changed the spec since the branch left staging.
+      - name: List what changed the API since the branch left staging
+        id: changes
+        if: failure() && steps.check.outcome == 'failure'
+        env:
+          MERGE_BASE: ${{ steps.merge-base.outputs.sha }}
+        run: |
+          set -euo pipefail
+          # shellcheck disable=SC2016 # the backticks are Markdown, for git log to print
+          changes=$(git log --format='- %s (`%h`)' "$MERGE_BASE..origin/staging" -- apps/api/openapi.json)
+          echo "changes=$(jq -Rsc . <<<"$changes")" >> "$GITHUB_OUTPUT"
+
+  # pr-<N>-<sha>, never the bare sha release-staging writes and promotes.
+  api-publish:
+    needs: repo-plan
+    if: needs.repo-plan.outputs.deploy-api == 'true'
+    uses: ./.github/workflows/publish-image.yml
+    permissions:
+      id-token: write
+      contents: read
+    with:
+      ref: ${{ github.event.pull_request.head.sha }}
+      image-tag: ${{ needs.repo-plan.outputs.image-tag }}
+      environment: dev
+      app: api
+
+  api-publish-migrator:
+    needs: repo-plan
+    if: needs.repo-plan.outputs.migrate == 'true'
+    uses: ./.github/workflows/publish-image.yml
+    permissions:
+      id-token: write
+      contents: read
+    with:
+      ref: ${{ github.event.pull_request.head.sha }}
+      image-tag: ${{ needs.repo-plan.outputs.image-tag }}
+      environment: dev
+      app: migrator
+
+  web-publish:
+    needs: repo-plan
+    if: needs.repo-plan.outputs.web == 'true'
+    uses: ./.github/workflows/publish-image.yml
+    permissions:
+      id-token: write
+      contents: read
+    with:
+      ref: ${{ github.event.pull_request.head.sha }}
+      image-tag: ${{ needs.repo-plan.outputs.image-tag }}
+      environment: dev
+      app: web
+
+  # From here on a job runs only when nothing before it failed, so a failed build leaves the running
+  # preview as it was. Skipped jobs do not count as failed.
+  api-reset-database:
+    name: api-reset-database
+    needs: [repo-plan, api-publish, api-publish-migrator, web-publish]
+    if: ${{ !cancelled() && !failure() && needs.repo-plan.outputs.reset-database == 'true' }}
+    runs-on: blacksmith-2vcpu-ubuntu-2404
+    timeout-minutes: 20
+
+    environment: dev
+
+    permissions:
+      id-token: write
+      contents: read
+
+    steps:
+      - name: Checkout
+        uses: useblacksmith/checkout@75c49b6ed30ce59336e9252425796cfcfac155f8 # v1.8.3
+
+      - name: Log in to Azure
+        uses: azure/login@a641126d1b8aa4d1fa005f4f92df94a3a4c4c906 # v3.1.0
+        with:
+          client-id: ${{ vars.AZURE_CLIENT_ID }}
+          tenant-id: ${{ vars.AZURE_TENANT_ID }}
+          subscription-id: ${{ vars.AZURE_SUBSCRIPTION_ID }}
+
+      # Only when the schema changed since the database was migrated. The API goes first, so no pool
+      # holds a session on the database; api-migrate creates it again.
+      - name: Delete the preview API, then its database
+        env:
+          PULL_REQUEST: ${{ github.event.pull_request.number }}
+        run: .github/scripts/delete-preview-resources.sh "$PULL_REQUEST" api database
+
+  # migrate.bicep creates the database before the job migrates it.
+  api-migrate:
+    needs: [repo-plan, api-publish, api-publish-migrator, web-publish, api-reset-database]
+    if: ${{ !cancelled() && !failure() && needs.repo-plan.outputs.migrate == 'true' }}
+    uses: ./.github/workflows/deploy-migrations.yml
+    permissions:
+      id-token: write
+      contents: read
+    with:
+      environment: dev
+      migrator-image-tag: ${{ needs.repo-plan.outputs.image-tag }}
+      migrator-image-digest: ${{ needs.api-publish-migrator.outputs.digest }}
+      pull-request: ${{ github.event.pull_request.number }}
+
+  api-deploy:
+    needs: [repo-plan, api-publish, web-publish, api-migrate]
+    if: ${{ !cancelled() && !failure() && needs.repo-plan.outputs.deploy-api == 'true' }}
+    uses: ./.github/workflows/deploy-app.yml
+    permissions:
+      id-token: write
+      contents: read
+    with:
+      environment: dev
+      image-tag: ${{ needs.repo-plan.outputs.image-tag }}
+      image-digest: ${{ needs.api-publish.outputs.digest }}
+      pull-request: ${{ github.event.pull_request.number }}
+      own-database: ${{ needs.repo-plan.outputs.own-database == 'true' }}
+
+  # After the API, so new web code never calls an API without its endpoints.
+  web-deploy:
+    needs: [repo-plan, web-behind, web-publish, api-deploy]
+    if: ${{ !cancelled() && !failure() && needs.repo-plan.outputs.web == 'true' }}
+    uses: ./.github/workflows/deploy-app.yml
+    permissions:
+      id-token: write
+      contents: read
+    with:
+      environment: dev
+      app: web
+      image-tag: ${{ needs.repo-plan.outputs.image-tag }}
+      image-digest: ${{ needs.web-publish.outputs.digest }}
+      pull-request: ${{ github.event.pull_request.number }}
+      own-api: ${{ needs.repo-plan.outputs.own-api == 'true' }}
+
+  # What an earlier push deployed and this one no longer has, once nothing points at it: the API and
+  # its database when the pull request no longer changes apps/api, the database when its schema is
+  # back in line with staging's, the web app when it no longer changes web.
+  repo-prune:
+    name: repo-prune
+    needs: [repo-plan, api-deploy, web-deploy]
+    if: ${{ !cancelled() && !failure() && needs.repo-plan.outputs.prune != '' }}
+    runs-on: blacksmith-2vcpu-ubuntu-2404
+    timeout-minutes: 20
+
+    environment: dev
+
+    permissions:
+      id-token: write
+      contents: read
+
+    steps:
+      - name: Checkout
+        uses: useblacksmith/checkout@75c49b6ed30ce59336e9252425796cfcfac155f8 # v1.8.3
+
+      - name: Log in to Azure
+        uses: azure/login@a641126d1b8aa4d1fa005f4f92df94a3a4c4c906 # v3.1.0
+        with:
+          client-id: ${{ vars.AZURE_CLIENT_ID }}
+          tenant-id: ${{ vars.AZURE_TENANT_ID }}
+          subscription-id: ${{ vars.AZURE_SUBSCRIPTION_ID }}
+
+      - name: Delete what this preview no longer uses
+        env:
+          PULL_REQUEST: ${{ github.event.pull_request.number }}
+          PRUNE: ${{ needs.repo-plan.outputs.prune }}
+        run: |
+          set -euo pipefail
+          read -ra parts <<<"$PRUNE"
+          .github/scripts/delete-preview-resources.sh "$PULL_REQUEST" "${parts[@]}"
+
+  # Also on failure and cancellation, so the comment never reports an older run's state.
+  # preview-cleanup.yml reads this comment to tell whether a pull request ever had a preview.
+  repo-comment:
+    name: repo-comment
+    needs:
+      - repo-plan
+      - web-behind
+      - api-publish
+      - api-publish-migrator
+      - web-publish
+      - api-reset-database
+      - api-migrate
+      - api-deploy
+      - web-deploy
+      - repo-prune
+    if: always() && needs.repo-plan.result != 'skipped' && needs.repo-plan.outputs.live != 'false'
+    runs-on: blacksmith-2vcpu-ubuntu-2404
+    timeout-minutes: 5
+
+    permissions:
+      pull-requests: write
+
+    steps:
+      - name: Write the preview's comment on the pull request
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PULL_REQUEST: ${{ github.event.pull_request.number }}
+          SHA: ${{ github.event.pull_request.head.sha }}
+          RESULTS: ${{ toJSON(needs) }}
+          OWN_API: ${{ needs.repo-plan.outputs.own-api }}
+          WEB: ${{ needs.repo-plan.outputs.web }}
+          OWN_DATABASE: ${{ needs.repo-plan.outputs.own-database }}
+          API_URL: ${{ needs.repo-plan.outputs.api-url }}
+          API_HEALTH_URL: ${{ needs.api-deploy.outputs.health-url }}
+          WEB_HEALTH_URL: ${{ needs.web-deploy.outputs.health-url }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+          BEHIND: ${{ needs.web-behind.outputs.behind }}
+          API_CHANGES: ${{ fromJSON(needs.web-behind.outputs.changes || '""') }}
+        run: |
+          set -euo pipefail
+          stopped=$(jq -r '[to_entries[] | select(.value.result == "failure" or .value.result == "cancelled") | "`\(.key)`"] | join(", ")' <<<"$RESULTS")
+          if [ -z "$stopped" ]; then
+            state="deployed"
+          elif [ "$(jq -r '."api-reset-database".result' <<<"$RESULTS")" = success ]; then
+            state="not deployed; stopped at $stopped. The schema reset had already deleted the API and its database, so the preview has no API until a push deploys"
+          else
+            state="not deployed; stopped at $stopped. What deployed before still runs"
+          fi
+          api_url=${API_HEALTH_URL:+${API_HEALTH_URL%/health}}
+          case "$OWN_API/$WEB" in
+            true/true) shape="its own API and web app" ;;
+            true/false) shape="its own API, no web app: it leaves web and the contract alone" ;;
+            false/*) shape="a web app on dev's API: it leaves apps/api alone" ;;
+            *) shape="not decided" ;;
+          esac
+          if [ "$OWN_API" = true ]; then
+            api=${api_url:-$API_URL}
+          else
+            api="dev's API, which runs staging"
+          fi
+          if [ "$OWN_DATABASE" = true ]; then
+            database="\`platform_pr$PULL_REQUEST\`, its own, because its schema differs from staging's. Kept between pushes, and recreated when the schema changes"
+          else
+            database="dev's \`platform\`"
+          fi
+          {
+            echo "<!-- preview-deploy -->"
+            echo "### Preview in dev"
+            echo
+            if [ "$BEHIND" = true ]; then
+              echo "> [!WARNING]"
+              echo "> **Blocked.** This push was not deployed. Since this branch left staging, staging changed the API in a way this web code may not handle, and the preview's web app runs on dev's API, which runs staging. Fix it with **Update branch**: the preview then deploys by itself, and the pull request can merge again. Until then the preview keeps showing the last version that deployed."
+              if [ -n "$API_CHANGES" ]; then
+                echo ">"
+                echo "> The API changes since the branch left staging:"
+                echo ">"
+                echo "> ${API_CHANGES//$'\n'/$'\n'> }"
+              fi
+              echo
+            fi
+            echo "| | |"
+            echo "| --- | --- |"
+            echo "| state | $state |"
+            echo "| preview | $shape |"
+            echo "| web | ${WEB_HEALTH_URL:+${WEB_HEALTH_URL%/healthz}} |"
+            echo "| API | $api |"
+            echo "| database | $database |"
+            echo "| commit | \`$SHA\` |"
+            echo "| run | $RUN_URL |"
+            echo
+            echo "Every push updates the preview while the pull request has the \`preview\` label. Removing the label, closing or merging removes it."
+          } > comment.md
+          ids=$(gh api --paginate "repos/$GITHUB_REPOSITORY/issues/$PULL_REQUEST/comments" \
+            --jq '.[] | select(.user.login == "github-actions[bot]" and (.body | contains("<!-- preview-deploy -->"))) | .id')
+          id=${ids%%$'\n'*}
+          if [ -n "$id" ]; then
+            gh api --method PATCH "repos/$GITHUB_REPOSITORY/issues/comments/$id" -F body=@comment.md --silent
+            echo "updated comment $id on #$PULL_REQUEST"
+          else
+            gh api --method POST "repos/$GITHUB_REPOSITORY/issues/$PULL_REQUEST/comments" -F body=@comment.md --silent
+            echo "commented on #$PULL_REQUEST"
+          fi

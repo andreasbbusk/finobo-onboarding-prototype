@@ -1,0 +1,146 @@
+name: preview-cleanup
+
+# Removes a preview when its pull request closes or loses the preview label. pull_request_target runs
+# the base branch's copy even for a conflicted pull request, and checks out only that branch's scripts,
+# so no pull request code runs with dev's identity.
+
+on:
+  pull_request_target:
+    types: [closed, unlabeled]
+  workflow_dispatch:
+    inputs:
+      pull-request:
+        description: The number of the pull request whose preview to remove.
+        required: true
+        type: number
+
+# A dispatch names its pull request in the input. Only a run that removes joins the group, which keeps
+# one waiting run: removing another label, or closing a pull request whose label is already gone, would
+# otherwise cancel a deploy or a removal waiting there.
+concurrency:
+  group: >-
+    ${{ (inputs.pull-request || github.event.label.name == 'preview' ||
+         github.event.action == 'closed' && contains(github.event.pull_request.labels.*.name, 'preview')) &&
+        format('preview-{0}', inputs.pull-request || github.event.pull_request.number) || github.run_id }}
+  cancel-in-progress: false
+
+permissions: {}
+
+jobs:
+  # A close without the preview label, or the removal of another label, starts no runner, and a
+  # pull request without the comment skips Azure. A preview that lost the comment needs a dispatch.
+  repo-find:
+    name: repo-find
+    if: >-
+      inputs.pull-request ||
+      github.event.action == 'closed' && contains(github.event.pull_request.labels.*.name, 'preview') ||
+      github.event.action == 'unlabeled' && github.event.label.name == 'preview' && github.event.pull_request.state == 'open'
+    runs-on: blacksmith-2vcpu-ubuntu-2404
+    timeout-minutes: 5
+
+    permissions:
+      pull-requests: read
+
+    outputs:
+      number: ${{ steps.find.outputs.number }}
+      comment-id: ${{ steps.find.outputs.comment-id }}
+      teardown: ${{ steps.find.outputs.teardown }}
+
+    steps:
+      - name: Look for the preview's comment
+        id: find
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PULL_REQUEST: ${{ inputs.pull-request || github.event.pull_request.number }}
+          EVENT: ${{ github.event_name }}
+        run: |
+          set -euo pipefail
+          # The concurrency group and the preview's names take the input as typed, so 0375 would
+          # miss #375's preview and still mark its comment removed.
+          if ! [[ $PULL_REQUEST =~ ^[1-9][0-9]*$ ]]; then
+            echo "::error::$PULL_REQUEST is not a pull request number as GitHub writes it, such as 375."
+            exit 1
+          fi
+          ids=$(gh api --paginate "repos/$GITHUB_REPOSITORY/issues/$PULL_REQUEST/comments" \
+            --jq '.[] | select(.user.login == "github-actions[bot]" and (.body | contains("<!-- preview-deploy -->"))) | .id')
+          id=${ids%%$'\n'*}
+          echo "number=$PULL_REQUEST" >> "$GITHUB_OUTPUT"
+          echo "comment-id=$id" >> "$GITHUB_OUTPUT"
+          if [ -n "$id" ] || [ "$EVENT" != "pull_request_target" ]; then
+            echo "teardown=true" >> "$GITHUB_OUTPUT"
+            echo "removing the preview of #$PULL_REQUEST"
+          else
+            echo "teardown=false" >> "$GITHUB_OUTPUT"
+            echo "#$PULL_REQUEST never had a preview, so there is nothing to remove"
+          fi
+
+  repo-teardown:
+    name: repo-teardown
+    needs: repo-find
+    if: needs.repo-find.outputs.teardown == 'true'
+    runs-on: blacksmith-2vcpu-ubuntu-2404
+    timeout-minutes: 20
+
+    # Required: OIDC subject is environment:dev.
+    environment: dev
+
+    permissions:
+      id-token: write
+      contents: read
+
+    steps:
+      # The base branch's scripts, never the pull request's.
+      - name: Checkout this workflow's scripts
+        uses: useblacksmith/checkout@75c49b6ed30ce59336e9252425796cfcfac155f8 # v1.8.3
+        with:
+          sparse-checkout: .github/scripts
+          sparse-checkout-cone-mode: false
+          persist-credentials: false
+
+      - name: Log in to Azure
+        uses: azure/login@a641126d1b8aa4d1fa005f4f92df94a3a4c4c906 # v3.1.0
+        with:
+          client-id: ${{ vars.AZURE_CLIENT_ID }}
+          tenant-id: ${{ vars.AZURE_TENANT_ID }}
+          subscription-id: ${{ vars.AZURE_SUBSCRIPTION_ID }}
+
+      - name: Delete the web app, the API, the job, the database and the queues
+        env:
+          PULL_REQUEST: ${{ needs.repo-find.outputs.number }}
+        run: .github/scripts/delete-preview-resources.sh "$PULL_REQUEST" web api job database queue
+
+  repo-comment:
+    name: repo-comment
+    needs: [repo-find, repo-teardown]
+    if: always() && needs.repo-find.outputs.comment-id != ''
+    runs-on: blacksmith-2vcpu-ubuntu-2404
+    timeout-minutes: 5
+
+    permissions:
+      pull-requests: write
+
+    steps:
+      - name: Update the preview's comment
+        env:
+          GH_TOKEN: ${{ github.token }}
+          COMMENT_ID: ${{ needs.repo-find.outputs.comment-id }}
+          RESULT: ${{ needs.repo-teardown.result }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          set -euo pipefail
+          if [ "$RESULT" = "success" ]; then
+            state="removed: the web app, the API, the migrations job, the database and the queues are gone"
+          else
+            state="removal $RESULT; run preview-cleanup again for this pull request"
+          fi
+          {
+            echo "<!-- preview-deploy -->"
+            echo "### Preview in dev"
+            echo
+            echo "| | |"
+            echo "| --- | --- |"
+            echo "| state | $state |"
+            echo "| run | $RUN_URL |"
+          } > comment.md
+          gh api --method PATCH "repos/$GITHUB_REPOSITORY/issues/comments/$COMMENT_ID" -F body=@comment.md --silent
+          echo "updated comment $COMMENT_ID"

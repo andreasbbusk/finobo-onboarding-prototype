@@ -1,0 +1,36 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <RootNamespace>FinoboPlatform.ContractTests</RootNamespace>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.AspNetCore.Mvc.Testing" />
+    <PackageReference Include="Microsoft.AspNetCore.TestHost" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="../../src/FinoboPlatform.Api/FinoboPlatform.Api.csproj" />
+    <!-- The Entra mail router is a second host whose tests need it in memory, as the API's do. -->
+    <ProjectReference Include="../../src/FinoboPlatform.EntraMailRouter/FinoboPlatform.EntraMailRouter.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- The spec examples, their figures, the test market and zones, the recording calculator, the counting market, the scripted email-change flows, the manual clock, the recording cron monitor, the recording logger and the discovery of the writable auth contexts, compiled from the unit tests' copy so the suites cannot drift apart. -->
+    <Compile Include="../FinoboPlatform.UnitTests/Support/Examples/SpecExampleFigures.cs" Link="Support/SpecExampleFigures.cs" />
+    <Compile Include="../FinoboPlatform.UnitTests/Support/Examples/SpecExample.cs" Link="Support/SpecExample.cs" />
+    <Compile Include="../FinoboPlatform.UnitTests/Support/Doubles/TestMarkets.cs" Link="Support/TestMarkets.cs" />
+    <Compile Include="../FinoboPlatform.UnitTests/Support/Doubles/TestZones.cs" Link="Support/TestZones.cs" />
+    <Compile Include="../FinoboPlatform.UnitTests/Support/Doubles/RecordingCalculatorRunner.cs" Link="Support/RecordingCalculatorRunner.cs" />
+    <Compile Include="../FinoboPlatform.UnitTests/Support/Doubles/ScriptedMarketAssumptionsSource.cs" Link="Support/ScriptedMarketAssumptionsSource.cs" />
+    <Compile Include="../FinoboPlatform.UnitTests/Support/Doubles/ScriptedEmailChangeFlowRepository.cs" Link="Support/ScriptedEmailChangeFlowRepository.cs" />
+    <Compile Include="../FinoboPlatform.UnitTests/Support/Doubles/ManualClock.cs" Link="Support/ManualClock.cs" />
+    <Compile Include="../FinoboPlatform.UnitTests/Support/Doubles/RecordingCronMonitor.cs" Link="Support/RecordingCronMonitor.cs" />
+    <Compile Include="../FinoboPlatform.UnitTests/Support/Doubles/RecordingLogger.cs" Link="Support/RecordingLogger.cs" />
+    <Compile Include="../FinoboPlatform.UnitTests/Support/Doubles/RecordedLog.cs" Link="Support/RecordedLog.cs" />
+    <Compile Include="../FinoboPlatform.UnitTests/Support/JobRetryPlan.cs" Link="Support/JobRetryPlan.cs" />
+    <Compile Include="../FinoboPlatform.UnitTests/Support/ExpectedDailySchedule.cs" Link="Support/ExpectedDailySchedule.cs" />
+    <Compile Include="../FinoboPlatform.UnitTests/Support/WritableContexts.cs" Link="Support/WritableContexts.cs" />
+  </ItemGroup>
+
+</Project>

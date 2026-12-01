@@ -1,0 +1,130 @@
+services:
+  app:
+    build:
+      # Repo root, so the Dockerfile can copy package.json and install the
+      # pnpm version named by packageManager.
+      context: ..
+      dockerfile: .devcontainer/Dockerfile
+    volumes:
+      # Workspace bind-mount — this repo only (not sibling repos).
+      # Keeps the container scoped to finoboPlatform only.
+      - ..:/workspaces/finobo:cached
+      # node_modules on a container-only named volume (NOT the bind-mount).
+      # node_modules holds PLATFORM-SPECIFIC binaries (turbo, esbuild, ...).
+      # Sharing it with the host via the bind-mount means a Windows/macOS host install
+      # leaves binaries the Linux container can't run — e.g. "turbo: not found".
+      # A named volume gives the container its own Linux-correct node_modules, fully
+      # isolated from whatever the host has. (pnpm regenerates package-level symlinks
+      # on install; all real packages live in this root node_modules/.pnpm.)
+      - node-modules:/workspaces/finobo/node_modules
+
+      # --- Build & cache output on container-only named volumes (NOT the bind-mount) ---
+      # All build/cache artifacts (gitignored, none tracked). Keeping them on named
+      # volumes rather than the bind-mount: (1) keeps thousands of generated files off
+      # the host repo dir, so host-side `git status` stays clean and the checkout stays
+      # small; (2) persists caches across rebuilds for faster startups; (3) sidesteps
+      # any cross-filesystem hard-link issues. The volume mount is more specific than the
+      # workspace bind-mount, so it shadows whatever sits at that path on the host.
+      # (The container itself runs as the uid-matched non-root `node` user — see
+      # devcontainer.json — so even bind-mounted writes are owned by the developer now.
+      # post-create.sh chowns these volume mountpoints to that user; Docker creates
+      # named volumes root-owned.)
+      # NOTE: a new app needs its own .turbo / dist / .output mount added here + below.
+      - turbo-cache:/workspaces/finobo/.turbo
+      # pnpm normally uses the /pnpm-store volume (pnpm_config_store_dir below), but when it
+      # decides node_modules and the store are on different devices it drops a fallback
+      # store at the workspace root. Pin that path to a volume too so the fallback (if any)
+      # stays off the host instead of writing 1000s of root-owned files to the bind-mount.
+      - pnpm-store-local:/workspaces/finobo/.pnpm-store
+      - web-output:/workspaces/finobo/apps/web/.output
+      - web-dist:/workspaces/finobo/apps/web/dist
+      - web-nitro:/workspaces/finobo/apps/web/.nitro
+      - web-turbo:/workspaces/finobo/apps/web/.turbo
+      - storybook-static:/workspaces/finobo/apps/storybook/storybook-static
+      - storybook-turbo:/workspaces/finobo/apps/storybook/.turbo
+
+      # Claude Code auth + memory (shared with host, isolated from the host's own ~/.claude).
+      # Tilde-expansion: Docker Compose resolves ~ to %USERPROFILE% on Windows.
+      # If ~/.claude-devcontainer doesn't exist on the host, Docker creates it on start.
+      - ~/.claude-devcontainer:/home/node/.claude:cached
+      # Claude Code's user-level config lives at ~/.claude.json (OUTSIDE the .claude/ dir),
+      # so it needs its own file-mount to persist across rebuilds.
+      # The file is pre-created on the host by .devcontainer/init.cjs (runs as
+      # initializeCommand before Docker mounts). No manual setup needed.
+      - ~/.claude-devcontainer.json:/home/node/.claude.json:cached
+      # gh CLI auth — reuses the host's already-authenticated session.
+      - ~/.config/gh:/home/node/.config/gh:cached
+      # gnome-keyring database — persists MCP OAuth tokens (e.g. Atlassian)
+      # across container rebuilds. Claude Code stores sensitive credentials via
+      # libsecret on Linux; without this mount, the keyring is rebuilt empty on
+      # every rebuild and re-auth is required. Pre-created on the host by
+      # .devcontainer/init.cjs.
+      - ~/.claude-keyrings-devcontainer:/home/node/.local/share/keyrings:cached
+      # Git config (user.name, user.email, credential helper) — survives container rebuilds.
+      # Mounted as a directory (not a file) because Docker can't atomically replace
+      # bind-mounted files on some hosts, which is how `git config --global` writes.
+      # GIT_CONFIG_GLOBAL (below) points git at the config file inside this dir.
+      - ~/.gitconfig-devcontainer:/home/node/.gitconfig.d:cached
+      # pnpm content-addressable store on a named volume (not the bind-mount).
+      # Docker Desktop's macOS filesystem layer breaks pnpm hard-links inside bind-mounts;
+      # a named volume uses the container's own filesystem where hard-links work reliably.
+      - pnpm-store:/pnpm-store
+    # Keep the container alive so VS Code can attach. No entrypoint logic —
+    # post-create.sh runs via devcontainer.json's postCreateCommand.
+    command: ['sleep', 'infinity']
+    # Load per-developer env from gitignored files (see post-start.sh for seeding).
+    # apps/web/.env.local supplies API_URL.
+    env_file:
+      - path: ../apps/web/.env.local
+        required: false
+      # Tooling credentials for the two HubSpot MCP servers, which .mcp.json,
+      # .cursor/mcp.json and .codex/config.toml all declare. Delivered here rather
+      # than via devcontainer.json containerEnv + ${localEnv:...}: this repo is
+      # checked out on the WSL filesystem, so Dev Containers resolves localEnv
+      # against WSL, not Windows — `setx` values never arrive and the vars land as
+      # empty strings, which fails as a blank bearer token. env_file has no host-OS
+      # coupling and survives rebuilds. See .env.mcp.example.
+      - path: .env.mcp
+        required: false
+    environment:
+      - GIT_CONFIG_GLOBAL=/home/node/.gitconfig.d/config
+      # Store outside the workspace bind-mount so Docker Desktop's macOS filesystem
+      # layer doesn't break pnpm hard-links (named volume uses container-native fs).
+      - pnpm_config_store_dir=/pnpm-store
+    # Port forwarding is handled by VS Code via devcontainer.json forwardPorts —
+    # no docker-compose port bindings needed (and they'd conflict on the host).
+
+  # Profiled so the devcontainer bring-up does not raise a second copy; `pnpm dev:infra`
+  # raises it where the API's connection string expects it. See apps/api/AGENTS.md.
+  postgres:
+    image: postgres:17.11
+    profiles: [database]
+    container_name: ${FINOBO_DB_CONTAINER:-finobo-postgres}
+    environment:
+      - POSTGRES_PASSWORD=postgres
+    ports:
+      - '127.0.0.1:${FINOBO_DB_PORT:-8422}:5432'
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+    healthcheck:
+      # Over TCP: during initdb the temporary server listens on the socket only.
+      test: ['CMD', 'pg_isready', '-h', '127.0.0.1', '-U', 'postgres']
+      interval: 2s
+      timeout: 5s
+      retries: 45
+
+volumes:
+  pnpm-store:
+  node-modules:
+  # The development database's data. `pnpm dev:reset` removes it.
+  postgres-data:
+  # Build/cache volumes — keep container-generated (root-owned) output off the host
+  # bind-mount. One per gitignored build dir; add a matching entry when adding an app.
+  turbo-cache:
+  pnpm-store-local:
+  web-output:
+  web-dist:
+  web-nitro:
+  web-turbo:
+  storybook-static:
+  storybook-turbo:

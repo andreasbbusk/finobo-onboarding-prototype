@@ -1,0 +1,28 @@
+meta {
+  name: Resolve invite
+  type: http
+  seq: 6
+}
+
+get {
+  url: {{baseUrl}}/household/invite?token={{inviteToken}}
+  body: none
+  auth: none
+}
+
+params:query {
+  token: {{inviteToken}}
+}
+
+docs {
+  The landing lookup behind the mailed link, before the invitee has a session. Paste
+  the raw token from the invite mail into `inviteToken` — never the hash.
+
+  **200** with `has_login` and nothing else, no address: `false` sends the invitee to
+  **Auth / Signup with invite**, `true` to **Auth / Login** and then **Accept invite**.
+  Unknown, expired, revoked and accepted tokens are all the same **404**, so the lookup
+  is not an oracle.
+
+  No bearer token. Rate limited per client IP: 60 requests / 1 min -> 429
+  too_many_requests.
+}

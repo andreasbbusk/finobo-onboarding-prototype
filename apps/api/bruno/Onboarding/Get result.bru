@@ -1,0 +1,38 @@
+meta {
+  name: Get result
+  type: http
+  seq: 3
+}
+
+get {
+  url: {{baseUrl}}/onboarding/result
+  body: none
+  auth: inherit
+}
+
+docs {
+  The figures of the caller's newest onboarding run. `result` is an object with the
+  figures the calculator answered — `monthlySavings`, `yearlySavings`, `debtReduction`,
+  `freeEquity`, `currentMonthlyPayment`, `newMonthlyPayment` and `loanToValue`.
+  `goals` lists the kinds of the caller's goals in the order the purpose step offers them,
+  without their free text, and is there also when `result` is null.
+  `{ "result": null, … }` means no onboarding run of theirs was stored, which is not the
+  same as having no person row at all: that is a 404, "Person not found - start an
+  onboarding session first". A registration whose property had no estimated value stores
+  no run, so it reads `null` too.
+
+  The session it needs is the funnel's. `Auth / Login` cannot produce one, because
+  **Create account** never reveals the account's password; go through
+  **Onboarding / Confirm account**.
+
+  Behind a session alone, the one route in this module that does not take the
+  phone-verified proof cookie.
+
+  It never serves the audit — only the run's figures.
+
+  One thing writes a run for it to serve: **Create account**, which runs the calculator
+  after persisting the case. **Calculators / Refinancing calculator** stores its runs under a
+  key of its own, and this route never serves them. `null` here after **Create account**
+  means no run was stored: the property had no estimated value, the case had more than 16
+  loans, or the run's atomic persist was refused, which raises a Sentry Issue.
+}

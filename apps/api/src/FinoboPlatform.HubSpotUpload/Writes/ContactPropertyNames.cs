@@ -1,0 +1,110 @@
+using FinoboPlatform.Infrastructure.HubSpot.Banks;
+
+namespace FinoboPlatform.HubSpotUpload.Writes;
+
+/// <summary>The HubSpot contact properties an upload sets besides the first-touch ones.</summary>
+internal static class ContactPropertyNames
+{
+    internal const string FirstName = "firstname";
+    internal const string LastName = "lastname";
+    internal const string Country = "country";
+    internal const string Phone = "phone";
+    /// <summary>The property HubSpot finds a contact by.</summary>
+    internal const string Email = "email";
+    /// <summary>Set on create only, so an update never moves a contact's stage back.</summary>
+    internal const string LifecycleStage = "lifecyclestage";
+    internal const string ConversionPoint = "konverteringspunkt__c";
+    internal const string LeadType = "leadtype__c";
+    internal const string EconomicCheckResult = "resultat__ja_nej_til_okonomitjek_2";
+    /// <summary>When the customer booked through the platform, not when the meeting starts.</summary>
+    internal const string SelfBookedAt = "platform_selvbook_booket_tidspunkt";
+    internal const string Address = "address";
+    internal const string City = "city";
+    internal const string Zip = "zip";
+    internal const string Company = "company";
+    internal const string AutoPropertyType = "auto_boligtype__c";
+    internal const string CustomerPropertyType = "kunde_boligtype__c";
+    internal const string AutoSquareMeters = "auto_kvm_bolig__c";
+    internal const string CustomerSquareMeters = "kunde_kvm_bolig__c";
+    internal const string CustomerPropertyValue = "kunde_boligv_rdi__c";
+    internal const string AutoPropertyValue = "boligv_rdi__c";
+    internal const string ExternalPropertyValue = "boligv_rdi_ekstern__c";
+    internal const string AutoLatestValuation = "auto_seneste_vurderingsbel_b__c";
+    internal const string AutoLatestValuationDate = "auto_seneste_vurderingsdato__c";
+    internal const string AutoLatestSale = "auto_senest_handel__c";
+    internal const string AutoConstructionYear = "auto_opf_rsels_r__c";
+    internal const string ResultPropertyValue = "resultat_bolig_vardi__c";
+    internal const string ExternalFreeEquity = "friv_rdi_ekstern__c";
+    internal const string FirstPropertyFreeEquity = "friv_rdi_bolig_1";
+    internal const string ExternalTotalDebt = "boligg_ld_ekstern__c";
+    internal const string CustomerRemainingDebt = "kunde_restg_ld__c";
+    internal const string ExternalMonthlySavings = "m_nedlig_besparelse_ekstern__c";
+    internal const string ExternalYearlySavings = "arlig_besparelse_ekstern";
+    internal const string ResultDebtReduction = "resultat__potentiel_nedsk_ring_i_restg_l_2";
+    internal const string ExternalMortgageRateType = "realkreditl_n_type_ekstern__c";
+    internal const string AutoRateType = "auto_rentetype__c";
+    internal const string CustomerRateType = "kunde_rentetype__c";
+    internal const string ExternalMortgageInterestRate = "realkreditl_n_rente_ekstern__c";
+    internal const string CustomerInterestRate = "kunde_rentesats__c";
+    internal const string ExternalMortgageTermYears = "realkreditl_n_l_betid_r_ekstern__c";
+    internal const string CustomerTermYears = "kunde_l_betid__c";
+    internal const string QuizName = "quiz_navn__c";
+    internal const string MarketingEventDate = "dato_for_seneste_marketing_h_ndelse__c";
+    internal const string LegalBasis = "hs_legal_basis";
+    internal const string MarketableStatus = "hs_marketable_status";
+    internal const string UtmSource = "utm_source__c";
+    internal const string UtmMedium = "utm_medium__c";
+    internal const string UtmCampaign = "utm_campaign__c";
+    internal const string UtmContent = "utm_content__c";
+    internal const string HubSpotUserToken = "hubspot_user_token";
+    internal const string PageLocation = "page_location";
+    internal const string CookieConsentMarketing = "cookie_consent_marketing";
+    internal const string CookieConsentStatistics = "cookie_consent_statistics";
+    internal const string ClientIpAddress = "client_ip_address";
+    internal const string ClientUserAgent = "client_user_agent";
+    internal const string PosthogDistinctId = "posthog_distinct_id";
+    internal const string MortgageCount = "antal_g_ld_i_realkredit_bolig_1";
+    internal const string MortgageNote = "note_til_realkreditlan";
+    internal const string HasHomeLoan = "g_ld_i_boliglan";
+    internal const string HomeLoanDebt = "boliglan_storrelse";
+    internal const string HomeLoanRate = "boliglan_rente";
+    internal const string HomeLoanTerm = "boliglan_lbetid";
+    internal const string HomeLoanMonthlyPayment = "boliglan_ydelse__pr_mdr_";
+    internal const string HomeLoanRepayment = "boliglan_meduden_afdrag";
+    internal const string HomeLoanRateType = "boliglan_lanetype";
+    internal const string HomeLoanNote = "note_til_boliglan";
+    internal const string BankLoanSlotPrefix = "banklan";
+    internal const string BankLoanCount = "antal_banklan";
+    internal const string CarLoanCount = "antal_billan";
+    internal const string ConsumerLoanCount = "antal_forbrugslan";
+    internal const string StudentLoanCount = "antal_sulan";
+    internal const string FamilyLoanCount = "antal_tillgslan__familielan";
+    internal const string CarLoanSlotPrefix = "beregner_billan";
+    internal const string ConsumerLoanSlotPrefix = "beregner_forbrugslan";
+    internal const string StudentLoanSlotPrefix = "beregner_su_lan";
+    internal const string FamilyLoanSlotPrefix = "beregner_tillaegslan";
+    internal const string PurposeCategories = "formal_kategorier";
+    internal const string PurposeText = "beregner_formaal_med_forloebet";
+    internal const string HouseholdAdults = "beregner_personer_i_husstanden";
+    internal const string HouseholdChildren = "beregner_personer_i_husstanden_born";
+    internal const string CurrentBank = HubSpotBankSource.PropertyName;
+    internal const string FixedMonthlyExpenses = "beregner_indbetaler_til_faste_udgifter";
+    internal const string FirstAdultGrossSalary = "beregner_voksen_1_lon_for_skat";
+    internal const string FirstAdultNetSalary = "beregner_voksen_1_lon_efter_skat";
+    internal const string SecondAdultGrossSalary = "beregner_voksen_2_lon_for_skat";
+    internal const string SecondAdultNetSalary = "beregner_voksen_2_lon_efter_skat";
+
+    internal static string MortgageDebt(int slot) => $"g_ld_i_realkredit_{slot}";
+    internal static string MortgageRate(int slot) => $"realkredit_rente_bolig_1__lan_{slot}";
+    internal static string MortgageTerm(int slot) => $"realkredit_lbetid_bolig_1_lan_{slot}";
+    internal static string MortgageMonthlyPayment(int slot) => $"realkredit_ydelse__pr_mdr__bolig_1__lan_{slot}";
+    internal static string MortgageRepayment(int slot) => $"realkredit_med_uden_afdrag__bolig_1__lan_{slot}";
+    internal static string MortgageRateType(int slot) => $"realkredit_lanetype_lan_{slot}_bolig_1";
+    internal static string MortgageVariableRate(int slot) => $"realkredit_variabel_rente_bolig_1__lan_{slot}";
+    internal static string MortgageOtherVariableRate(int slot) => $"realkredit_anden_variabel_rente_type_bolig_1__lan_{slot}";
+    internal static string MortgageOtherLoanType(int slot) => $"anden_lanetype_bolig_1__lan_{slot}";
+    internal static string MortgageRefinancingDate(int slot) => $"refinansieringsdato_bolig_1__lan_{slot}";
+    internal static string LoanSlotDebt(string slotPrefix, int slot) => $"{slotPrefix}_{slot}_storrelse";
+    internal static string LoanSlotRate(string slotPrefix, int slot) => $"{slotPrefix}_{slot}_rente";
+    internal static string LoanSlotMonthlyPayment(string slotPrefix, int slot) => $"{slotPrefix}_{slot}_ydelse__pr_mdr_";
+}

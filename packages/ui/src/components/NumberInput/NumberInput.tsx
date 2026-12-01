@@ -1,0 +1,132 @@
+import { NumberField } from '@base-ui/react/number-field'
+import { useEffect, useEffectEvent, useId, useRef, useState } from 'react'
+
+import { ErrorText } from '../FormField/FormField'
+import { groupOnChange, groupOnPaste } from '../../utils/number-grouping'
+
+export interface NumberInputProps {
+  value: number | null
+  unit: string
+  min: number
+  max: number
+  maxFractionDigits?: number
+  locale?: string
+  rangeError?: { tooLow: (limit: string) => string; tooHigh: (limit: string) => string }
+  error?: string
+  onChange: (value: number | null) => void
+  onOutOfRangeChange?: (outOfRange: boolean) => void
+}
+
+type Bound = 'min' | 'max'
+
+interface Entry {
+  draft: number | null
+  bound: Bound | null
+  committed: number | null
+}
+
+function applyIncomingValue(entry: Entry, value: number | null): Entry {
+  if (value === entry.committed) return entry
+  if (value === null && entry.bound !== null) return { ...entry, committed: null }
+  return { draft: value, bound: null, committed: value }
+}
+
+function rangeMessage(
+  bound: Bound,
+  rangeError: NonNullable<NumberInputProps['rangeError']>,
+  min: number,
+  max: number,
+  locale: string,
+  maxFractionDigits: number,
+  unit: string,
+) {
+  const amount = new Intl.NumberFormat(locale, {
+    maximumFractionDigits: maxFractionDigits,
+  }).format(bound === 'min' ? min : max)
+  const limit = `${amount} ${unit}`
+  return bound === 'min' ? rangeError.tooLow(limit) : rangeError.tooHigh(limit)
+}
+
+/** Remounting with a new `key` clears an out-of-range draft. */
+export function NumberInput({
+  value,
+  unit,
+  min,
+  max,
+  maxFractionDigits = 0,
+  locale = 'da',
+  rangeError,
+  error: formError,
+  onChange,
+  onOutOfRangeChange,
+}: NumberInputProps) {
+  const errorId = useId()
+  const inputRef = useRef<HTMLInputElement>(null)
+  const [entry, setEntry] = useState<Entry>(() => ({
+    draft: value,
+    bound: null,
+    committed: value,
+  }))
+  const reportOutOfRange = useEffectEvent((next: boolean) => onOutOfRangeChange?.(next))
+  const shown = applyIncomingValue(entry, value)
+  if (shown !== entry) setEntry(shown)
+  const outOfRange = shown.bound !== null
+  useEffect(() => {
+    reportOutOfRange(outOfRange)
+  }, [outOfRange])
+
+  function change(next: number | null) {
+    const pastLimit = next !== null && (next < min || next > max)
+    if (pastLimit && rangeError) {
+      setEntry((current) => ({ ...current, draft: next, bound: next < min ? 'min' : 'max' }))
+      onChange(null)
+      return
+    }
+    setEntry((current) => ({ ...current, draft: next, bound: null }))
+    onChange(next)
+  }
+
+  const rangeText =
+    shown.bound && rangeError
+      ? rangeMessage(shown.bound, rangeError, min, max, locale, maxFractionDigits, unit)
+      : null
+  const error = rangeText ?? formError ?? null
+
+  return (
+    <NumberField.Root
+      value={shown.draft}
+      min={min}
+      max={max}
+      allowOutOfRange={rangeError !== undefined}
+      locale={locale}
+      format={{ maximumFractionDigits: maxFractionDigits }}
+      onValueChange={(next) => change(next)}
+    >
+      <NumberField.Group
+        onClick={() => inputRef.current?.focus()}
+        className="border-input bg-card has-[input:focus-visible]:ring-ring has-[input[aria-invalid=true]]:border-destructive flex h-12 cursor-text items-center gap-2 rounded-2xl border px-3.5 has-[input:focus-visible]:ring-2 has-[input:focus-visible]:ring-offset-2"
+      >
+        <NumberField.Input
+          ref={inputRef}
+          aria-invalid={error ? true : undefined}
+          aria-errormessage={error ? errorId : undefined}
+          inputMode={maxFractionDigits > 0 ? 'decimal' : 'numeric'}
+          onChange={(event) => {
+            // A decimal field is left alone: its `.` could be a decimal point typed the English way.
+            if (maxFractionDigits === 0) groupOnChange(event, locale)
+          }}
+          onPaste={(event) => {
+            if (maxFractionDigits === 0) groupOnPaste(event, locale)
+          }}
+          className="text-h5 text-foreground h-full min-w-0 flex-1 bg-transparent font-semibold tabular-nums outline-none"
+        />
+        <span className="text-small text-muted-foreground shrink-0 font-medium">{unit}</span>
+      </NumberField.Group>
+      {error ? (
+        <ErrorText id={errorId} role={rangeText ? 'alert' : undefined} className="mt-2 text-pretty">
+          {error}
+        </ErrorText>
+      ) : null}
+    </NumberField.Root>
+  )
+}

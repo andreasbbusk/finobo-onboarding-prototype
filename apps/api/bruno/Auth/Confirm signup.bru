@@ -1,0 +1,64 @@
+meta {
+  name: Confirm signup
+  type: http
+  seq: 3
+}
+
+post {
+  url: {{baseUrl}}/auth/signup/confirm
+  body: json
+  auth: none
+}
+
+headers {
+  Content-Type: application/json
+}
+
+body:json {
+  {
+    "flowId": "{{signupFlowId}}",
+    "code": "{{signupCode}}"
+  }
+}
+
+script:post-response {
+  // The first request in the collection that produces a real session for a real account.
+  const json = res.getBody();
+  if (json && json.session) {
+    bru.setEnvVar('accessToken', json.session.accessToken);
+    bru.setEnvVar('refreshToken', json.session.refreshToken);
+    bru.setEnvVar('signupFlowId', '');
+    console.log('Stored accessToken + refreshToken in environment');
+  } else {
+    console.warn('Confirm signup response carried no session');
+  }
+}
+
+docs {
+  Answers **201 Created** with the account and its first session, and no `Location` header
+  — the resource has no addressable URL of its own.
+
+  `signupFlowId` is filled by **Auth / Signup**. `signupCode` is the eight digits the
+  identity tenant mailed; nothing can fill that for you, so read the mailbox and paste it.
+
+  **The password never appears here either.** The API finishes the registration with a
+  random password drawn to the tenant's own rule, and the customer sets one of their own
+  through **Auth / Forgot password** later.
+
+  **One refusal covers five causes.** A wrong code, an expired flow, a spent flow, a flow
+  id that names nothing and **the funnel's flow id** all answer the same **400** "Invalid
+  or expired code", so this step cannot be asked which of them it was. Only a wrong code
+  charges an attempt; five wrong codes close the flow.
+
+  **The funnel's registration is refused here, and finishing it here is what that prevents.**
+  It is a flow of its own kind, and only **Onboarding / Confirm account** stamps the
+  onboarding completion — so an account linked here would leave the wizard open for ever,
+  with a second **Onboarding / Create account** for that address answering 409.
+
+  **The session it stores reaches the whole authenticated surface.** An account created
+  here has no confirmed phone, and no authenticated route asks for one: every one of them
+  takes the Bearer alone. `GET /onboarding/result` answers 200 with `{"result": null}`
+  here, because this sign-up created a person row and that person has run no calculator.
+
+  Rate limited per client IP: 20 requests / 15 min -> 429 too_many_requests.
+}

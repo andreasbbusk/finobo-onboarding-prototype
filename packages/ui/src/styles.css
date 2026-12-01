@@ -1,0 +1,65 @@
+/*
+ * What the primitives need from the app's Tailwind build. Import it after `tailwindcss`.
+ *
+ * Overlays move with `transition` and `data-starting-style` / `data-ending-style`.
+ * `@source` resolves against this file, so every app scans the UI component sources.
+ */
+@source './**/*.{ts,tsx}';
+
+/* One-shot feedback for a rejected code, and a wave that travels across the boxes while a code is
+   checked. Each box dips in the first half of the cycle and rests for the second; the component starts
+   each box a quarter of a dip after the one before, so neighbours overlap and the low point rolls
+   across the code. The dip mixes ink into the card's white, a neutral grey; opacity would let the
+   cream page show through and tint it. Tailwind emits them only where they are used. */
+@theme {
+  --animate-otp-reject: otp-reject 360ms cubic-bezier(0.36, 0.07, 0.19, 0.97);
+  --animate-otp-checking: otp-checking 1.4s ease-in-out infinite;
+
+  @keyframes otp-checking {
+    0%,
+    50%,
+    100% {
+      color: var(--color-foreground);
+      background-color: var(--color-card);
+    }
+    25% {
+      color: color-mix(in oklab, var(--color-foreground) 65%, var(--color-card));
+      background-color: color-mix(in oklab, var(--color-foreground) 8%, var(--color-card));
+    }
+  }
+
+  @keyframes otp-reject {
+    0%,
+    100% {
+      translate: 0;
+    }
+    20% {
+      translate: -4px;
+    }
+    40% {
+      translate: 4px;
+    }
+    60% {
+      translate: -3px;
+    }
+    80% {
+      translate: 2px;
+    }
+  }
+}
+
+/* Controls on a phone. Quick repeated taps, such as on a stepper, do not zoom the page (scrolling
+   and pinch-zoom still work), and a long press does not select a button's label. Each element needs
+   it: touch-action does not inherit. */
+@layer base {
+  button,
+  a,
+  [role='button'],
+  [role='switch'] {
+    touch-action: manipulation;
+  }
+  button {
+    -webkit-user-select: none;
+    user-select: none;
+  }
+}

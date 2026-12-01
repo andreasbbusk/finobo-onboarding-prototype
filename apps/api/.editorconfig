@@ -1,0 +1,115 @@
+# C# and MSBuild style for the .NET solution.
+#
+# Scoped to apps/api rather than the repo root: the root has no .editorconfig,
+# and adding a repo-wide one would start competing with Prettier over the
+# TypeScript workspaces. Only C# and MSBuild file globs appear here.
+
+root = true
+
+[*.cs]
+indent_style = space
+indent_size = 4
+end_of_line = lf
+charset = utf-8
+insert_final_newline = true
+trim_trailing_whitespace = true
+
+# Language conventions. Severity matters: Directory.Build.props sets
+# EnforceCodeStyleInBuild + TreatWarningsAsErrors, so anything marked `error`
+# here fails the build, and `suggestion` stays editor-only.
+csharp_using_directive_placement = outside_namespace:error
+csharp_style_namespace_declarations = file_scoped:error
+csharp_prefer_braces = true:suggestion
+csharp_style_var_for_built_in_types = false:suggestion
+csharp_style_var_when_type_is_apparent = true:suggestion
+csharp_style_expression_bodied_methods = when_on_single_line:suggestion
+csharp_style_prefer_primary_constructors = true:suggestion
+
+dotnet_sort_system_directives_first = true
+dotnet_separate_import_directive_groups = false
+dotnet_style_require_accessibility_modifiers = for_non_interface_members:error
+dotnet_style_readonly_field = true:warning
+dotnet_style_prefer_collection_expression = when_types_loosely_match:suggestion
+
+# Namespace follows folder, enforced by the build rather than by review.
+# A file with no namespace declaration (the top-level-statement Program.cs files)
+# reports nothing, so a missing namespace is not caught, only a wrong one.
+# Fix a violation by hand: plain `dotnet format` crashes applying IDE0130's fix.
+# See docs/api/reference/toolchain.md.
+dotnet_style_namespace_match_folder = true
+dotnet_diagnostic.IDE0130.severity = error
+
+# Unused usings and unused private members are cheap to fix and easy to let rot.
+dotnet_diagnostic.IDE0005.severity = error
+dotnet_diagnostic.IDE0051.severity = error
+dotnet_diagnostic.IDE0052.severity = error
+
+# CA2007 wants ConfigureAwait on every await. That rule is for libraries that
+# might run under a captured SynchronizationContext (classic ASP.NET, WinForms).
+# This host has none, so the default await already continues on the thread pool.
+# Keep this at `none` so a later AnalysisLevel bump cannot turn the boilerplate
+# back on. ConfigureAwaitTests is the fence that a leftover call fails.
+dotnet_diagnostic.CA2007.severity = none
+
+# Naming. Rules are matched in file order, so the narrower const /
+# static-readonly rule has to come before the catch-all for private fields:
+# those two are effectively constants and read as PascalCase, while mutable
+# instance state gets the _camelCase prefix that marks it as field access.
+dotnet_naming_rule.private_constants_pascal.symbols = private_constants
+dotnet_naming_rule.private_constants_pascal.style = pascal
+dotnet_naming_rule.private_constants_pascal.severity = warning
+dotnet_naming_symbols.private_constants.applicable_kinds = field
+dotnet_naming_symbols.private_constants.applicable_accessibilities = private
+dotnet_naming_symbols.private_constants.required_modifiers = const
+
+dotnet_naming_rule.private_static_readonly_pascal.symbols = private_static_readonly
+dotnet_naming_rule.private_static_readonly_pascal.style = pascal
+dotnet_naming_rule.private_static_readonly_pascal.severity = warning
+dotnet_naming_symbols.private_static_readonly.applicable_kinds = field
+dotnet_naming_symbols.private_static_readonly.applicable_accessibilities = private
+dotnet_naming_symbols.private_static_readonly.required_modifiers = static,readonly
+
+dotnet_naming_rule.private_fields_underscore_camel.symbols = private_fields
+dotnet_naming_rule.private_fields_underscore_camel.style = underscore_camel
+dotnet_naming_rule.private_fields_underscore_camel.severity = warning
+dotnet_naming_symbols.private_fields.applicable_kinds = field
+dotnet_naming_symbols.private_fields.applicable_accessibilities = private
+
+dotnet_naming_style.pascal.capitalization = pascal_case
+dotnet_naming_style.underscore_camel.required_prefix = _
+dotnet_naming_style.underscore_camel.capitalization = camel_case
+
+[*.{csproj,props,targets,slnx}]
+indent_style = space
+indent_size = 2
+end_of_line = lf
+charset = utf-8
+insert_final_newline = true
+
+[*.{json,slnx}]
+indent_style = space
+indent_size = 2
+
+# The EF Core scaffold output: committed, never hand-edited, re-created by the
+# command in docs/api/reference/data-layer.md ("Re-scaffolding the DbContext").
+# The exemptions are listed one by one because `generated_code = true` trades the
+# analyzer noise for CS8669 (the scaffold emits no #nullable directive).
+#
+# The glob covers every .cs file under Entities/, so a new table needs no list
+# entry; the price is that Entities/ is reserved for scaffold output. A diagnostic
+# not listed below still fails the build, so a re-scaffold cannot widen the rule.
+[src/FinoboPlatform.Infrastructure/Persistence/{PlatformDbContext.cs,Entities/*.cs}]
+# `Property` is a table in this schema and a reserved word in other CLR
+# languages. The table is not being renamed to satisfy a C# analyzer.
+dotnet_diagnostic.CA1716.severity = none
+# The enum/extension arrays in OnModelCreating are built once, at model
+# creation, from constant data.
+dotnet_diagnostic.CA1861.severity = none
+# The scaffold emits a fixed using block per file regardless of what each file
+# ends up needing.
+dotnet_diagnostic.IDE0005.severity = none
+# EF Core ships a diagnostic suppressor for uninitialised DbSet properties and
+# the compiler honours it, so the build is clean — but `dotnet format` reports
+# the raw compiler diagnostic before suppressors run. Scoped here, so a real
+# uninitialised non-nullable member in hand-written code still fails.
+dotnet_diagnostic.CS8618.severity = none

@@ -1,0 +1,129 @@
+name: release-environment
+
+# Releases one environment: main.bicep when it or a file it reads changed since its last deploy, then four
+# published images, API first: migrate, deploy the API, then web and the Entra mail router.
+# release-commit calls it for staging and prod, and release-staging for dev, so every environment releases
+# in the same order.
+
+on:
+  workflow_call:
+    inputs:
+      environment:
+        description: dev, staging or prod.
+        required: true
+        type: string
+      image-tag:
+        description: The tag all four images carry, the released commit's sha.
+        required: true
+        type: string
+      api-digest:
+        description: The finobo/api digest the tag must still name.
+        required: true
+        type: string
+      migrator-digest:
+        description: The finobo/migrator digest the tag must still name.
+        required: true
+        type: string
+      web-digest:
+        description: The finobo/web digest the tag must still name.
+        required: true
+        type: string
+      entra-mail-router-digest:
+        description: The finobo/entra-mail-router digest the tag must still name.
+        required: true
+        type: string
+      staging-sha:
+        description: When set, nothing is released unless this commit is still staging's tip. release-commit's prod release sets it.
+        required: false
+        default: ''
+        type: string
+
+jobs:
+  # A re-run of only this release keeps its commit, and staging may have moved on, so with staging-sha it
+  # fails rather than put an older commit over a newer one. Without it the job does nothing, but it runs:
+  # a skipped job would skip every job after it.
+  newest:
+    runs-on: blacksmith-2vcpu-ubuntu-2404
+    timeout-minutes: 5
+    permissions:
+      contents: read
+    steps:
+      - name: Checkout
+        if: inputs.staging-sha != ''
+        uses: useblacksmith/checkout@75c49b6ed30ce59336e9252425796cfcfac155f8 # v1.8.3
+        with:
+          sparse-checkout: .github/scripts
+          persist-credentials: false
+
+      - name: Is this commit still staging's tip?
+        if: inputs.staging-sha != ''
+        id: tip
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SHA: ${{ inputs.staging-sha }}
+        run: .github/scripts/is-staging-tip.sh
+
+      - name: Stop unless it is
+        if: inputs.staging-sha != '' && steps.tip.outputs.tip != 'true'
+        run: |
+          echo "::error::A newer commit is on staging, so this release would put an older commit over it. Nothing was released; the newer commit's release-staging run releases it."
+          exit 1
+
+  # First, so a queue or firewall rule the new images need exists before they run. It always
+  # succeeds when main.bicep is unchanged, because a skipped job would skip every job after it.
+  infrastructure:
+    needs: newest
+    uses: ./.github/workflows/deploy-infrastructure.yml
+    permissions:
+      id-token: write
+      contents: read
+    with:
+      environment: ${{ inputs.environment }}
+      mode: create
+      only-if-changed: true
+
+  migrate:
+    needs: infrastructure
+    uses: ./.github/workflows/deploy-migrations.yml
+    permissions:
+      id-token: write
+      contents: read
+    with:
+      environment: ${{ inputs.environment }}
+      migrator-image-tag: ${{ inputs.image-tag }}
+      migrator-image-digest: ${{ inputs.migrator-digest }}
+
+  deploy-api:
+    needs: migrate
+    uses: ./.github/workflows/deploy-app.yml
+    permissions:
+      id-token: write
+      contents: read
+    with:
+      environment: ${{ inputs.environment }}
+      image-tag: ${{ inputs.image-tag }}
+      image-digest: ${{ inputs.api-digest }}
+
+  # After the API, so new web code never calls an API that does not have its endpoints yet.
+  deploy-web:
+    needs: deploy-api
+    uses: ./.github/workflows/deploy-app.yml
+    permissions:
+      id-token: write
+      contents: read
+    with:
+      environment: ${{ inputs.environment }}
+      app: web
+      image-tag: ${{ inputs.image-tag }}
+      image-digest: ${{ inputs.web-digest }}
+
+  deploy-entra-mail-router:
+    needs: deploy-api
+    uses: ./.github/workflows/deploy-entra-mail-router.yml
+    permissions:
+      id-token: write
+      contents: read
+    with:
+      environment: ${{ inputs.environment }}
+      image-tag: ${{ inputs.image-tag }}
+      image-digest: ${{ inputs.entra-mail-router-digest }}

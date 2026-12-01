@@ -1,0 +1,8 @@
+{
+  "extends": "@finobo/config-typescript/react-library.json",
+  "compilerOptions": {
+    "rootDir": ".",
+    "noUnusedLocals": false
+  },
+  "include": ["src", ".storybook/*.ts", ".storybook/*.tsx", "vitest.config.ts"]
+}

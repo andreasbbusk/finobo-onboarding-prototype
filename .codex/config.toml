@@ -1,0 +1,14 @@
+[mcp_servers.atlassian]
+url = "https://mcp.atlassian.com/v2/mcp"
+
+# Codex can't rename a variable it forwards (`env` is literal, `env_vars` keeps the
+# name), so sh maps each token onto the one name the HubSpot server reads.
+[mcp_servers.hubspot_sandbox]
+command = "sh"
+args = ["-c", 'PRIVATE_APP_ACCESS_TOKEN="$HUBSPOT_SANDBOX_SERVICE_KEY" exec npx -y @hubspot/mcp-server@0.4.0']
+env_vars = ["HUBSPOT_SANDBOX_SERVICE_KEY"]
+
+[mcp_servers.hubspot_prod]
+command = "sh"
+args = ["-c", 'PRIVATE_APP_ACCESS_TOKEN="$HUBSPOT_PROD_SERVICE_KEY" exec npx -y @hubspot/mcp-server@0.4.0']
+env_vars = ["HUBSPOT_PROD_SERVICE_KEY"]

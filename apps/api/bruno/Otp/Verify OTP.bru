@@ -1,0 +1,92 @@
+meta {
+  name: Verify OTP
+  type: http
+  seq: 2
+}
+
+post {
+  url: {{baseUrl}}/otp/verify
+  body: json
+  auth: none
+}
+
+headers {
+  Content-Type: application/json
+  Cookie: finobo_otp_challenge={{otpChallengeToken}}
+}
+
+body:json {
+  {
+    "code": "{{otpCode}}",
+    "lead": {
+      "contact": {
+        "firstName": "{{userFirstName}}",
+        "lastName": "{{userLastName}}",
+        "email": "{{funnelEmail}}",
+        "consents": [
+          { "consentType": "marketing_information", "granted": true }
+        ]
+      }
+    }
+  }
+}
+
+script:post-response {
+  // Two captures, because this request has two useful outcomes.
+  //
+  // Success: store the proof for every request that takes it, URL-encoded for the reason
+  // Send OTP encodes the challenge — this token carries the number's leading `+`,
+  // and a raw value is refused with 403 rather than being read as forged.
+  //
+  // Wrong code: the API re-signs the same challenge with its original expiry and
+  // returns it as error.details.challengeToken. Rolling it forward here means a
+  // mistyped code costs a retry rather than a fresh send, which matters because the
+  // per-number quota is three codes per five minutes and four per 24 hours.
+  const json = res.getBody();
+  if (json && json.phoneVerifiedToken) {
+    bru.setEnvVar('phoneVerifiedToken', encodeURIComponent(json.phoneVerifiedToken));
+    console.log('Verified. Stored phoneVerifiedToken for the requests that take the proof.');
+  } else if (json && json.error && json.error.details && json.error.details.challengeToken) {
+    bru.setEnvVar('otpChallengeToken', encodeURIComponent(json.error.details.challengeToken));
+    console.warn('Wrong code. Challenge rolled forward — fix otpCode and re-send this request.');
+  } else {
+    console.warn('No proof and no refreshed challenge: the challenge itself was missing or expired.');
+  }
+}
+
+docs {
+  The challenge is not in the body: it arrives as the `finobo_otp_challenge`
+  cookie, which the web tier forwards from the send response. **Send OTP** stores it
+  in `otpChallengeToken` for you, URL-encoded; nothing here needs pasting.
+
+  The code does: put the four digits the API logged into the `otpCode` environment
+  variable. It is a variable rather than a literal in this body so that trying a
+  code does not leave a diff in the collection.
+
+  A missing, forged, expired or wrong code all answer the same 400 and the same
+  message, so a caller cannot learn which numbers have a code outstanding. The
+  wrong-code case additionally carries `error.details.challengeToken` — the same
+  challenge, re-signed, with its original expiry — so the client can let the user
+  try again without spending a send. The post-response script above rolls it back into
+  `otpChallengeToken`, so a mistyped code costs one retry and not a fresh send.
+
+  Five wrong codes per number in five minutes close the lock: 429 `too_many_requests`,
+  "Too many incorrect attempts." Ten close it until 24 hours after the first of them:
+  429 `daily_limit_reached`, even with the right code, and **Send OTP** sends no new
+  code until then. A correct code clears both counts. Per client IP the outer bound is 30 requests
+  per 15 minutes.
+
+  `lead` is optional and carries `contact` plus `attribution`, whose keys are the five
+  `utm*` parameters, `gclid`, `fbclid`, `ttclid`, `hutk`, `npPartnershipAttr` (the
+  `fnb_np_attr` cookie), the tracking cookies `ga`, `gaSession`, `fbp`, `fbc`, `gclAu`,
+  `ttp` and `liFatId`, and `landingPage`. All are optional strings with v4's caps, listed
+  in **Onboarding / Submit lead**. Its address is not checked against the plus-address rule:
+  **Onboarding / Create account** refuses it. Verify sends no PostHog event:
+  `onboarding_lead_submitted_initial` fires on **Onboarding / Submit lead**, when HubSpot
+  gets the lead. When `lead.contact.consents` grant `marketing_information`, as this example does, the
+  number from the challenge, never `lead.contact.phone`, is also queued for HubSpot under
+  `lead.contact.email`. The response is the same either way.
+
+  Needs the proof secret configured, for the reason **Send OTP** does — it mints the
+  phone-verified proof through the same codec.
+}

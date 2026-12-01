@@ -1,0 +1,10 @@
+{
+  "extends": "@finobo/config-typescript/react-library.json",
+  "compilerOptions": {
+    "module": "preserve",
+    "rootDir": "src",
+    "types": ["vitest/globals", "@testing-library/jest-dom"]
+  },
+  "include": ["src"],
+  "exclude": ["node_modules"]
+}

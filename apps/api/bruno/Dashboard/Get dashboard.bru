@@ -1,0 +1,28 @@
+meta {
+  name: Get dashboard
+  type: http
+  seq: 1
+}
+
+get {
+  url: {{baseUrl}}/dashboard
+  body: none
+  auth: inherit
+}
+
+docs {
+  The landing page's figures, all of them the caller's own rows. Needs a bearer token
+  and nothing else; a confirmed phone is not required. It also needs a database — every
+  one of its three reads runs as the signed-in caller, under RLS.
+
+  Four stats, each null where its source is absent: `total_debt` (the sum of the
+  caller's live `remaining_debt`), `avg_interest_rate` (weighted by debt, so a small
+  dear loan cannot pull it), `property_value` (the newest `property_value` row) and
+  `ltv` (debt over that valuation, null when there is no positive valuation). Plus the
+  per-loan breakdown, the goals, and the whole `property_value` append log as the
+  trend series — a customer fresh out of onboarding has exactly one point in it.
+
+  **Numbers, not formatted strings.** Nothing here carries a `kr.` or a `%`.
+  A caller with a person row and nothing recorded gets a well-formed 200 with empty
+  arrays and four nulls; a caller with no `platform.person` row at all gets a 404.
+}

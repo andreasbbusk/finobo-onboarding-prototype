@@ -1,0 +1,8 @@
+{
+  "principal": 2450000,
+  "property": {
+    "value": 4000000
+  },
+  "loan_variants": ["FKort", "F1", "F3", "F5"],
+  "interest_only_terms": 10
+}

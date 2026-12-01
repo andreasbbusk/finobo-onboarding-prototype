@@ -1,0 +1,31 @@
+{
+  "$schema": "https://turbo.build/schema.json",
+  "extends": ["//"],
+  "tasks": {
+    "build": {
+      "dependsOn": ["$TURBO_EXTENDS$", "@finobo/brand#sync-brand"],
+      "inputs": ["$TURBO_EXTENDS$", "$TURBO_ROOT$/apps/api/pii-redaction.json"],
+      "outputs": [".output/**"],
+      "env": [
+        "$TURBO_EXTENDS$",
+        "API_URL",
+        "WEB_APP_URL",
+        "TRUSTED_PROXY_SECRET",
+        "ONBOARDING_PROOF_SECRET",
+        "VITE_SENTRY_DSN",
+        "VITE_SENTRY_RELEASE",
+        "VITE_POSTHOG_PROJECT_TOKEN",
+        "VITE_POSTHOG_HOST",
+        "SENTRY_ORG",
+        "SENTRY_PROJECT"
+      ],
+      "passThroughEnv": ["$TURBO_EXTENDS$", "SENTRY_AUTH_TOKEN"]
+    },
+    "typecheck": {
+      "inputs": ["$TURBO_EXTENDS$", "$TURBO_ROOT$/apps/api/pii-redaction.json"]
+    },
+    "test": {
+      "inputs": ["$TURBO_DEFAULT$", "$TURBO_ROOT$/apps/api/pii-redaction.json"]
+    }
+  }
+}

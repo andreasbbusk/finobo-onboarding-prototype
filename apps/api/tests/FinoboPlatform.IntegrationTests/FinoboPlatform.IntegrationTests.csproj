@@ -1,0 +1,45 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <RootNamespace>FinoboPlatform.IntegrationTests</RootNamespace>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.AspNetCore.Mvc.Testing" />
+    <PackageReference Include="Testcontainers" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="../../src/FinoboPlatform.Api/FinoboPlatform.Api.csproj" />
+    <ProjectReference Include="../../src/FinoboPlatform.Infrastructure/FinoboPlatform.Infrastructure.csproj" />
+    <!-- The harness applies the schema through the runner rather than through a copy of it. -->
+    <ProjectReference Include="../../tools/FinoboPlatform.Migrator/FinoboPlatform.Migrator.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- The spec examples, their figures and the test market and zones, compiled from the unit tests' copy so the suites cannot drift apart. -->
+    <Compile Include="../FinoboPlatform.UnitTests/Support/Examples/SpecExampleFigures.cs" Link="Harness/SpecExampleFigures.cs" />
+    <Compile Include="../FinoboPlatform.UnitTests/Support/Examples/SpecExample.cs" Link="Harness/SpecExample.cs" />
+    <Compile Include="../FinoboPlatform.UnitTests/Support/Doubles/TestMarkets.cs" Link="Harness/TestMarkets.cs" />
+    <Compile Include="../FinoboPlatform.UnitTests/Support/Doubles/TestZones.cs" Link="Harness/TestZones.cs" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- M1's recorded rate quotes and their reader, from the unit tests' copies so both suites replay one recording. -->
+    <Compile Include="../FinoboPlatform.UnitTests/Support/Doubles/RecordedRateQuotes.cs" Link="Harness/RecordedRateQuotes.cs" />
+    <Compile Include="../FinoboPlatform.UnitTests/Support/Doubles/RecordedResponses.cs" Link="Harness/RecordedResponses.cs" />
+    <EmbeddedResource Include="../FinoboPlatform.UnitTests/Modules/Calculators/Refinancing/RaadtilboligRates/rates-*-m1.json" LogicalName="RaadtilboligRates/%(Filename)%(Extension)" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- The contract tests' stand-ins for Sentry, its OTLP endpoint and a loopback server, so the trace tests share them. -->
+    <Compile Include="../FinoboPlatform.ContractTests/Support/Doubles/CapturedOtlpRequest.cs" Link="Harness/CapturedOtlpRequest.cs" />
+    <Compile Include="../FinoboPlatform.ContractTests/Support/Doubles/CapturingOtlpHandler.cs" Link="Harness/CapturingOtlpHandler.cs" />
+    <Compile Include="../FinoboPlatform.ContractTests/Support/Doubles/CapturingSentryTransport.cs" Link="Harness/CapturingSentryTransport.cs" />
+    <Compile Include="../FinoboPlatform.ContractTests/Support/Doubles/ExportedLog.cs" Link="Harness/ExportedLog.cs" />
+    <Compile Include="../FinoboPlatform.ContractTests/Support/Doubles/ExportedSpan.cs" Link="Harness/ExportedSpan.cs" />
+    <Compile Include="../FinoboPlatform.ContractTests/Support/Doubles/LoopbackServer.cs" Link="Harness/LoopbackServer.cs" />
+    <Compile Include="../FinoboPlatform.ContractTests/Support/Doubles/OtlpReader.cs" Link="Harness/OtlpReader.cs" />
+  </ItemGroup>
+
+</Project>

@@ -1,0 +1,11 @@
+P:System.DateTime.Now;A calculation is a pure function of its inputs: pass the date in.
+P:System.DateTime.UtcNow;A calculation is a pure function of its inputs: pass the date in.
+P:System.DateTime.Today;A calculation is a pure function of its inputs: pass the date in.
+P:System.DateTimeOffset.Now;A calculation is a pure function of its inputs: pass the date in.
+P:System.DateTimeOffset.UtcNow;A calculation is a pure function of its inputs: pass the date in.
+T:System.TimeProvider;A calculation is a pure function of its inputs: pass the date in.
+T:System.Random;A calculation must give the same figures for the same inputs.
+M:System.Guid.NewGuid;A calculation must give the same figures for the same inputs.
+T:System.Environment;A calculation must not depend on the machine it runs on.
+N:System.IO;The engine does no I/O; its callers supply every input.
+N:System.Net;The engine does no I/O; its callers supply every input.

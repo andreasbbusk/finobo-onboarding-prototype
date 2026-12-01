@@ -1,0 +1,7 @@
+# git skill §8: work lands on staging through a pull request only.
+if [ "$(git symbolic-ref --short -q HEAD)" = staging ]; then
+  echo "pre-commit: never commit directly on staging (git skill §8). Branch first:" >&2
+  echo "  git switch -c <type>/PLAT-<n>-<short-kebab-summary>" >&2
+  exit 1
+fi
+pnpm lint-staged

@@ -1,0 +1,53 @@
+{
+  "property": null,
+  "property_candidates": [
+    {
+      "property_type": "housing_cooperative",
+      "scope": "property",
+      "address": "Kildevej 7, 5000 Odense C",
+      "address_slug": "kildevej-7-5000-odense-c",
+      "point": {
+        "x": 10.39,
+        "y": 55.4
+      },
+      "postal_code": "5000",
+      "city": "Odense C",
+      "property_id": 100054321,
+      "address_slug_prefix": "kil",
+      "weighted_area": 1840.0,
+      "building_construction_year": 1958.0,
+      "latest_valuation_year": 2022,
+      "latest_property_valuation": 21500000.0
+    },
+    {
+      "property_type": "housing_cooperative",
+      "scope": "unit",
+      "address": "Kildevej 7, 2. tv, 5000 Odense C",
+      "address_slug": "kildevej-7-2-tv-5000-odense-c",
+      "point": {
+        "x": 10.39,
+        "y": 55.4
+      },
+      "postal_code": "5000",
+      "city": "Odense C",
+      "property_id": null,
+      "parent_property_id": 100054321,
+      "address_slug_prefix": "kil",
+      "floor_designation": "2",
+      "door_designation": "tv",
+      "weighted_area": 68.0,
+      "building_construction_year": 1958.0
+    }
+  ],
+  "address_link_status": "unresolved",
+  "selected_registry_uuid": null,
+  "registry_objects": [
+    {
+      "registry_uuid": "00000000-0000-4000-8000-000000000006",
+      "registry_kind": "cooperative",
+      "property_id": null,
+      "registrations": [],
+      "loans": []
+    }
+  ]
+}

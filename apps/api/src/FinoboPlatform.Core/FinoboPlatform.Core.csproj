@@ -1,0 +1,32 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!--
+    Domain, application services and port interfaces. No I/O, no host, no
+    persistence — those arrive through interfaces this project owns and
+    Infrastructure implements. Enforced by Directory.Build.targets.
+  -->
+  <PropertyGroup>
+    <RootNamespace>FinoboPlatform.Core</RootNamespace>
+    <MustNotReference>Microsoft.AspNetCore;Microsoft.EntityFrameworkCore;Npgsql</MustNotReference>
+  </PropertyGroup>
+
+  <!--
+    Core's only package reference: IdentityFailureClassifier logs from here, because it has
+    already reduced a failure to the operation, the status and the provider's code, with
+    nothing wider in reach. Abstractions-only, so any host can supply ILogger and this costs
+    Core nothing in host-agnosticism.
+  -->
+  <ItemGroup>
+    <PackageReference Include="Microsoft.Extensions.Logging.Abstractions" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="../FinoboPlatform.Calculator/FinoboPlatform.Calculator.csproj" />
+  </ItemGroup>
+
+  <!-- Mail copy lives in HTML files, never in C# strings; see EmailTemplate. -->
+  <ItemGroup>
+    <EmbeddedResource Include="Email/Templates/*.html" LogicalName="EmailTemplates/%(Filename)" />
+  </ItemGroup>
+
+</Project>

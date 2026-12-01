@@ -1,0 +1,8 @@
+.env.local
+.output
+dist
+.vinxi
+.nitro
+
+public/icon.svg
+public/favicon.ico

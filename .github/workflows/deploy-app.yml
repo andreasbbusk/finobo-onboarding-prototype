@@ -1,0 +1,156 @@
+name: deploy-app
+
+# Deploys bicep/api.bicep or bicep/web.bicep (one container app) to an existing environment.
+# Pins the image by digest. Called by release-environment (staging, dev and prod), rollback and
+# preview-deploy.
+
+on:
+  workflow_call:
+    inputs:
+      environment:
+        description: dev, staging or prod.
+        required: true
+        type: string
+      app:
+        description: api or web. Picks bicep/<app>.bicep and the image finobo/<app>.
+        required: false
+        default: api
+        type: string
+      image-tag:
+        description: An existing registry tag. Resolved to a digest before deploy.
+        required: true
+        type: string
+      image-digest:
+        description: The digest (`sha256:…`) publish-image.yml emitted for that tag, or rollback resolved from it. The tag must still name it.
+        required: true
+        type: string
+      pull-request:
+        description: A pull request number deploys that pull request's preview beside dev's own app. Empty deploys the environment's own.
+        required: false
+        default: ''
+        type: string
+      own-database:
+        description: A preview API only. True connects it to its own database, false to dev's `platform`.
+        required: false
+        default: false
+        type: boolean
+      own-api:
+        description: A preview web app only. True points it at the pull request's own API, false at dev's.
+        required: false
+        default: false
+        type: boolean
+    outputs:
+      health-url:
+        description: The released app's health endpoint, as Bicep reported it.
+        value: ${{ jobs.deploy.outputs.health-url }}
+
+jobs:
+  deploy:
+    name: release ${{ inputs.app }} to ${{ inputs.environment }}
+    runs-on: blacksmith-2vcpu-ubuntu-2404
+    # A first bind waits for the managed certificate, which az's own warning puts at up to 20 minutes.
+    timeout-minutes: 45
+
+    # Required: OIDC subject is environment:<name>.
+    environment: ${{ inputs.environment }}
+
+    permissions:
+      id-token: write
+      contents: read
+
+    env:
+      AZURE_EXTENSION_USE_DYNAMIC_INSTALL: yes_without_prompt
+      RESOURCE_GROUP: rg-${{ inputs.environment }}-platform
+
+    outputs:
+      health-url: ${{ steps.deployment.outputs.health-url }}
+
+    steps:
+      - name: Checkout
+        uses: useblacksmith/checkout@75c49b6ed30ce59336e9252425796cfcfac155f8 # v1.8.3
+
+      - name: Check Azure OIDC variables
+        env:
+          AZURE_CLIENT_ID: ${{ vars.AZURE_CLIENT_ID }}
+          AZURE_TENANT_ID: ${{ vars.AZURE_TENANT_ID }}
+          AZURE_SUBSCRIPTION_ID: ${{ vars.AZURE_SUBSCRIPTION_ID }}
+          AZURE_CONTAINER_REGISTRY: ${{ vars.AZURE_CONTAINER_REGISTRY }}
+          GITHUB_ENVIRONMENT: ${{ inputs.environment }}
+        run: .github/scripts/check-azure-oidc-variables.sh
+
+      - name: Log in to Azure
+        uses: azure/login@a641126d1b8aa4d1fa005f4f92df94a3a4c4c906 # v3.1.0
+        with:
+          client-id: ${{ vars.AZURE_CLIENT_ID }}
+          tenant-id: ${{ vars.AZURE_TENANT_ID }}
+          subscription-id: ${{ vars.AZURE_SUBSCRIPTION_ID }}
+
+      - name: Resolve the tag to a manifest
+        id: image
+        env:
+          REGISTRY: ${{ vars.AZURE_CONTAINER_REGISTRY }}
+          IMAGE_NAME: finobo/${{ inputs.app }}
+          IMAGE_TAG: ${{ inputs.image-tag }}
+          EXPECTED_DIGEST: ${{ inputs.image-digest }}
+          FAILURE_HINT: publish-image.yml pushes this tag.
+        run: .github/scripts/resolve-image-digest.sh
+
+      - name: Read the hostnames already bound to a certificate
+        id: bound
+        run: .github/scripts/read-certificate-bound-hostnames.sh
+
+      - name: Deploy the container app
+        id: deployment
+        env:
+          ENVIRONMENT_NAME: ${{ inputs.environment }}
+          APP: ${{ inputs.app }}
+          IMAGE_TAG: ${{ inputs.image-tag }}
+          IMAGE_DIGEST: ${{ steps.image.outputs.digest }}
+          BOUND_HOSTNAMES: ${{ steps.bound.outputs.hostnames }}
+          DEPLOYMENT_NAME: ${{ inputs.app }}-${{ github.run_id }}-${{ github.run_attempt }}
+          PULL_REQUEST: ${{ inputs.pull-request }}
+          OWN_DATABASE: ${{ inputs.own-database }}
+          OWN_API: ${{ inputs.own-api }}
+        run: |
+          set -euo pipefail
+          preview=()
+          if [ -n "$PULL_REQUEST" ]; then
+            # Each template declares only its own, so it gets only its own.
+            case $APP in
+              api) preview=(pullRequestNumber="$PULL_REQUEST" ownDatabase="$OWN_DATABASE") ;;
+              web) preview=(pullRequestNumber="$PULL_REQUEST" ownApi="$OWN_API") ;;
+            esac
+          fi
+          outputs=$(az deployment group create \
+            --resource-group "$RESOURCE_GROUP" \
+            --template-file "bicep/$APP.bicep" \
+            --parameters environmentName="$ENVIRONMENT_NAME" \
+                         containerImageTag="$IMAGE_TAG" \
+                         containerImageDigest="$IMAGE_DIGEST" \
+                         certificateBoundHostnames="$BOUND_HOSTNAMES" \
+                         "${preview[@]}" \
+            --name "$DEPLOYMENT_NAME" \
+            --query properties.outputs \
+            --output json)
+          echo "health-url=$(echo "$outputs" | jq -r '.healthUrl.value')" >> "$GITHUB_OUTPUT"
+          echo "container-app=$(echo "$outputs" | jq -r '.containerAppName.value')" >> "$GITHUB_OUTPUT"
+
+      # ARM success is not traffic. In single-revision mode a failed revision leaves
+      # the previous one serving the same hostname, so /health would still be 200.
+      - name: Verify the new revision is the one serving
+        env:
+          APP: ${{ steps.deployment.outputs.container-app }}
+          DIGEST: ${{ steps.image.outputs.digest }}
+        run: .github/scripts/verify-revision-serving.sh
+
+      - name: Summarise
+        run: |
+          {
+            echo "### ${{ inputs.app }} in ${{ inputs.environment }}"
+            echo
+            echo "| | |"
+            echo "| --- | --- |"
+            echo "| image tag | \`${{ inputs.image-tag }}\` |"
+            echo "| manifest | \`${{ steps.image.outputs.digest }}\` |"
+            echo "| health | ${{ steps.deployment.outputs.health-url }} |"
+          } >> "$GITHUB_STEP_SUMMARY"

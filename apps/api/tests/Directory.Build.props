@@ -1,0 +1,24 @@
+<Project>
+
+  <!-- MSBuild stops at the nearest Directory.Build.props, so pull in the
+       solution-wide one explicitly before adding the test-only settings. -->
+  <Import Project="$([MSBuild]::GetPathOfFileAbove('Directory.Build.props', '$(MSBuildThisFileDirectory)../'))" />
+
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <IsTestProject>true</IsTestProject>
+
+    <!--
+      CA1707 bans underscores in member names. That is a rule about public API
+      surface; in tests, Method_states_the_expectation reads as a sentence in the
+      runner output and is the established C# test convention.
+    -->
+    <NoWarn>$(NoWarn);CA1707</NoWarn>
+  </PropertyGroup>
+
+  <!-- The one package every test project needs; keep it in one place. -->
+  <ItemGroup>
+    <PackageReference Include="xunit.v3" />
+  </ItemGroup>
+
+</Project>

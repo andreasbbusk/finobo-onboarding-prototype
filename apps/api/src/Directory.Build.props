@@ -1,0 +1,25 @@
+<Project>
+
+  <!-- MSBuild stops at the nearest Directory.Build.props, so pull in the
+       solution-wide one explicitly before adding the src-only settings. -->
+  <Import Project="$([MSBuild]::GetPathOfFileAbove('Directory.Build.props', '$(MSBuildThisFileDirectory)../'))" />
+
+  <!--
+    `console.*` is banned in app source (the `error-handling` skill); System.Console
+    is the C# equivalent, and this is what enforces it. Console output bypasses the
+    JSON console formatter, so it is unstructured in Log Analytics, and it bypasses
+    every redaction the logging pipeline applies — a PII leak path in a codebase
+    handling Danish KYC data.
+
+    Scoped to src/ deliberately: test projects print freely, and a banned-API list
+    that fires in tests would be worked around rather than obeyed.
+  -->
+  <ItemGroup>
+    <PackageReference Include="Microsoft.CodeAnalysis.BannedApiAnalyzers">
+      <PrivateAssets>all</PrivateAssets>
+      <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
+    </PackageReference>
+    <AdditionalFiles Include="$(MSBuildThisFileDirectory)BannedSymbols.txt" />
+  </ItemGroup>
+
+</Project>

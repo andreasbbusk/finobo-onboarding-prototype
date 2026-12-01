@@ -1,0 +1,62 @@
+meta {
+  name: Refresh session
+  type: http
+  seq: 7
+}
+
+post {
+  url: {{baseUrl}}/auth/refresh
+  body: json
+  auth: none
+}
+
+headers {
+  Content-Type: application/json
+}
+
+body:json {
+  {
+    "refreshToken": "{{refreshToken}}"
+  }
+}
+
+script:post-response {
+  // Login's capture. Storing the replacement pair keeps {{accessToken}} usable for the
+  // authed requests. The refresh token returned differs from the one presented; whether
+  // the presented one still works is unmeasured here (see the docs block).
+  const json = res.getBody();
+  if (json && json.session) {
+    bru.setEnvVar('accessToken', json.session.accessToken);
+    bru.setEnvVar('refreshToken', json.session.refreshToken);
+    console.log('Stored the replacement accessToken + refreshToken');
+  } else {
+    // A leftover pair would make later inherit-auth requests run as the previous
+    // account. Drop both when refresh did not return a session.
+    bru.setEnvVar('accessToken', '');
+    bru.setEnvVar('refreshToken', '');
+    console.warn('Refresh response did not contain a session');
+  }
+}
+
+docs {
+  **Not rate limited**, the one unauthenticated `/auth` route without a policy. The reason
+  once given for that, a caller that forwarded no client IP, no longer holds: the web
+  refreshes through the same transport as every other call, and that transport forwards
+  the client IP. The opaque refresh token is its own credential.
+
+  It returns a replacement pair, and the post-response script stores both — the fresh
+  `accessToken` is what the authed requests need. **A refresh returns a different
+  refresh token:** `A_refresh_rotates_the_token_it_was_given` measures live that the
+  token coming back differs from the one presented. Microsoft documents that the
+  presented one is not revoked on use; that is not measured here, so do not rely on a
+  replay of it either answering 200 or failing.
+
+  **Auth / Sign out all** revokes it, measured live by
+  `Signing_out_all_revokes_the_refresh_token_the_session_carried`.
+
+  A refused credential is a flat `401 unauthorized` / "Invalid or expired session".
+  A provider outage is **not** folded into that: refresh escalates a 5xx as a `502`
+  and a rate limit as a `429`, the same way Login does. The web app calls this on any
+  request whose access token is missing or about to expire, so an outage arriving as a
+  401 would sign every customer out silently instead of reporting itself.
+}

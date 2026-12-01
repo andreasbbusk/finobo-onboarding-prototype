@@ -1,0 +1,88 @@
+meta {
+  name: Book meeting
+  type: http
+  seq: 2
+}
+
+post {
+  url: {{baseUrl}}/meetings/book
+  body: json
+  auth: none
+}
+
+headers {
+  Content-Type: application/json
+  Cookie: finobo_phone_verified={{phoneVerifiedToken}}
+  x-finobo-posthog-distinct-id: bruno-posthog-id
+  x-finobo-posthog-session-id: bruno-session
+}
+
+body:json {
+  {
+    "firstName": "{{userFirstName}}",
+    "lastName": "{{userLastName}}",
+    "email": "{{funnelEmail}}",
+    "startsAt": "{{meetingStartsAt}}",
+    "consents": [
+      { "consentType": "marketing_information", "granted": true }
+    ]
+  }
+}
+
+docs {
+  Books one of the times **Get slots** answered. Needs the phone-verified proof cookie,
+  the same one **Accept economic check** takes: **Otp / Verify OTP** stores it in
+  `phoneVerifiedToken`, and without it the answer is **403**. The booking's phone is the
+  number the proof verified; the email in the body identifies the person in HubSpot. Run
+  **Get slots** first; it stores `meetingStartsAt`.
+
+  Every field but `placement` is required. `email` is at
+  most 100 characters, and `startsAt` is a slot's `startsAt` exactly as **Get slots**
+  returned it. `consents` is one to ten decisions as on **Submit lead**, and must grant
+  `marketing_information` and refuse it nowhere: without that the answer is **400** `bad_request` and nothing is
+  booked or queued.
+  The `x-finobo-posthog-distinct-id` header is the browser's PostHog id, forwarded only with
+  statistics consent, so a failed booking can be told apart in the funnel.
+  `x-finobo-posthog-session-id`, under the same consent, becomes the event's `$session_id`,
+  so it attaches to the browser's session and replay. An id over 200 characters is dropped.
+
+  **200** when the person has a meeting afterwards, with `outcome`, `startsAt`, `endsAt`
+  and `consultant`. `outcome` is `booked` when this request booked it, or `already_booked` when
+  the person already had a meeting at this start, which is returned instead. `consultant` is
+  `{ firstName, photo }` of the customer consultant, from their row in the consultant table.
+  Where there is no row, it has no first name or it cannot be read, a `booked` meeting
+  answers the first name Graph listed and `photo: null`, and an `already_booked` one
+  answers `null`; the meeting is booked either way. `photo` is a data URI of the consultant's photo, or `null`. Every other outcome is
+  an error envelope:
+
+  - **409** `in_progress`: an earlier booking for the same person is still running.
+    Retry later.
+  - **409** `conflict`: the person has a meeting at an overlapping time, or one left
+    unconfirmed there that may exist, or no consultant is free at that time, or the start
+    is one **Get slots** would not offer. Pick another from **Get slots**.
+  - **504** `not_confirmed`: Graph never confirmed the meeting, so it may or may not
+    exist. For as long as the unconfirmed attempt is kept (at least 30 days), a retry at
+    the same or an overlapping time answers **409** `conflict`: pick another from
+    **Get slots**.
+  - **502** `bad_gateway`: the consultants' calendars could not be read, Graph refused
+    the meeting (a 403 is a mailbox outside the Exchange scope), or the API's Graph identity
+    got no token, or the consultant's mailbox got no free slot before the deadline, so the
+    meeting was never sent; nothing was booked.
+
+  Where the environment's consultant group is configured, a `booked` meeting lands in the
+  consultant's Outlook calendar with the customer's name in the subject and their phone in
+  the body, and no attendee: nothing mails the customer yet (PLAT-789). Delete the test
+  meeting from that calendar afterwards. Elsewhere, as locally, a stub books nothing: it
+  answers `booked` with Dennis, or with Louise where Dennis is taken at that time, and
+  `conflict` once both are. A 200 queues the self-booking for HubSpot.
+  A start on a day in `platform.meeting_closed_day`, or outside every consultant's dates
+  in `platform.finobo_consultant`, answers `conflict` with the stub too, and a failed read
+  of either table answers 500.
+  Each attempt is logged in `platform.meeting_booking`, and a deployed API does not
+  start without the vault secret `Meetings--EmailKeySecret`. A person may book several
+  meetings, but a second request for the same email at an overlapping time answers
+  `already_booked`, `conflict` or `in_progress` instead of booking again.
+
+  Per verified number, 5 requests per hour, and per client IP 50 per hour -> 429
+  `too_many_requests`. Every request with a live proof counts, a 400 or 409 included.
+}

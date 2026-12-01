@@ -1,0 +1,25 @@
+T:System.Console;Use ILogger. Console output is unstructured and unredacted — see apps/api/AGENTS.md and the error-handling skill.
+P:System.Threading.Tasks.Task`1.Result;Blocks a thread and can deadlock. Await it — see the code-principles-csharp skill.
+M:System.Threading.Tasks.Task.Wait;Blocks a thread and can deadlock. Await it — see the code-principles-csharp skill.
+M:System.Threading.Tasks.Task.Wait(System.Int32);Blocks a thread and can deadlock. Await it — see the code-principles-csharp skill.
+M:System.Threading.Tasks.Task.Wait(System.TimeSpan);Blocks a thread and can deadlock. Await it — see the code-principles-csharp skill.
+M:System.Threading.Tasks.Task.Wait(System.Threading.CancellationToken);Blocks a thread and can deadlock. Await it — see the code-principles-csharp skill.
+M:System.Threading.Tasks.Task.Wait(System.Int32,System.Threading.CancellationToken);Blocks a thread and can deadlock. Await it — see the code-principles-csharp skill.
+M:System.Threading.Tasks.Task.Wait(System.TimeSpan,System.Threading.CancellationToken);Blocks a thread and can deadlock. Await it — see the code-principles-csharp skill.
+M:System.Runtime.CompilerServices.TaskAwaiter.GetResult;Blocks a thread and can deadlock. Await it — see the code-principles-csharp skill.
+M:System.Runtime.CompilerServices.TaskAwaiter`1.GetResult;Blocks a thread and can deadlock. Await it — see the code-principles-csharp skill.
+P:System.Threading.Tasks.ValueTask`1.Result;Blocks a thread and can deadlock. Await it — see the code-principles-csharp skill.
+M:System.Runtime.CompilerServices.ValueTaskAwaiter.GetResult;Blocks a thread and can deadlock. Await it — see the code-principles-csharp skill.
+M:System.Runtime.CompilerServices.ValueTaskAwaiter`1.GetResult;Blocks a thread and can deadlock. Await it — see the code-principles-csharp skill.
+M:System.Threading.Tasks.Task.WaitAll(System.Threading.Tasks.Task[]);Blocks a thread and can deadlock. Await Task.WhenAll — see the code-principles-csharp skill.
+M:System.Threading.Tasks.Task.WaitAll(System.Threading.Tasks.Task[],System.Int32);Blocks a thread and can deadlock. Await Task.WhenAll — see the code-principles-csharp skill.
+M:System.Threading.Tasks.Task.WaitAll(System.Threading.Tasks.Task[],System.TimeSpan);Blocks a thread and can deadlock. Await Task.WhenAll — see the code-principles-csharp skill.
+M:System.Threading.Tasks.Task.WaitAll(System.Threading.Tasks.Task[],System.Threading.CancellationToken);Blocks a thread and can deadlock. Await Task.WhenAll — see the code-principles-csharp skill.
+M:System.Threading.Tasks.Task.WaitAll(System.Threading.Tasks.Task[],System.Int32,System.Threading.CancellationToken);Blocks a thread and can deadlock. Await Task.WhenAll — see the code-principles-csharp skill.
+M:System.Threading.Tasks.Task.WaitAll(System.ReadOnlySpan{System.Threading.Tasks.Task});Blocks a thread and can deadlock. Await Task.WhenAll — see the code-principles-csharp skill.
+M:System.Threading.Tasks.Task.WaitAll(System.Collections.Generic.IEnumerable{System.Threading.Tasks.Task},System.Threading.CancellationToken);Blocks a thread and can deadlock. Await Task.WhenAll — see the code-principles-csharp skill.
+M:System.Threading.Tasks.Task.WaitAny(System.Threading.Tasks.Task[]);Blocks a thread and can deadlock. Await Task.WhenAny — see the code-principles-csharp skill.
+M:System.Threading.Tasks.Task.WaitAny(System.Threading.Tasks.Task[],System.Int32);Blocks a thread and can deadlock. Await Task.WhenAny — see the code-principles-csharp skill.
+M:System.Threading.Tasks.Task.WaitAny(System.Threading.Tasks.Task[],System.TimeSpan);Blocks a thread and can deadlock. Await Task.WhenAny — see the code-principles-csharp skill.
+M:System.Threading.Tasks.Task.WaitAny(System.Threading.Tasks.Task[],System.Threading.CancellationToken);Blocks a thread and can deadlock. Await Task.WhenAny — see the code-principles-csharp skill.
+M:System.Threading.Tasks.Task.WaitAny(System.Threading.Tasks.Task[],System.Int32,System.Threading.CancellationToken);Blocks a thread and can deadlock. Await Task.WhenAny — see the code-principles-csharp skill.

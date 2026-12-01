@@ -1,0 +1,5 @@
+# Font files and brand-fonts.css here are synced from @finobo/brand by
+# `sync-brand` — never edit or commit them. This .gitignore is the only tracked
+# file in this directory.
+*
+!.gitignore

@@ -1,0 +1,72 @@
+meta {
+  name: Refinancing calculator
+  type: http
+  seq: 1
+}
+
+post {
+  url: {{baseUrl}}/calculators/refinancing
+  body: json
+  auth: inherit
+}
+
+headers {
+  Content-Type: application/json
+}
+
+body:json {
+  {
+    "propertyValue": 3500000,
+    "valueSource": "avm",
+    "zipCode": 2300,
+    "loans": [
+      {
+        "category": "realkredit",
+        "remainingDebt": 1800000,
+        "interestRate": 4.5,
+        "remainingTermYears": 25,
+        "rateType": "variabel",
+        "repayment": "afdrag",
+        "variableSubtype": "F5"
+      },
+      {
+        "category": "car",
+        "remainingDebt": 150000,
+        "interestRate": 7.9,
+        "monthlyPayment": 3000
+      }
+    ]
+  }
+}
+
+docs {
+  The signed-in calculator. **200** with the figures, the loan counts and `persisted`.
+
+  **The body of Onboarding / Calculate refinancing without its `email`, `consents` and
+  `property`**, with the same rules, because both routes share one base request type. The
+  postcode is a top-level `zipCode` here, 1000 to 9999, since there is no `property`. The whole
+  case is sent, and nothing stored is read to calculate it. A recalculate screen prefills the
+  form from the customer's stored data, and whatever the customer changes before calculating
+  is what is calculated. See **Onboarding / Calculate refinancing** for what each field takes,
+  each loan kind's fields included; anything outside those rules is a **400** `bad_request`.
+  The car loan states its `monthlyPayment` and no term, and the run prices it at that payment.
+
+  Behind a session alone. A request with no bearer token is **401**, before the body is
+  read. An account with no `platform.person` row is **404** `not_found`, "Person not
+  found - start an onboarding session first". A refused person lookup is **500**
+  `internal_error`, and nothing Postgres said reaches the answer.
+
+  Per signed-in account, 20 requests per 15 minutes -> 429. That is the
+  `refinancingCalculator` policy, counted per account rather than per IP, because a call can
+  cost one Raadtilbolig rate request when live rates are on.
+
+  `persisted` is a report, not a formality. The run is stored for the person under the
+  `refinancing` key: its audit, which records each loan without an id because the sent loans
+  have no `platform.loan` row, and its figures. The write is atomic, and a refused write
+  is a **200 with `persisted: false`** (PLAT-172) plus a Sentry Issue: the figures are
+  right, just not stored. The loan counts are never stored. No route serves a stored run
+  back. `GET /onboarding/result` serves only the run onboarding stored.
+
+  Needs a database: the person read runs in the caller's own RLS scope, and the
+  `create_calculator_run` write runs as the backend.
+}

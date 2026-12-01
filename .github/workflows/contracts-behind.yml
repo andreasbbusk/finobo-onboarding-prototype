@@ -1,0 +1,125 @@
+name: contracts-behind
+
+# Blocks a pull request into staging that is behind a breaking API change on staging: one that
+# merged after the branch last met staging. `contracts-behind` is required by the `staging CI`
+# ruleset. It runs on every push to a pull request; contracts-recheck runs it again for every
+# open pull request on each push to staging and sets the same context as a commit status.
+# `branches: staging` keeps slice PRs into integration branches out of it.
+
+on:
+  pull_request:
+    # Not on drafts: a draft's pushes run nothing, and ready_for_review runs it (PLAT-1161).
+    types: [opened, synchronize, reopened, ready_for_review]
+    branches:
+      - staging
+  # No paths: filter. The re-check is cheap enough per merge.
+  push:
+    branches:
+      - staging
+
+permissions:
+  contents: read
+
+jobs:
+  # One job for both events: a second job of the same name would leave a skipped
+  # contracts-behind on every pull request, which a required check may accept.
+  contracts-behind:
+    name: contracts-behind
+    if: github.event_name == 'pull_request' && !github.event.pull_request.draft
+    runs-on: blacksmith-2vcpu-ubuntu-2404
+    timeout-minutes: 10
+    concurrency:
+      group: contracts-behind-${{ github.event.pull_request.number || github.ref }}
+      cancel-in-progress: true
+    steps:
+      # The merge ref's full history: HEAD^1 is staging, HEAD^2 the pull request's head.
+      - name: Checkout
+        uses: useblacksmith/checkout@75c49b6ed30ce59336e9252425796cfcfac155f8 # v1.8.3
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Setup pnpm
+        uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+
+      - name: Setup Node.js
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Behind a breaking change on staging?
+        run: .github/scripts/contracts-behind.sh "$(git merge-base HEAD^1 HEAD^2)" HEAD^1
+
+  contracts-recheck:
+    name: contracts-recheck
+    if: github.ref == 'refs/heads/staging'
+    runs-on: blacksmith-2vcpu-ubuntu-2404
+    timeout-minutes: 15
+    # A newer staging spec makes this run's answers stale.
+    concurrency:
+      group: contracts-recheck
+      cancel-in-progress: true
+    permissions:
+      contents: read
+      pull-requests: read
+      statuses: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+    steps:
+      # First, before anything that can fail: each pull request goes pending on the head this run read, so
+      # a run that fails, times out or is cancelled leaves the rest blocked, not on an older green.
+      - name: Mark every open pull request into staging pending
+        run: |
+          set -euo pipefail
+          gh pr list --repo "$GITHUB_REPOSITORY" --base staging --state open --limit 200 \
+            --json number,headRefOid --jq '.[] | "\(.number):\(.headRefOid)"' > "$RUNNER_TEMP/prs"
+          while IFS=: read -r number head; do
+            gh api "repos/$GITHUB_REPOSITORY/statuses/$head" -f state=pending -f context=contracts-behind \
+              -f description="Re-checking against staging's newest spec" -f target_url="$RUN_URL" > /dev/null
+            echo "#$number: pending"
+          done < "$RUNNER_TEMP/prs"
+
+      - name: Checkout
+        uses: useblacksmith/checkout@75c49b6ed30ce59336e9252425796cfcfac155f8 # v1.8.3
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Setup pnpm
+        uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+
+      - name: Setup Node.js
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      # Two API calls per open pull request, on every merge to staging. The merge base is on
+      # staging, so this checkout has it and no pull request head is fetched.
+      - name: Re-check every open pull request into staging
+        run: |
+          set -euo pipefail
+          # The same pull requests and heads the first step marked pending. Read on fd 3, so nothing the
+          # loop runs can consume the list from stdin.
+          while IFS=: read -r number head <&3; do
+            echo "::group::#$number at $head"
+            # On an API error the empty merge base fails the script, so this PR goes red, not stale.
+            merge_base=$(gh api "repos/$GITHUB_REPOSITORY/compare/$GITHUB_SHA...$head" --jq .merge_base_commit.sha) || merge_base=
+            if .github/scripts/contracts-behind.sh "$merge_base" "$GITHUB_SHA"; then
+              state=success description="Not behind a breaking API change on staging"
+            else
+              state=failure description="Behind a breaking API change on staging: update the branch"
+            fi
+            echo "::endgroup::"
+            gh api "repos/$GITHUB_REPOSITORY/statuses/$head" -f state="$state" -f context=contracts-behind \
+              -f description="$description" -f target_url="$RUN_URL" > /dev/null
+            echo "#$number: $state"
+          done 3< "$RUNNER_TEMP/prs"

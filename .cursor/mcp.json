@@ -1,0 +1,23 @@
+{
+  "mcpServers": {
+    "atlassian": {
+      "url": "https://mcp.atlassian.com/v2/mcp"
+    },
+    "hubspot_sandbox": {
+      "type": "stdio",
+      "command": "npx",
+      "args": ["-y", "@hubspot/mcp-server@0.4.0"],
+      "env": {
+        "PRIVATE_APP_ACCESS_TOKEN": "${env:HUBSPOT_SANDBOX_SERVICE_KEY}"
+      }
+    },
+    "hubspot_prod": {
+      "type": "stdio",
+      "command": "npx",
+      "args": ["-y", "@hubspot/mcp-server@0.4.0"],
+      "env": {
+        "PRIVATE_APP_ACCESS_TOKEN": "${env:HUBSPOT_PROD_SERVICE_KEY}"
+      }
+    }
+  }
+}

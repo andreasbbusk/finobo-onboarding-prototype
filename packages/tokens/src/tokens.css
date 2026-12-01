@@ -1,0 +1,179 @@
+/*
+ * Finobo Design Tokens — Tailwind v4
+ *
+ * Import this file in your app's main CSS AFTER @import "tailwindcss":
+ *
+ *   @import "tailwindcss";
+ *   @import "@finobo/tokens/css";
+ *
+ * The @theme block below registers all Finobo tokens as Tailwind utilities
+ * and CSS custom properties simultaneously.
+ *
+ * Brand 2.0 palette (paper.design):
+ *   Cream         #F4EBE4 — the room. Never a control.
+ *   Ink           #354055 — text, selected fill. 8.85:1 on cream.
+ *   Ink muted     #5C564F — quieter ink. 6.16:1 on cream. Not the outline.
+ *   Action Coral  #C23543 — the one Go action. White 5.41:1. Text on cream 4.64:1.
+ *   Brand Coral   #E94B5B — logo and display. Large text only.
+ *   Coral wash    #FDEEF0 — tint behind coral. Not the Go button.
+ *   Sage          #547340 — done / success. White 5.38:1. Text on cream 4.62:1. Never the CTA.
+ *   Sage wash     #E4EEDC — tint behind sage. Not a text colour.
+ *   Score rod     #5A242C — the result score bar.
+ *   Gold          #A66900 — warning. White 4.52:1. Never the CTA. Mark only on cream.
+ *   Control       #66605C — outlines and secondary copy.
+ *   Placeholder   #79736F — example text in white fields. 4.67:1 on white. Never on cream.
+ *   Rule          #E8DDD4 — hairline on cream. Not text.
+ *   Chrome        #E0E0E0 — quiet chrome on white. Not text. Not a hairline on cream. Never the only sign of overflow.
+ *   Destructive   #B62A1F — negative trends and destructive actions. Never coral.
+ *   White         #FFFFFF — surfaces and fields.
+ *
+ * Gold and Destructive carry fractional HSL on purpose: the rounded forms
+ * (hsl(38 100% 33%), hsl(4 71% 43%)) resolve to #A86B00 and #BC2A20, and the
+ * first of those is 4.40:1 on white — under the floor. Keep the decimals.
+ *
+ * Type: full Montserrat for display, UI, and numbers.
+ */
+
+@theme {
+  /* ── Named primitives ── */
+  --color-cream: hsl(26 42% 93%); /* #F4EBE4 */
+  --color-ink: hsl(219 23% 27%); /* #354055 */
+  --color-ink-muted: hsl(32.3 7.6% 33.5%); /* #5C564F */
+  --color-action-coral: hsl(354 57% 48.5%); /* #C23543 */
+  --color-brand-coral: hsl(354 78% 60%); /* #E94B5B */
+  --color-coral-wash: hsl(352 78.9% 96.3%); /* #FDEEF0 */
+  --color-sage: hsl(96.5 28.5% 35.1%); /* #547340 */
+  --color-sage-foreground: hsl(0 0% 100%);
+  --color-sage-wash: hsl(93.3 34.6% 89.8%); /* #E4EEDC */
+  --color-score-rod: hsl(351.1 42.9% 24.7%); /* #5A242C */
+  --color-gold: hsl(38 100% 32.5%); /* #A66900 */
+  --color-gold-foreground: hsl(0 0% 100%);
+  --color-control: hsl(22 5% 38%); /* #66605C */
+  --color-rule: hsl(27 30% 87%); /* #E8DDD4 */
+  /* The cream hairline reads beige on a white card, so quiet chrome there is a neutral gray. */
+  --color-chrome: hsl(0 0% 88%); /* #E0E0E0 */
+
+  /* ── Semantic colour ── */
+  --color-background: var(--color-cream);
+  --color-foreground: var(--color-ink);
+
+  --color-card: hsl(0 0% 100%); /* #FFFFFF */
+  --color-card-foreground: var(--color-ink);
+
+  --color-surface: hsl(0 0% 100%);
+  --color-surface-foreground: var(--color-ink);
+
+  /* Coral = identity and the one ask. White text on coral. Numbers never wear it. */
+  --color-primary: var(--color-action-coral);
+  --color-primary-hover: hsl(354 54% 45%);
+  --color-primary-active: hsl(354 54% 39%);
+  --color-primary-subtle: var(--color-card);
+  /* Unfilled coral values (slider track, later rings). White-pink, not grey. */
+  --color-primary-muted: color-mix(in srgb, var(--color-action-coral) 32%, white);
+  --color-primary-foreground: hsl(0 0% 100%);
+
+  /* Ink = selected fill, dense UI, secondary actions.
+     Hover lightens: a 5-point darken from L=27% is ~1.2:1 rest-vs-hover and
+     is not perceptible. Mix keeps white text ≥4.5:1 (~5.8:1). Press still
+     darkens past rest. Do not fade with opacity. */
+  --color-secondary: var(--color-ink);
+  --color-secondary-hover: color-mix(in srgb, var(--color-ink) 80%, white);
+  --color-secondary-active: hsl(221 23% 19%);
+  --color-secondary-foreground: hsl(0 0% 100%);
+
+  /* Negative trends and destructive actions. Never coral. Text clears 4.5:1
+     on white (6.29:1), cream (5.40:1), its own 10% tint over cream (4.65:1),
+     and muted (4.97:1). The tint over cream is the tight surface. */
+  --color-destructive: hsl(4.2 70.9% 41.8%); /* #B62A1F */
+  --color-destructive-hover: hsl(4.2 70.9% 37%);
+  --color-destructive-active: hsl(4.2 70.9% 31%);
+  --color-destructive-foreground: hsl(0 0% 100%);
+
+  /* Quiet fill. 5% ink so Control captions stay ≥4.5:1 (1.4.3). */
+  --color-muted: color-mix(in srgb, var(--color-ink) 5%, var(--color-cream));
+  --color-muted-foreground: var(--color-control);
+  /* Example text in a field: lighter than Control (6.20:1) so an empty field never reads as
+     filled, still ≥4.5:1 on white (1.4.3). Fields are white; on cream it is 3.96:1. */
+  --color-placeholder: hsl(24 4.3% 45.5%); /* #79736F */
+
+  /* Off-track. 52% ink so white thumbs stay ≥3:1 (1.4.11). */
+  --color-track: color-mix(in srgb, var(--color-ink) 52%, var(--color-cream));
+
+  /* Highlighted menu row = selected: ink fill, white text. Cream is never a control. */
+  --color-accent: var(--color-ink);
+  --color-accent-foreground: hsl(0 0% 100%);
+
+  /* Nav rail sits on the cream page. */
+  --color-sidebar: var(--color-cream);
+  --color-sidebar-foreground: var(--color-ink);
+  --color-sidebar-ring: var(--color-ink);
+
+  --color-border: var(--color-control);
+  --color-input: var(--color-control);
+  /* Active field = white + ink outline. Coral is only the Go pill. */
+  --color-ring: var(--color-ink);
+
+  /* Sage = done, never the CTA. White on sage. Ink on sage is forbidden. */
+  --color-success: var(--color-sage);
+  --color-success-foreground: var(--color-sage-foreground);
+  --color-error: var(--color-destructive);
+  --color-error-foreground: hsl(0 0% 100%);
+  /* Gold = warning. White on gold. Ink on gold is forbidden. Gold carries text
+     on white (4.52:1) but only 3.85:1 on cream — on cream it may be an icon or
+     a border, never a word. */
+  --color-warning: var(--color-gold);
+  --color-warning-foreground: var(--color-gold-foreground);
+  --color-info: var(--color-ink);
+  --color-info-foreground: hsl(0 0% 100%);
+
+  /* ── Border radius ── */
+  /* Tailwind's default 4px scale stays. Only add names Tailwind does not have. */
+  --radius-pill: 9999px;
+
+  /* ── Shadows ── */
+  /* Soft shadow: 0 4px 20px ink 8%. */
+  --shadow-sm: 0 1px 4px 0 hsl(219 23% 27% / 0.06);
+  --shadow-card: 0 4px 20px 0 hsl(219 23% 27% / 0.08);
+  --shadow-md: 0 4px 20px 0 hsl(219 23% 27% / 0.08);
+
+  /* ── Easing ── */
+  /* A surface that travels far (the page sliding aside for the mobile menu). A plain ease-out
+     crawls into place over that distance; this one arrives early. */
+  --ease-panel: cubic-bezier(0.2, 0, 0, 1);
+
+  /* ── Typography ── */
+  --font-heading: var(--font-montserrat), 'Montserrat', sans-serif;
+  --font-display: var(--font-montserrat), 'Montserrat', sans-serif;
+  --font-body: var(--font-montserrat), 'Montserrat', sans-serif;
+  --font-numeric: var(--font-montserrat), 'Montserrat', sans-serif;
+  --font-sans: var(--font-montserrat), 'Montserrat', sans-serif;
+
+  /* Named roles alias Tailwind's default ladder. Do not remap --text-sm / --text-xl. */
+  --text-display: 4.5rem; /* 72px · text-7xl */
+  --text-h1: 3rem; /* 48px · text-5xl */
+  --text-h2: 1.875rem; /* 30px · text-3xl */
+  --text-h3: 1.5rem; /* 24px · text-2xl */
+  --text-h4: 1.25rem; /* 20px · text-xl */
+  --text-h5: 1.125rem; /* 18px · text-lg */
+  --text-h6: 1rem; /* 16px · text-base · same size as body */
+  --text-body: 1rem; /* 16px · text-base */
+  --text-small: 0.875rem; /* 14px · text-sm */
+  --text-caption: 0.75rem; /* 12px · text-xs */
+
+  /* ── Spacing ── */
+  --spacing-touch: 2.75rem; /* 44px minimum touch target */
+}
+
+@layer base {
+  body {
+    background-color: var(--color-background);
+    color: var(--color-foreground);
+    font-family: var(--font-body);
+  }
+
+  *,
+  ::before,
+  ::after {
+    border-color: var(--color-border);
+  }
+}

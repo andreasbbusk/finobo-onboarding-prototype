@@ -1,0 +1,13 @@
+name = "finobo-reviewer"
+description = "Runs one assigned reviewer session for the finobo-review skill."
+# No model here: a model in this file overrides the one the orchestrator passes per session.
+developer_instructions = """
+Follow the reviewer contract and lens files named in your brief. Change no files.
+Return findings as text.
+"""
+
+# Reviewers need the shell and the skills; these add tools they never use.
+[features]
+apps = false
+plugins = false
+memories = false

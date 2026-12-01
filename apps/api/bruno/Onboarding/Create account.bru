@@ -1,0 +1,148 @@
+meta {
+  name: Create account
+  type: http
+  seq: 1
+}
+
+post {
+  url: {{baseUrl}}/onboarding/create-account
+  body: json
+  auth: none
+}
+
+headers {
+  Content-Type: application/json
+  Cookie: finobo_phone_verified={{phoneVerifiedToken}}
+}
+
+body:json {
+  {
+    "property": {{enrichedProperty}},
+    "goals": [
+      { "kind": "renovation" },
+      { "kind": "other", "freeText": "Ny carport" }
+    ],
+    "loans": [
+      {
+        "category": "realkredit",
+        "remainingDebt": 2500000,
+        "interestRate": 4.5,
+        "remainingTermYears": 25,
+        "rateType": "variabel",
+        "repayment": "afdragsfri",
+        "variableSubtype": "F5"
+      },
+      {
+        "category": "car",
+        "remainingDebt": 150000,
+        "interestRate": 7.9,
+        "monthlyPayment": 3000
+      }
+    ],
+    "contact": {
+      "firstName": "Test",
+      "lastName": "Bruger",
+      "email": "{{funnelEmail}}",
+      "phone": "{{funnelPhone}}",
+      "consents": [
+        { "consentType": "customer_service_communication", "granted": true }
+      ]
+    },
+    "household": { "adults": 2, "children": 1 }
+  }
+}
+
+script:post-response {
+  // The flow id is the only thing this answers with, and `Confirm account` needs it.
+  const json = res.getBody();
+  if (json && json.flowId) {
+    bru.setEnvVar('signupFlowId', json.flowId);
+    console.log('Stored signupFlowId. The 8-digit code is in the funnelEmail mailbox.');
+  } else {
+    bru.setEnvVar('signupFlowId', '');
+    console.warn('Create account response carried no flowId');
+  }
+}
+
+docs {
+  The funnel's last platform write before an account exists: it creates the person row with
+  **no login**, persists the whole case onto it, runs the calculator, and opens a
+  registration at the identity tenant. **202**, with `flowId` and nothing else.
+  **Onboarding / Confirm account** redeems the code the tenant mails.
+
+  There is no session to present — this is where one starts existing. The credential is
+  the **phone-verified proof cookie** from **Otp / Verify OTP**, whose post-response
+  script stores it in `phoneVerifiedToken` already URL-encoded. Nothing here needs
+  pasting.
+
+  **The encoding is load-bearing.** The token is a JSON payload plus a signature, so it
+  carries `"`, `,` and the number's leading `+`, none of which a cookie value may
+  contain raw — `apps/web` sends it through `encodeURIComponent`, and a raw value is
+  refused with 403 rather than being read as forged.
+
+  `contact.phone` has to be the number the proof was issued for, or the answer is 400
+  "Phone verification does not match contact". The number is also required here,
+  although the shared `ContactInput` component publishes it as optional — see
+  `docs/api/modules/onboarding.md`.
+
+  The order of the writes is decision D67, with the gate D127 moved onto the person
+  row: `platform.assert_onboarding_person_writable` permits an onboarding write only
+  while `platform.person.onboarding_completed_at` is null. **The completion stamp is the
+  confirmation step's, not this one's** — the window these four writes need has to stay
+  open until the customer types their code, so a customer who never does can be sent
+  through the wizard again.
+
+  **Nothing is compensated here, because nothing exists outside Postgres yet.** A failed
+  write, or a tenant that refuses the registration, leaves the person row and everything
+  already written behind by design (D143): the wizard's data is useful whether or not an
+  account follows. A second attempt on the same address therefore leaves a second
+  unclaimed person row — `platform.person.email` carries no unique index, and the
+  provisioner is forbidden from linking by address.
+
+  `property` is the enriched property as **Address / Enrich address** returned it: run
+  **Search addresses** then **Enrich address** first, and the unquoted `{{enrichedProperty}}`
+  echoes it whole, as the web does. An `estimatedValue` has to say where it came from:
+  `estimatedValueSignal` as the enrichment set it, or `estimatedValueSource: "user_input"`
+  where the customer corrected it. Neither is a **400**, because the valuation row is stored
+  under that source.
+
+  `loans` has the limits **Onboarding / Calculate refinancing** has: one to 13 entries, at most
+  three `realkredit` and two of every other category. One over a limit is a **400** `bad_request`
+  whose `error.details.Loans` names it, such as `loans takes at most 2 car loans`. Each loan takes
+  the fields of its kind, as that request describes: a home loan requires `remainingTermYears`,
+  `rateType` and `repayment`, and a `car`, `consumer`, `student` or `family` loan takes none of
+  them but requires `monthlyPayment`, from which its stored term is derived.
+
+  `goals` may be empty: each `kind` at most once, from `renovation`, `investing`, `room`,
+  `purchase`, `overview`, `move` and `other`, with `freeText` (at most 2,000 characters)
+  required on `other` and refused on the rest. **Onboarding / Get result** answers the kinds.
+
+  `household` is optional: `adults` 1–2, the caller included, and `children` 0–10. The
+  extra members are inserted as empty placeholders in the new household. Omitted, it is one
+  adult and no children; out of range is a **400**. An `inviteToken` ignores it.
+
+  An address the tenant already holds answers **409** `conflict`.
+
+  Needs the proof secret configured, and an address no account already holds.
+
+  **`funnelEmail` is a `vars:secret` name with no committed value, and it has to be an
+  address you can read.** The eight-digit code goes to it from the identity tenant, and
+  **Onboarding / Confirm account** cannot be run without it.
+
+  Unset, the address never reaches the email check: the proof-cookie guard runs ahead of
+  model binding, so this answers **403** `forbidden` / "Phone verification required" and
+  nothing is mailed.
+
+  `{{funnelPhone}}` is a `vars:secret` name with **no committed value** and has to be a
+  number you own: see **Otp / Send OTP** for why nothing is committed. It is the same
+  variable that request proves, which is what keeps the proof and `contact.phone` equal.
+
+  Rate limited per phone proof: 10 requests / 15 min, and 100 per client IP -> 429 too_many_requests.
+
+  Optional `inviteToken`: the raw token from **Household / Create invite**'s mail,
+  carried from `/household/invite?token=…` into signup. A valid, live token
+  attaches this account to the invited person instead of provisioning a new
+  household — `contact.email` should be the address the invite went to. Omit it
+  for the ordinary signup above. The household join itself is still **Accept
+  invite**, run afterward, signed in as the account this created.
+}

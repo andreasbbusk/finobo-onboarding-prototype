@@ -1,0 +1,154 @@
+{
+  "keys": {
+    "exact": {
+      "always": ["code", "codehash", "pin", "body", "html", "payload"],
+      "personal": [
+        "caseid",
+        "firstname",
+        "lastname",
+        "fullname",
+        "middlename",
+        "street",
+        "city",
+        "zip",
+        "zipcode",
+        "postalcode",
+        "slug",
+        "detail",
+        "dbmessage",
+        "hint",
+        "to",
+        "recipient",
+        "bbrnumber",
+        "propertyvalue",
+        "remainingdebt",
+        "interestrate",
+        "registeredloans",
+        "lender",
+        "monthlysavings",
+        "yearlysavings",
+        "freeequity",
+        "loantovalue",
+        "estimatedvalue",
+        "currentmonthlypayment",
+        "newmonthlypayment",
+        "lowriskmonthlypayment",
+        "debtreduction",
+        "currentloancount",
+        "newloancount",
+        "enrichmentdata",
+        "resightsdata",
+        "freetext",
+        "note",
+        "notes",
+        "goals",
+        "bank",
+        "currentbank",
+        "suggestedbank",
+        "fixedmonthlyexpenses",
+        "firstadultgrossmonthlysalary",
+        "secondadultgrossmonthlysalary",
+        "grossincomemonthly",
+        "netincomemonthly",
+        "grossincomehistory",
+        "netincomehistory",
+        "grossmonthlyhouseholdincome"
+      ]
+    },
+    "queries": ["querystring", "httpquery", "urlquery"],
+    "patterns": {
+      "always": [
+        "password",
+        "passwd",
+        "pwd",
+        "secret",
+        "token",
+        "auth",
+        "session",
+        "cookie",
+        "credential",
+        "jwt",
+        "bearer",
+        "cpr",
+        "ssn",
+        "(?:^|[^o])otp",
+        "key$",
+        "(?<!z|sh)ips?$",
+        "forwarded",
+        "(?<!z|sh)ipaddr",
+        "ipv[46]",
+        "(?:client|peer|source|external|remote)addr(?:ess)?$",
+        "(?:onetime|verification|sms|mfa|login|confirmation|reset)code"
+      ],
+      "personal": ["email", "phone", "mobile", "^(?!serveraddress$)[a-z0-9]*address"]
+    }
+  },
+  "values": [
+    {
+      "tier": "always",
+      "pattern": "(?<![A-Za-z0-9_])([Bb][Ee][Aa][Rr][Ee][Rr]|[Aa][Uu][Tt][Hh][Oo][Rr][Ii][Zz][Aa][Tt][Ii][Oo][Nn]\\\\?[\"']?[\\t\\n\\v\\f\\r \\u0085\\u00A0\\u1680\\u2000-\\u200A\\u2028\\u2029\\u202F\\u205F\\u3000\\uFEFF]*[=:][\\t\\n\\v\\f\\r \\u0085\\u00A0\\u1680\\u2000-\\u200A\\u2028\\u2029\\u202F\\u205F\\u3000\\uFEFF]*\\\\?[\"']?[Bb][Aa][Ss\\u017F][Ii][Cc])[\\t\\n\\v\\f\\r \\u0085\\u00A0\\u1680\\u2000-\\u200A\\u2028\\u2029\\u202F\\u205F\\u3000\\uFEFF]+[A-Za-z0-9._~+/=-][A-Za-z0-9._~+/=-]{7,}",
+      "flags": "",
+      "replacement": "$1 [Filtered]"
+    },
+    {
+      "tier": "always",
+      "pattern": "((?<![A-Za-z0-9\\u017F\\u212A])(?:(?:[Oo][Nn][Ee][_-]?[Tt][Ii][Mm][Ee]|[Vv][Ee][Rr][Ii][Ff][Ii][Cc][Aa][Tt][Ii][Oo][Nn]|[Ss\\u017F][Mm][Ss\\u017F]|[Oo][Tt][Pp]|[Aa][Uu][Tt][Hh]|[Mm][Ff][Aa]|[Ll][Oo][Gg][Ii][Nn]|[Cc][Oo][Nn][Ff][Ii][Rr][Mm][Aa][Tt][Ii][Oo][Nn]|[Rr][Ee][Ss\\u017F][Ee][Tt])[_-]?[Cc][Oo][Dd][Ee]|[Oo][Tt][Pp]|[Cc][Pp][Rr])|(?<=[a-z0-9])(?:O[Nn][Ee][_-]?[Tt][Ii][Mm][Ee]|V[Ee][Rr][Ii][Ff][Ii][Cc][Aa][Tt][Ii][Oo][Nn]|S[Mm][Ss\\u017F]|O[Tt][Pp]|A[Uu][Tt][Hh]|M[Ff][Aa]|L[Oo][Gg][Ii][Nn]|C[Oo][Nn][Ff][Ii][Rr][Mm][Aa][Tt][Ii][Oo][Nn]|R[Ee][Ss\\u017F][Ee][Tt])[_-]?[Cc][Oo][Dd][Ee]|[Pp][Aa][Ss\\u017F][Ss\\u017F][Ww][Oo][Rr][Dd]|[Pp][Aa][Ss\\u017F][Ss\\u017F][Ww][Dd]|[Pp][Ww][Dd]|[Tt][Oo][Kk\\u212A][Ee][Nn]|[Ss\\u017F][Ee][Cc][Rr][Ee][Tt]|(?:[Aa][Pp][Ii]|[Ss\\u017F][Ee][Cc][Rr][Ee][Tt]|[Pp][Rr][Ii][Vv][Aa][Tt][Ee]|[Aa][Cc][Cc][Ee][Ss\\u017F][Ss\\u017F])[_-]?[Kk\\u212A][Ee][Yy]|(?<![A-Za-z0-9\\u017F\\u212A_])[Cc][Oo][Dd][Ee])\\\\?[\"']?[\\t\\n\\v\\f\\r \\u0085\\u00A0\\u1680\\u2000-\\u200A\\u2028\\u2029\\u202F\\u205F\\u3000\\uFEFF]*[=:][\\t\\n\\v\\f\\r \\u0085\\u00A0\\u1680\\u2000-\\u200A\\u2028\\u2029\\u202F\\u205F\\u3000\\uFEFF]*(?:\"(?:[^\"\\\\]|\\\\.)*\"|\"[^\"]*\"|'(?:[^'\\\\]|\\\\.)*'|'[^']*'|\\\\\"[^\"]*\\\\\"|[^\\t\\n\\v\\f\\r \\u00A0\\u1680\\u2000-\\u200A\\u2028\\u2029\\u202F\\u205F\\u3000&]+)",
+      "flags": "s",
+      "replacement": "$1=[Filtered]"
+    },
+    {
+      "tier": "always",
+      "pattern": "(?<![A-Za-z0-9\\u017F\\u212A])([Cc][Oo][Oo][Kk\\u212A][Ii][Ee][Ss\\u017F]?)\\\\?[\"']?[\\t\\n\\v\\f\\r \\u0085\\u00A0\\u1680\\u2000-\\u200A\\u2028\\u2029\\u202F\\u205F\\u3000\\uFEFF]*[=:][\\t\\n\\v\\f\\r \\u0085\\u00A0\\u1680\\u2000-\\u200A\\u2028\\u2029\\u202F\\u205F\\u3000\\uFEFF]*(?:\"(?:[^\"\\\\]|\\\\.)*\"|\"[^\"]*\"|'(?:[^'\\\\]|\\\\.)*'|'[^']*'|(?:[^\\n\\r\\u2028\\u2029\"'&]|\"[^\"\\n\\r\\u2028\\u2029]*\")+)",
+      "flags": "s",
+      "replacement": "$1=[Filtered]"
+    },
+    {
+      "tier": "always",
+      "pattern": "(?<![A-Za-z0-9_])(?:0[1-9]|[12][0-9]|3[01])(?:0[1-9]|1[0-2])[0-9]{2}-?[0-9]{4}(?![A-Za-z0-9_])",
+      "flags": "",
+      "replacement": "[Filtered]"
+    },
+    {
+      "tier": "always",
+      "pattern": "((?:\\?|&(?:amp;)?)[Pp][Aa][Yy][Ll][Oo][Aa][Dd]=)[^\\n\\r\\u2028\\u2029&#]+",
+      "flags": "",
+      "replacement": "$1[Filtered]"
+    },
+    {
+      "tier": "personal",
+      "pattern": "(?<![A-Za-z0-9_.+@-])(?!(?<=%)[0-9A-Fa-f]{2})(?:[A-Za-z0-9_.+@-]|%[0-9A-Fa-f]{2})*(?:[A-Za-z0-9_.+-]|%[0-9A-Fa-f]{2})(?:@|%40)[A-Za-z0-9_-][A-Za-z0-9_.-]*\\.[A-Za-z]{2,}",
+      "flags": "",
+      "replacement": "[Filtered]"
+    },
+    {
+      "tier": "personal",
+      "pattern": "\\+45[\\t\\n\\v\\f\\r \\u0085\\u00A0\\u1680\\u2000-\\u200A\\u2028\\u2029\\u202F\\u205F\\u3000\\uFEFF-]?(?:[0-9][\\t\\n\\v\\f\\r \\u0085\\u00A0\\u1680\\u2000-\\u200A\\u2028\\u2029\\u202F\\u205F\\u3000\\uFEFF-]?){7}[0-9]",
+      "flags": "",
+      "replacement": "[Filtered]"
+    },
+    {
+      "tier": "personal",
+      "pattern": "(?<![A-Za-z0-9_\\u017F\\u212A])([Ee][Mm][Aa][Ii][Ll]|[Pp][Hh][Oo][Nn][Ee])\\\\?[\"']?[\\t\\n\\v\\f\\r \\u0085\\u00A0\\u1680\\u2000-\\u200A\\u2028\\u2029\\u202F\\u205F\\u3000\\uFEFF]*[=:][\\t\\n\\v\\f\\r \\u0085\\u00A0\\u1680\\u2000-\\u200A\\u2028\\u2029\\u202F\\u205F\\u3000\\uFEFF]*(?!(?:@[A-Za-z_][A-Za-z0-9_]*|(?:[A-Za-z_][A-Za-z0-9_]*\\.)+[A-Za-z0-9_]*(?:[Ee][Mm][Aa][Ii][Ll]|[Pp][Hh][Oo][Nn][Ee]))\\)*(?:,[\\t\\n\\v\\f\\r \\u00A0\\u1680\\u2000-\\u200A\\u2028\\u2029\\u202F\\u205F\\u3000]|(?![^\\t\\n\\v\\f\\r \\u00A0\\u1680\\u2000-\\u200A\\u2028\\u2029\\u202F\\u205F\\u3000])))(?:\"[^\"]*\"|'[^']*'|[^\\t\\n\\v\\f\\r \\u00A0\\u1680\\u2000-\\u200A\\u2028\\u2029\\u202F\\u205F\\u3000&]+)",
+      "flags": "",
+      "replacement": "$1=[Filtered]"
+    },
+    {
+      "tier": "personal",
+      "pattern": "((?<![A-Za-z0-9_])DETAIL:[\\t\\n\\v\\f\\r \\u0085\\u00A0\\u1680\\u2000-\\u200A\\u2028\\u2029\\u202F\\u205F\\u3000\\uFEFF]).*",
+      "flags": "s",
+      "replacement": "$1[Filtered]"
+    },
+    {
+      "tier": "personal",
+      "pattern": "Failing row contains \\(.*",
+      "flags": "s",
+      "replacement": "Failing row contains ([Filtered])"
+    },
+    {
+      "tier": "personal",
+      "pattern": "((?:\\?|&(?!(?!amp;)[A-Za-z]+;))(?![\\t\\n\\v\\f\\r \\u00A0\\u1680\\u2000-\\u200A\\u2028\\u2029\\u202F\\u205F\\u3000>)\\],'\"?.|:;])(?:[^\\t\\n\\v\\f\\r \\u00A0\\u1680\\u2000-\\u200A\\u2028\\u2029\\u202F\\u205F\\u3000=&?#]*=)?)[^\\t\\n\\v\\f\\r \\u00A0\\u1680\\u2000-\\u200A\\u2028\\u2029\\u202F\\u205F\\u3000&#][^\\n\\r\\u2028\\u2029&#]*",
+      "flags": "",
+      "replacement": "$1[Filtered]"
+    }
+  ]
+}

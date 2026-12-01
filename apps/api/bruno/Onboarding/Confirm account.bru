@@ -1,0 +1,75 @@
+meta {
+  name: Confirm account
+  type: http
+  seq: 2
+}
+
+post {
+  url: {{baseUrl}}/onboarding/confirm-account
+  body: json
+  auth: none
+}
+
+headers {
+  Content-Type: application/json
+  Cookie: finobo_phone_verified={{phoneVerifiedToken}}
+}
+
+body:json {
+  {
+    "flowId": "{{signupFlowId}}",
+    "code": "{{signupCode}}"
+  }
+}
+
+script:post-response {
+  // The funnel's session, and the only way to get one now: the account is created here.
+  const json = res.getBody();
+  if (json && json.session) {
+    bru.setEnvVar('accessToken', json.session.accessToken);
+    bru.setEnvVar('refreshToken', json.session.refreshToken);
+    bru.setEnvVar('signupFlowId', '');
+    console.log('Stored accessToken + refreshToken in environment');
+  } else {
+    console.warn('Confirm account response carried no session');
+  }
+}
+
+docs {
+  The funnel's last step. It redeems the eight-digit code the identity tenant mailed, links
+  the new account to the case **Onboarding / Create account** persisted, and stamps the
+  phone confirmation and the onboarding completion as its last write. **201**, with the
+  account and its session, and no `Location` header.
+
+  **The same credential as the step before it**, because the caller still has no session:
+  the phone-verified proof cookie from **Otp / Verify OTP**. Without it the answer is 403
+  "Phone verification required" before the body is even read.
+
+  `signupFlowId` is filled by **Onboarding / Create account**. `signupCode` is the eight
+  digits in the `funnelEmail` mailbox; nothing can fill that for you.
+
+  **This is where the funnel's session comes from.** The account is finished with a random
+  password nobody is told, so **Auth / Login** can never sign in as it — the session this
+  request stores is the one that reads this case back through `GET /onboarding/result`,
+  **Person** and `GET /dashboard`, and calls `POST /calculators/refinancing`. A password of the
+  customer's own comes later through **Auth / Forgot password**.
+
+  **The completion stamp is the last write, and it closes the wizard's window.** Until this
+  request succeeds, `platform.assert_onboarding_person_writable` still permits the four
+  onboarding writes — which is what lets a customer who never typed their code run the
+  wizard again.
+
+  **A failure after the account exists deletes the account and keeps the case** (D143): the
+  compensation detaches the person from the account and leaves the person row and every row
+  the wizard wrote. So a stamp that finds no person row answers 404 with the tenant's
+  account already gone.
+
+  One refusal covers five causes — a wrong code, an expired flow, a spent flow, a flow id
+  that names nothing and **a plain sign-up's flow id** all answer **400** "Invalid or
+  expired code". Only a wrong code charges an attempt; five wrong codes close the flow.
+
+  **A flow opened by Auth / Signup is refused here**, because this request stamps the phone
+  confirmation and a plain sign-up's person has no phone to confirm.
+
+  Rate limited per phone proof: 20 requests / 15 min, and 200 per client IP -> 429 too_many_requests.
+}

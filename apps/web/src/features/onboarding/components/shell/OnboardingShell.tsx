@@ -1,0 +1,110 @@
+import { riseIn, softExit } from '@finobo/ui'
+import { AnimatePresence, motion } from 'motion/react'
+import { type ReactNode, useLayoutEffect, useMemo, useRef, useState } from 'react'
+
+import { BrandLogo } from '~/components/BrandLogo'
+
+import type { ResolvedOnboardingStep } from '../../lib/steps'
+import { stepViewTracking } from '../../lib/tracking'
+import { AdvisorChat } from './AdvisorChat'
+import { OnboardingFooter } from './OnboardingFooter'
+import { type OnboardingAdvisor, OnboardingShellContext } from './onboarding-shell-context'
+import { OnboardingStepper } from './OnboardingStepper'
+import { useStepChange } from '../../hooks/use-step-change'
+interface OnboardingShellProps {
+  resolved: ResolvedOnboardingStep
+  children: ReactNode
+}
+
+export function OnboardingShell({ resolved, children }: OnboardingShellProps) {
+  const [advisor, setAdvisor] = useState<(OnboardingAdvisor & { step: string }) | null>(null)
+  const stepArea = useRef<HTMLDivElement>(null)
+  const { goNext, goBack } = useStepChange(resolved, stepArea)
+  const [trackStepViewed] = useState(stepViewTracking)
+
+  // Stable within a step, so a new advisor message re-renders the shell without re-rendering the step.
+  const step = resolved.step.to
+  // Layout, not passive: a step's own effects run before the shell's, and its events (the result's
+  // calendar view) must follow the step's view in ordered funnels. The route is ssr: false.
+  useLayoutEffect(() => trackStepViewed(step), [step, trackStepViewed])
+  const shell = useMemo(
+    () => ({
+      showAdvisor: (next: OnboardingAdvisor) => setAdvisor({ ...next, step }),
+      goNext,
+      goBack,
+    }),
+    [step, goNext, goBack],
+  )
+
+  // An 880px column plus its padding. Matches the footer's edges, with room under the logo and above the footer in proportion to the 80px between sections.
+  const wide = resolved.wide ? 'lg:max-w-236 lg:px-8' : ''
+
+  return (
+    <div className="bg-background flex min-h-dvh flex-col">
+      {/* 95%, so the footer's top edge shows there is more below. svh, not dvh: dvh tracks the mobile
+          toolbar as it collapses, so the footer would move during a scroll. On desktop the two are equal. */}
+      <div className="flex min-h-[95svh] flex-1 flex-col">
+        {resolved.wide ? (
+          <div
+            className={`mx-auto w-full max-w-2xl px-4 pb-3 pt-5 sm:px-6 sm:pb-4 sm:pt-8 lg:pb-14 ${wide}`}
+          >
+            <BrandLogo variant="lockup" className="h-7 w-auto shrink-0" />
+          </div>
+        ) : (
+          <header className="scroll-lift sticky-header-offset bg-background/85 sticky top-0 z-10 backdrop-blur-md">
+            <div className="mx-auto flex w-full max-w-2xl flex-col gap-3 px-4 pb-3 pt-5 sm:px-6 sm:pb-4 sm:pt-8">
+              <div className="flex items-end justify-between gap-4">
+                <BrandLogo variant="lockup" className="h-7 w-auto shrink-0" />
+                {/* A plain cross-fade: the header stays put on every step, so it should not move.
+                    relative: popLayout pins the leaving title in place while the next one fades in. */}
+                <h1 className="font-heading text-h4 text-foreground relative min-w-0 flex-1 text-balance text-right font-bold tracking-tight">
+                  <AnimatePresence mode="popLayout" initial={false}>
+                    <motion.span
+                      key={step}
+                      className="block"
+                      initial={{ opacity: 0 }}
+                      animate={{ opacity: 1 }}
+                      exit={{ opacity: 0 }}
+                      transition={softExit}
+                    >
+                      {resolved.step.title()}
+                    </motion.span>
+                  </AnimatePresence>
+                </h1>
+              </div>
+              <OnboardingStepper progress={resolved.progress} />
+            </div>
+          </header>
+        )}
+
+        <div
+          className={`mx-auto flex w-full max-w-2xl flex-1 flex-col gap-6 px-4 pb-16 pt-2 sm:gap-7 sm:px-6 ${resolved.wide ? 'lg:pb-24' : 'lg:pb-8'} ${wide}`}
+        >
+          {/* Mounts with the step's first message, so the first key never counts as a step change.
+              Hidden, not unmounted, on a step with no message of its own: a remount would forget the
+              last key, and the next step's heading would never take focus. */}
+          {advisor && (
+            <AdvisorChat
+              message={advisor.message}
+              focusKey={advisor.focusKey}
+              emphasis={advisor.emphasis}
+              masked={advisor.masked}
+              className={advisor.step === step ? undefined : 'hidden'}
+            />
+          )}
+          <motion.div
+            key={resolved.step.to}
+            ref={stepArea}
+            className="flex min-h-0 flex-1 flex-col"
+            initial="hidden"
+            animate="visible"
+            variants={riseIn}
+          >
+            <OnboardingShellContext value={shell}>{children}</OnboardingShellContext>
+          </motion.div>
+        </div>
+      </div>
+      <OnboardingFooter wide={resolved.wide} />
+    </div>
+  )
+}

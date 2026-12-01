@@ -1,0 +1,41 @@
+FROM mcr.microsoft.com/dotnet/sdk:10.0 AS build
+WORKDIR /src
+
+# Manifests first so a source edit reuses the restore layer.
+# .editorconfig scopes analyzer severities; without it, generated EF code fails the build.
+COPY global.json .editorconfig Directory.Build.props Directory.Build.targets Directory.Packages.props ./
+COPY src/Directory.Build.props src/BannedSymbols.txt src/
+COPY src/FinoboPlatform.Api/FinoboPlatform.Api.csproj src/FinoboPlatform.Api/
+COPY src/FinoboPlatform.Calculator/FinoboPlatform.Calculator.csproj src/FinoboPlatform.Calculator/
+COPY src/FinoboPlatform.Core/FinoboPlatform.Core.csproj src/FinoboPlatform.Core/
+COPY src/FinoboPlatform.Email/FinoboPlatform.Email.csproj src/FinoboPlatform.Email/
+COPY src/FinoboPlatform.HubSpotUpload/FinoboPlatform.HubSpotUpload.csproj src/FinoboPlatform.HubSpotUpload/
+COPY src/FinoboPlatform.Infrastructure/FinoboPlatform.Infrastructure.csproj src/FinoboPlatform.Infrastructure/
+COPY tools/FinoboPlatform.Migrator/FinoboPlatform.Migrator.csproj tools/FinoboPlatform.Migrator/
+COPY tests/Directory.Build.props tests/
+COPY tests/FinoboPlatform.IntegrationTests/FinoboPlatform.IntegrationTests.csproj tests/FinoboPlatform.IntegrationTests/
+RUN dotnet restore tests/FinoboPlatform.IntegrationTests/FinoboPlatform.IntegrationTests.csproj
+
+COPY src/ src/
+# Infrastructure embeds the redaction rules, so its build fails without them.
+COPY pii-redaction.json ./
+COPY tools/ tools/
+COPY tests/ tests/
+
+# Document generation boots the API host during the build and is already gated in CI.
+RUN dotnet publish tests/FinoboPlatform.IntegrationTests/FinoboPlatform.IntegrationTests.csproj \
+    --configuration Release \
+    --no-restore \
+    --output /app \
+    -p:OpenApiGenerateDocumentsOnBuild=false
+
+# aspnet rather than runtime: the suite boots the API in memory. -extra has ICU and tzdata.
+FROM mcr.microsoft.com/dotnet/aspnet:10.0-noble-chiseled-extra AS runtime
+WORKDIR /app
+COPY --from=build /app .
+
+USER $APP_UID
+
+# External mode only, one collection at a time: the role rewrites are shared by every run on the
+# server. Build from the deployed migrator's commit; see docs/api/reference/integration-harness.md.
+ENTRYPOINT ["dotnet", "FinoboPlatform.IntegrationTests.dll", "-noColor", "-parallelMode", "none"]

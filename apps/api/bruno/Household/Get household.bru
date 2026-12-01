@@ -1,0 +1,29 @@
+meta {
+  name: Get household
+  type: http
+  seq: 1
+}
+
+get {
+  url: {{baseUrl}}/household
+  body: none
+  auth: inherit
+}
+
+docs {
+  The caller's household — the adults and children linked to it. Needs a
+  bearer token **and** a confirmed phone on the account; without the second it
+  answers 403 rather than 401. It also needs a database — the read runs as the
+  signed-in caller, under RLS, and every account gets exactly one household on signup.
+
+  Adults and children are the same person shape; `is_child` on the row chooses
+  which array they sit in. Age, `is_eighteen_or_above` and `seniority_years` are
+  derived from `date_of_birth` and `hired_on`. Income is nested `economy`, or
+  null when the person has no row — current pair only. The same current pair is
+  `GET /person/{id}/economy`; history is `GET /person/{id}/economy/history`. `has_login` is
+  whether that person has their own account; it never exposes the auth user id
+  itself. `is_self` marks the caller's own row.
+
+  `invite` is the live household invite (`email`, `expires_at`, `created_at`) or
+  `null`. The raw token is never here — only in the mail **Create invite** sent.
+}

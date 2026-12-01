@@ -1,0 +1,74 @@
+{
+  "property": {
+    "property_type": "house",
+    "address": "Lånevej 4, 4000 Roskilde",
+    "address_slug": "lanevej-4-4000-roskilde",
+    "point": {
+      "x": 12.08,
+      "y": 55.64
+    },
+    "postal_code": "4000",
+    "city": "Roskilde",
+    "property_id": 100023456,
+    "address_slug_prefix": "lan",
+    "weighted_area": 216.0,
+    "building_construction_year": 1968.0,
+    "latest_valuation_year": 2022,
+    "latest_property_valuation": 1452000.0,
+    "current_purchase_date": "2012-10-24T00:00:00",
+    "current_purchase_price": 1545000.0,
+    "current_transfer_type": "Almindelig fri handel",
+    "predicted_total_purchase_sum": 2925773.3865075083,
+    "scope": "property"
+  },
+  "property_candidates": [
+    {
+      "property_type": "house",
+      "address": "Lånevej 4, 4000 Roskilde",
+      "address_slug": "lanevej-4-4000-roskilde",
+      "point": {
+        "x": 12.08,
+        "y": 55.64
+      },
+      "postal_code": "4000",
+      "city": "Roskilde",
+      "property_id": 100023456,
+      "address_slug_prefix": "lan",
+      "weighted_area": 216.0,
+      "building_construction_year": 1968.0,
+      "latest_valuation_year": 2022,
+      "latest_property_valuation": 1452000.0,
+      "current_purchase_date": "2012-10-24T00:00:00",
+      "current_purchase_price": 1545000.0,
+      "current_transfer_type": "Almindelig fri handel",
+      "predicted_total_purchase_sum": 2925773.3865075083,
+      "scope": "property"
+    }
+  ],
+  "address_link_status": "matched",
+  "selected_registry_uuid": null,
+  "registry_objects": [
+    {
+      "registry_uuid": "00000000-0000-4000-8000-000000000001",
+      "registry_kind": "property",
+      "registrations": [],
+      "loans": [
+        {
+          "loan_type": "Realkredit lån",
+          "loan_variant": "Variabelt",
+          "interest_rate": 2.74,
+          "remaining_loan_term": 30.0,
+          "payments_per_term": 4.0,
+          "interest_only_terms": 10.0,
+          "contribution_rate": 0.7117372726355073,
+          "principal": 1654000.0,
+          "lender": "Jyske Realkredit",
+          "lender_vat": 13409838,
+          "registration_submitter_vat": 17616617,
+          "principal_balance": 1654000.0,
+          "refinance_date": "2028-01-01"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,24 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!--
+    The calculation engine: a function of its inputs, so it has no references of its own and its
+    banned symbols refuse the common clock, randomness, environment and I/O APIs (D183).
+  -->
+  <PropertyGroup>
+    <RootNamespace>FinoboPlatform.Calculator</RootNamespace>
+    <MustNotReference>FinoboPlatform;Microsoft.Extensions;Microsoft.AspNetCore;Microsoft.EntityFrameworkCore;Npgsql</MustNotReference>
+    <!-- CS8524 asks for a discard arm for undefined enum values, which DefinedValue.Checked already refuses;
+         without the arm, a new member fails the build at every switch that must decide it (CS8509). -->
+    <NoWarn>$(NoWarn);CS8524</NoWarn>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <AdditionalFiles Include="BannedSymbols.Calculator.txt" />
+  </ItemGroup>
+
+  <!-- The net salary's steps and rates stay internal; the tests read them to lock each one. -->
+  <ItemGroup>
+    <InternalsVisibleTo Include="FinoboPlatform.UnitTests" />
+  </ItemGroup>
+
+</Project>

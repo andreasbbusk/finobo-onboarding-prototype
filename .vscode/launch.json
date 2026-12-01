@@ -1,0 +1,55 @@
+{
+  // Debug configs for VS Code / Cursor. Both read this file.
+  "version": "0.2.0",
+  "configurations": [
+    {
+      // The .NET backend (apps/api) on port 4001, under the debugger, wired to
+      // the local database. Start `pnpm dev:infra` first.
+      //
+      // `coreclr` is the debug type both DotRush (Cursor) and the Microsoft C#
+      // extension (VS Code) register, so this config works in either editor.
+      // `program` is spelled out rather than taken from DotRush's
+      // ${command:dotrush.activeTargetPath} for the same reason.
+      //
+      // DO NOT ADD AN "env" BLOCK HERE. It would be silently discarded rather
+      // than merged.
+      //
+      // Both .NET debug adapters read launchSettings.json for a launch request,
+      // and DotRush's does it by assignment: with no launchSettingsFilePath given
+      // it discovers Properties/launchSettings.json on its own, then does
+      // `config.env = profile.environmentVariables` — replacing whatever this file
+      // said. The symptom is not a warning. It is a host that starts, serves
+      // /health, and answers 500 on every route that needs a dependency, because
+      // nothing was configured. applicationUrl is the one value that survives:
+      // the adapter merges it in as ASPNETCORE_URLS afterwards.
+      //
+      // That profile carries ASPNETCORE_ENVIRONMENT and nothing else, because it
+      // is tracked. The connection string, the secrets and the URLs live in
+      // src/FinoboPlatform.Api/appsettings.Development.json, which is gitignored
+      // and copied from appsettings.Development.example.json — so F5 and
+      // `dotnet run` still read one set of values. Copy it before the first run,
+      // or every dependency-backed route answers 500.
+      "type": "coreclr",
+      "request": "launch",
+      "name": "Debug .NET API",
+      "preLaunchTask": "build .NET API",
+      "program": "${workspaceFolder}/apps/api/src/FinoboPlatform.Api/bin/Debug/net10.0/FinoboPlatform.Api.dll",
+      "cwd": "${workspaceFolder}/apps/api/src/FinoboPlatform.Api",
+      "console": "integratedTerminal",
+      // Explicit, because the adapter's default is "the profile named https, or
+      // else the first one" — which would silently follow a profile added later.
+      "launchSettingsProfile": "http"
+    },
+    {
+      // Attach to a .NET API already running from a terminal. Pick
+      // FinoboPlatform.Api from the process list.
+      //
+      // The process picker is extension-specific: this is DotRush's. On VS Code
+      // with ms-dotnettools.csharp it is ${command:pickProcess}.
+      "type": "coreclr",
+      "request": "attach",
+      "name": "Attach to .NET API",
+      "processId": "${command:dotrush.pickProcess}"
+    }
+  ]
+}

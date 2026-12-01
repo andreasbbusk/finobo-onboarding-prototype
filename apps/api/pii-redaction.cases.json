@@ -1,0 +1,1587 @@
+{
+  "longInputs": [
+    { "rule": 0, "text": "bearer\taaaaaaa ", "repeat": 6666 },
+    { "rule": 0, "text": "Bearer  \t a ", "repeat": 8333 },
+    { "rule": 0, "text": "Authorization: \"Basi", "repeat": 5000 },
+    { "rule": 1, "text": "token=\"a ", "repeat": 11111 },
+    { "rule": 1, "text": "x_otp_code ", "repeat": 9090 },
+    { "rule": 1, "text": "xpassworxtokexsecre", "repeat": 5263 },
+    { "rule": 1, "text": "token=\"\\", "repeat": 11111 },
+    { "rule": 1, "text": "password=\"a\\\" ", "repeat": 7143 },
+    { "rule": 1, "text": "xAuthCodxVerificationCod", "repeat": 4000 },
+    { "rule": 1, "text": "token=\\\"a ", "repeat": 10000 },
+    { "rule": 2, "text": "cookies=\"a ", "repeat": 9090 },
+    { "rule": 2, "text": "cookie=\"a\\\" ", "repeat": 8334 },
+    { "rule": 2, "text": "cookie=a\"b\n", "repeat": 10000 },
+    { "rule": 3, "text": "010190-123 ", "repeat": 9090 },
+    { "rule": 4, "text": "&payload=", "repeat": 11111 },
+    { "rule": 4, "text": "&amp;Payload=a b\n", "repeat": 5883 },
+    { "rule": 5, "text": "a.b%40", "repeat": 16666 },
+    { "rule": 5, "text": "a@b.", "repeat": 25000 },
+    { "rule": 6, "text": "+45 1 2 3 4 5 6 7 ", "repeat": 5555 },
+    { "rule": 7, "text": "email=\"a ", "repeat": 11111 },
+    { "rule": 7, "text": "email=x.", "repeat": 12500 },
+    { "rule": 7, "text": "phone=@a) ", "repeat": 10000 },
+    { "rule": 8, "text": "DETAIL", "repeat": 16666 },
+    { "rule": 9, "text": "Failing row contains ", "repeat": 4761 },
+    { "rule": 10, "text": "?a&", "repeat": 33333 },
+    { "rule": 10, "text": "&quot;", "repeat": 16666 }
+  ],
+  "alwaysKeys": [
+    "password",
+    "accessToken",
+    "refresh_token",
+    "token_hash",
+    "authorization",
+    "Set-Cookie",
+    "cookie",
+    "cpr",
+    "code",
+    "codeHash",
+    "code_hash",
+    "otp",
+    "secret",
+    "apiKey",
+    "Resend--ApiKey",
+    "sessionId",
+    "authUserId",
+    "body",
+    "tok\u0130en",
+    "pass²word",
+    "to\u212aen",
+    "apiKey\n",
+    "x-finobo-client-ip",
+    "X-Forwarded-For",
+    "ip_address",
+    "client_ip_address",
+    "clientIpAddress",
+    "remoteIpAddress",
+    "X-Envoy-External-Address",
+    "X-Real-IP",
+    "True-Client-IP",
+    "CF-Connecting-IP",
+    "X-Originating-IP",
+    "remote_addr",
+    "ip",
+    "smsOtp",
+    "otpCode",
+    "visitorIp",
+    "customerIp",
+    "deviceIp",
+    "callerIp",
+    "requestIp",
+    "ipv4",
+    "ipv6",
+    "ipAddr",
+    "ip_addr",
+    "clientIpv4",
+    "clientIps",
+    "remoteAddress",
+    "oneTimeCode",
+    "verificationCode",
+    "smsCode",
+    "mfaCode",
+    "onetimecode",
+    "clientAddr",
+    "peerAddr",
+    "sourceAddr",
+    "x-client-addr",
+    "x-envoy-external-addr",
+    "peerAddress",
+    "resetCode",
+    "confirmationCode",
+    "clientAddress",
+    "sourceAddress",
+    "tooltip",
+    "skip",
+    "payload",
+    "Html",
+    "ſecret"
+  ],
+  "personalKeys": [
+    "email",
+    "userEmail",
+    "phone",
+    "phoneNumber",
+    "mobile",
+    "firstName",
+    "first_name",
+    "last_name",
+    "caseId",
+    "bbrNumber",
+    "property_value",
+    "monthlySavings",
+    "yearlySavings",
+    "freeText",
+    "currentMonthlyPayment",
+    "newMonthlyPayment",
+    "loanToValue",
+    "currentLoanCount",
+    "newLoanCount",
+    "enrichmentData",
+    "registeredLoans",
+    "lender",
+    "resightsData",
+    "bank",
+    "current_bank",
+    "suggestedBank",
+    "fixedMonthlyExpenses",
+    "fixed_monthly_expenses",
+    "firstAdultGrossMonthlySalary",
+    "secondAdultGrossMonthlySalary",
+    "gross_income_monthly",
+    "GrossIncomeMonthly",
+    "net_income_monthly",
+    "gross_income_history",
+    "net_income_history",
+    "grossMonthlyHouseholdIncome",
+    "postalCode",
+    "to",
+    "address",
+    "detail",
+    "Detail",
+    "zip",
+    "shipAddress",
+    "mailServerAddress",
+    "server.address.street",
+    "DbMessage",
+    "Hint",
+    "slug"
+  ],
+  "safeKeys": [
+    "statusCode",
+    "status_code",
+    "errorCode",
+    "keyword",
+    "userId",
+    "id",
+    "url",
+    "method",
+    "message",
+    "trace_id",
+    "span_id",
+    "event_id",
+    "name",
+    "timestamp",
+    "filename",
+    "transaction",
+    "details",
+    "EMA\u0130L",
+    "membership",
+    "ownership",
+    "rootPath",
+    "footprint",
+    "relationship",
+    "url.path",
+    "http.route",
+    "user_agent.original",
+    "server.address",
+    "url.full",
+    "url.template",
+    "db.query.text"
+  ],
+  "payloads": [
+    {
+      "input": {
+        "income": { "firstAdultGrossMonthlySalary": 35000, "secondAdultGrossMonthlySalary": 19600 }
+      },
+      "expected": {
+        "income": {
+          "firstAdultGrossMonthlySalary": "[Filtered]",
+          "secondAdultGrossMonthlySalary": "[Filtered]"
+        }
+      },
+      "expectedOnErrorEvent": {
+        "income": { "firstAdultGrossMonthlySalary": 35000, "secondAdultGrossMonthlySalary": 19600 }
+      }
+    },
+    {
+      "input": "User user.name@example.com not found",
+      "expected": "User [Filtered] not found",
+      "expectedOnErrorEvent": "User user.name@example.com not found"
+    },
+    {
+      "input": "FinoboPlatform.Api@1.0.12+4f2a9c1",
+      "expected": "FinoboPlatform.Api@1.0.12+4f2a9c1",
+      "expectedOnErrorEvent": "FinoboPlatform.Api@1.0.12+4f2a9c1"
+    },
+    {
+      "input": "cpr 010190-1234 seen",
+      "expected": "cpr [Filtered] seen",
+      "expectedOnErrorEvent": "cpr [Filtered] seen"
+    },
+    {
+      "input": "cpr 0101901234 seen",
+      "expected": "cpr [Filtered] seen",
+      "expectedOnErrorEvent": "cpr [Filtered] seen"
+    },
+    {
+      "input": "at 1751800000 ms",
+      "expected": "at 1751800000 ms",
+      "expectedOnErrorEvent": "at 1751800000 ms"
+    },
+    {
+      "input": "call +45 12 34 56 78 now",
+      "expected": "call [Filtered] now",
+      "expectedOnErrorEvent": "call +45 12 34 56 78 now"
+    },
+    {
+      "input": "order 12345678 shipped",
+      "expected": "order 12345678 shipped",
+      "expectedOnErrorEvent": "order 12345678 shipped"
+    },
+    {
+      "input": "login failed for password=hunter2",
+      "expected": "login failed for password=[Filtered]",
+      "expectedOnErrorEvent": "login failed for password=[Filtered]"
+    },
+    {
+      "input": "sent token: eyJabc.def",
+      "expected": "sent token=[Filtered]",
+      "expectedOnErrorEvent": "sent token=[Filtered]"
+    },
+    {
+      "input": "sent TOKEN: eyJabc.def",
+      "expected": "sent TOKEN=[Filtered]",
+      "expectedOnErrorEvent": "sent TOKEN=[Filtered]"
+    },
+    {
+      "input": "email=user.name@example.com&next=/dashboard",
+      "expected": "email=[Filtered]&next=[Filtered]",
+      "expectedOnErrorEvent": "email=user.name@example.com&next=/dashboard"
+    },
+    {
+      "input": "Failing row contains (9d1c8a2e-1f3b-4a7c-8e55-2b6f0a9d4c31, 3600.00, 43200.00, 200000.00).",
+      "expected": "Failing row contains ([Filtered])",
+      "expectedOnErrorEvent": "Failing row contains (9d1c8a2e-1f3b-4a7c-8e55-2b6f0a9d4c31, 3600.00, 43200.00, 200000.00)."
+    },
+    {
+      "input": "Failing row contains (9d1c8a2e-1f3b-4a7c-8e55-2b6f0a9d4c31, 3600.00, 43200.00, 200000.00). for user.name@example.com",
+      "expected": "Failing row contains ([Filtered])",
+      "expectedOnErrorEvent": "Failing row contains (9d1c8a2e-1f3b-4a7c-8e55-2b6f0a9d4c31, 3600.00, 43200.00, 200000.00). for user.name@example.com"
+    },
+    {
+      "input": "Failing row contains (\"secret)\", 3600.00).",
+      "expected": "Failing row contains ([Filtered])",
+      "expectedOnErrorEvent": "Failing row contains (\"secret)\", 3600.00)."
+    },
+    {
+      "input": "Failing row contains (secret), 3600.00).",
+      "expected": "Failing row contains ([Filtered])",
+      "expectedOnErrorEvent": "Failing row contains (secret), 3600.00)."
+    },
+    {
+      "input": "Failing row contains (O'Brien, 3600.00).",
+      "expected": "Failing row contains ([Filtered])",
+      "expectedOnErrorEvent": "Failing row contains (O'Brien, 3600.00)."
+    },
+    {
+      "input": "Failing row contains (line1\nsecret-address, 3600.00).",
+      "expected": "Failing row contains ([Filtered])",
+      "expectedOnErrorEvent": "Failing row contains (line1\nsecret-address, 3600.00)."
+    },
+    {
+      "input": "42501: adgang nægtet\n\nDETAIL: Fejlende række indeholder (secret-address, 3600.00).",
+      "expected": "42501: adgang nægtet\n\nDETAIL: [Filtered]",
+      "expectedOnErrorEvent": "42501: adgang nægtet\n\nDETAIL: Fejlende række indeholder (secret-address, 3600.00)."
+    },
+    {
+      "input": "DETAIL: line1\nsecret-address",
+      "expected": "DETAIL: [Filtered]",
+      "expectedOnErrorEvent": "DETAIL: line1\nsecret-address"
+    },
+    {
+      "input": "42501: permission denied for table person",
+      "expected": "42501: permission denied for table person",
+      "expectedOnErrorEvent": "42501: permission denied for table person"
+    },
+    {
+      "input": "Detail redacted as it may contain sensitive data.",
+      "expected": "Detail redacted as it may contain sensitive data.",
+      "expectedOnErrorEvent": "Detail redacted as it may contain sensitive data."
+    },
+    { "input": "æ0101901234", "expected": "æ[Filtered]", "expectedOnErrorEvent": "æ[Filtered]" },
+    { "input": "0101901234æ", "expected": "[Filtered]æ", "expectedOnErrorEvent": "[Filtered]æ" },
+    {
+      "input": "xætoken=abc",
+      "expected": "xætoken=[Filtered]",
+      "expectedOnErrorEvent": "xætoken=[Filtered]"
+    },
+    {
+      "input": "æDETAIL: row",
+      "expected": "æDETAIL: [Filtered]",
+      "expectedOnErrorEvent": "æDETAIL: row"
+    },
+    {
+      "input": "DETAIL:\ufeffrow",
+      "expected": "DETAIL:\ufeff[Filtered]",
+      "expectedOnErrorEvent": "DETAIL:\ufeffrow"
+    },
+    {
+      "input": "DETAIL:\u0085row",
+      "expected": "DETAIL:\u0085[Filtered]",
+      "expectedOnErrorEvent": "DETAIL:\u0085row"
+    },
+    {
+      "input": "token=abc\ufeffdef",
+      "expected": "token=[Filtered]",
+      "expectedOnErrorEvent": "token=[Filtered]"
+    },
+    {
+      "input": "call +45\ufeff12\u00853456 78 now",
+      "expected": "call [Filtered] now",
+      "expectedOnErrorEvent": "call +45\ufeff12\u00853456 78 now"
+    },
+    {
+      "input": "to\u212aen=abc",
+      "expected": "to\u212aen=[Filtered]",
+      "expectedOnErrorEvent": "to\u212aen=[Filtered]"
+    },
+    {
+      "input": "paſſword=hunter2",
+      "expected": "paſſword=[Filtered]",
+      "expectedOnErrorEvent": "paſſword=[Filtered]"
+    },
+    {
+      "input": "ſecret=abc",
+      "expected": "ſecret=[Filtered]",
+      "expectedOnErrorEvent": "ſecret=[Filtered]"
+    },
+    {
+      "input": "ſtoken=abc",
+      "expected": "ſtoken=[Filtered]",
+      "expectedOnErrorEvent": "ſtoken=[Filtered]"
+    },
+    {
+      "input": "ſpassword=hunter2",
+      "expected": "ſpassword=[Filtered]",
+      "expectedOnErrorEvent": "ſpassword=[Filtered]"
+    },
+    {
+      "input": "ſpassword: hunter2",
+      "expected": "ſpassword=[Filtered]",
+      "expectedOnErrorEvent": "ſpassword=[Filtered]"
+    },
+    {
+      "input": "passcode=1234",
+      "expected": "passcode=1234",
+      "expectedOnErrorEvent": "passcode=1234"
+    },
+    {
+      "input": "StatusCode: 500",
+      "expected": "StatusCode: 500",
+      "expectedOnErrorEvent": "StatusCode: 500"
+    },
+    {
+      "input": "token=abc\u00a0password =hunter2",
+      "expected": "token=[Filtered]\u00a0password=[Filtered]",
+      "expectedOnErrorEvent": "token=[Filtered]\u00a0password=[Filtered]"
+    },
+    {
+      "input": "q=one@example.com+two@example.org",
+      "expected": "q=[Filtered]",
+      "expectedOnErrorEvent": "q=one@example.com+two@example.org"
+    },
+    {
+      "input": "phone: +45 12 34 56 78",
+      "expected": "phone=[Filtered]",
+      "expectedOnErrorEvent": "phone: +45 12 34 56 78"
+    },
+    {
+      "input": "user+4512345678@example.com",
+      "expected": "[Filtered]",
+      "expectedOnErrorEvent": "user+4512345678@example.com"
+    },
+    {
+      "input": "paſſword:+45 1234 5678",
+      "expected": "paſſword=[Filtered] 1234 5678",
+      "expectedOnErrorEvent": "paſſword=[Filtered] 1234 5678"
+    },
+    {
+      "input": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx@example.com",
+      "expected": "[Filtered]",
+      "expectedOnErrorEvent": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx@example.com"
+    },
+    {
+      "input": "/onboarding/phone/%2B4512345678",
+      "expected": "/onboarding/phone/[Filtered]",
+      "expectedOnErrorEvent": "/onboarding/phone/+4512345678"
+    },
+    {
+      "input": "p=%2B4512345678&next=%2Fdashboard",
+      "expected": "p=[Filtered]&next=[Filtered]",
+      "expectedOnErrorEvent": "p=+4512345678&next=/dashboard"
+    },
+    {
+      "input": "/x/%2b4512345678",
+      "expected": "/x/[Filtered]",
+      "expectedOnErrorEvent": "/x/+4512345678"
+    },
+    {
+      "input": "q=user%40example.com",
+      "expected": "q=[Filtered]",
+      "expectedOnErrorEvent": "q=user@example.com"
+    },
+    {
+      "input": "/users/user%2Btest%40example.com/x",
+      "expected": "/users/[Filtered]/x",
+      "expectedOnErrorEvent": "/users/user+test@example.com/x"
+    },
+    { "input": "a%2540b.dk", "expected": "[Filtered]", "expectedOnErrorEvent": "a@b.dk" },
+    {
+      "input": "/x/%252B4512345678",
+      "expected": "/x/[Filtered]",
+      "expectedOnErrorEvent": "/x/+4512345678"
+    },
+    {
+      "input": "/x/%25252B4512345678",
+      "expected": "[Filtered]",
+      "expectedOnErrorEvent": "[Filtered]"
+    },
+    {
+      "input": "token=abc%20def&x=1",
+      "expected": "token=[Filtered]&x=[Filtered]",
+      "expectedOnErrorEvent": "token=[Filtered]&x=1"
+    },
+    {
+      "input": "password=a%26b",
+      "expected": "password=[Filtered]",
+      "expectedOnErrorEvent": "password=[Filtered]"
+    },
+    { "input": "q=a+b%20c", "expected": "q=a+b c", "expectedOnErrorEvent": "q=a+b c" },
+    {
+      "input": "p=+4512345678",
+      "expected": "p=[Filtered]",
+      "expectedOnErrorEvent": "p=+4512345678"
+    },
+    { "input": "100% sure", "expected": "100% sure", "expectedOnErrorEvent": "100% sure" },
+    { "input": "%G1%4", "expected": "%G1%4", "expectedOnErrorEvent": "%G1%4" },
+    { "input": "50%", "expected": "50%", "expectedOnErrorEvent": "50%" },
+    { "input": "a%C3b", "expected": "a\ufffdb", "expectedOnErrorEvent": "a\ufffdb" },
+    { "input": "%C3%A6ble", "expected": "æble", "expectedOnErrorEvent": "æble" },
+    {
+      "input": "%FF%2B4512345678",
+      "expected": "\ufffd[Filtered]",
+      "expectedOnErrorEvent": "\ufffd+4512345678"
+    },
+    { "input": "%E2%80x", "expected": "\ufffdx", "expectedOnErrorEvent": "\ufffdx" },
+    { "input": "%C0%AF", "expected": "\ufffd\ufffd", "expectedOnErrorEvent": "\ufffd\ufffd" },
+    {
+      "input": "%ED%A0%80",
+      "expected": "\ufffd\ufffd\ufffd",
+      "expectedOnErrorEvent": "\ufffd\ufffd\ufffd"
+    },
+    {
+      "input": "%F4%90%80%80",
+      "expected": "\ufffd\ufffd\ufffd\ufffd",
+      "expectedOnErrorEvent": "\ufffd\ufffd\ufffd\ufffd"
+    },
+    { "input": "%F0%9F%98%80", "expected": "😀", "expectedOnErrorEvent": "😀" },
+    { "input": "%EF%BB%BFx", "expected": "\ufeffx", "expectedOnErrorEvent": "\ufeffx" },
+    {
+      "input": "%%2B4512345678",
+      "expected": "%[Filtered]",
+      "expectedOnErrorEvent": "%+4512345678"
+    },
+    {
+      "input": "%C3%2B4512345678%G1",
+      "expected": "\ufffd[Filtered]%G1",
+      "expectedOnErrorEvent": "\ufffd+4512345678%G1"
+    },
+    { "input": "+4512345678", "expected": "[Filtered]", "expectedOnErrorEvent": "+4512345678" },
+    {
+      "input": "nothing to decode here",
+      "expected": "nothing to decode here",
+      "expectedOnErrorEvent": "nothing to decode here"
+    },
+    {
+      "input": "(+45) 12 34 56 78",
+      "expected": "(+45) 12 34 56 78",
+      "expectedOnErrorEvent": "(+45) 12 34 56 78"
+    },
+    {
+      "input": "0045 12 34 56 78",
+      "expected": "0045 12 34 56 78",
+      "expectedOnErrorEvent": "0045 12 34 56 78"
+    },
+    {
+      "input": "+45 12  34 56 78",
+      "expected": "+45 12  34 56 78",
+      "expectedOnErrorEvent": "+45 12  34 56 78"
+    },
+    {
+      "input": "+45.12.34.56.78",
+      "expected": "+45.12.34.56.78",
+      "expectedOnErrorEvent": "+45.12.34.56.78"
+    },
+    {
+      "input": "p=%2B45+12+34+56+78",
+      "expected": "p=+45+12+34+56+78",
+      "expectedOnErrorEvent": "p=+45+12+34+56+78"
+    },
+    {
+      "input": "phone: +45 12 34 56 78;code: 123456",
+      "expected": "phone=[Filtered]",
+      "expectedOnErrorEvent": "phone: +45 12 34 56 78;code=[Filtered]"
+    },
+    {
+      "input": "user@example.com.Code: 123456",
+      "expected": "[Filtered]=[Filtered]",
+      "expectedOnErrorEvent": "user@example.com.Code=[Filtered]"
+    },
+    {
+      "input": "øcpr=passwd\t=hunter2",
+      "expected": "øcpr=[Filtered]\t=hunter2",
+      "expectedOnErrorEvent": "øcpr=[Filtered]\t=hunter2"
+    },
+    {
+      "input": "password: token: abc",
+      "expected": "password=[Filtered] abc",
+      "expectedOnErrorEvent": "password=[Filtered] abc"
+    },
+    {
+      "input": "token=abc,DETAIL: secret",
+      "expected": "token=[Filtered] secret",
+      "expectedOnErrorEvent": "token=[Filtered] secret"
+    },
+    {
+      "input": "Status code: 500",
+      "expected": "Status code=[Filtered]",
+      "expectedOnErrorEvent": "Status code=[Filtered]"
+    },
+    {
+      "input": "access_token=abc",
+      "expected": "access_token=[Filtered]",
+      "expectedOnErrorEvent": "access_token=[Filtered]"
+    },
+    {
+      "input": "+45 12 34 56 78test@localhost@x.dk",
+      "expected": "+45 12 34 56 [Filtered]",
+      "expectedOnErrorEvent": "+45 12 34 56 78test@localhost@x.dk"
+    },
+    {
+      "input": "+45\u0661\u0662\u0663\u0664\u0665\u0666\u0667\u0668 \u0660\u0661\u0660\u0661\u0669\u0660\u0661\u0662\u0663\u0664",
+      "expected": "+45\u0661\u0662\u0663\u0664\u0665\u0666\u0667\u0668 \u0660\u0661\u0660\u0661\u0669\u0660\u0661\u0662\u0663\u0664",
+      "expectedOnErrorEvent": "+45\u0661\u0662\u0663\u0664\u0665\u0666\u0667\u0668 \u0660\u0661\u0660\u0661\u0669\u0660\u0661\u0662\u0663\u0664"
+    },
+    {
+      "input": "token=abc\u0085def",
+      "expected": "token=[Filtered]",
+      "expectedOnErrorEvent": "token=[Filtered]"
+    },
+    {
+      "input": "ema\u0130l=x ema\u0131l=y",
+      "expected": "ema\u0130l=x ema\u0131l=y",
+      "expectedOnErrorEvent": "ema\u0130l=x ema\u0131l=y"
+    },
+    {
+      "input": "\u212atoken=abc",
+      "expected": "\u212atoken=[Filtered]",
+      "expectedOnErrorEvent": "\u212atoken=[Filtered]"
+    },
+    {
+      "input": "DETAIL: a\u2028b\rc",
+      "expected": "DETAIL: [Filtered]",
+      "expectedOnErrorEvent": "DETAIL: a\u2028b\rc"
+    },
+    {
+      "input": "Failing row contains (a\u2029b",
+      "expected": "Failing row contains ([Filtered])",
+      "expectedOnErrorEvent": "Failing row contains (a\u2029b"
+    },
+    {
+      "input": "😀0101901234😀",
+      "expected": "😀[Filtered]😀",
+      "expectedOnErrorEvent": "😀[Filtered]😀"
+    },
+    {
+      "input": "user+4512345678%40example.com",
+      "expected": "[Filtered]",
+      "expectedOnErrorEvent": "user+4512345678@example.com"
+    },
+    {
+      "input": "GET /address/search?query=Testvej%2042&page=2 localhost",
+      "expected": "GET /address/search?query=[Filtered]&page=[Filtered]",
+      "expectedOnErrorEvent": "GET /address/search?query=Testvej 42&page=2 localhost"
+    },
+    {
+      "input": "https://api.example.com/v2/x?q=Kildevej 1&x=2#top",
+      "expected": "https://api.example.com/v2/x?q=[Filtered]&x=[Filtered]#top",
+      "expectedOnErrorEvent": "https://api.example.com/v2/x?q=Kildevej 1&x=2#top"
+    },
+    {
+      "input": "user%2Bsales@example.com",
+      "expected": "[Filtered]",
+      "expectedOnErrorEvent": "user+sales@example.com"
+    },
+    {
+      "input": "user.0101901234%40example.com",
+      "expected": "user.[Filtered]@example.com",
+      "expectedOnErrorEvent": "user.[Filtered]@example.com"
+    },
+    { "input": "a@b.dk%40c.dk", "expected": "[Filtered]", "expectedOnErrorEvent": "a@b.dk@c.dk" },
+    {
+      "input": "50%off@example.com",
+      "expected": "50%[Filtered]",
+      "expectedOnErrorEvent": "50%off@example.com"
+    },
+    {
+      "input": "token=\"abc def\" rest",
+      "expected": "token=[Filtered] rest",
+      "expectedOnErrorEvent": "token=[Filtered] rest"
+    },
+    {
+      "input": "password: 'a b' rest",
+      "expected": "password=[Filtered] rest",
+      "expectedOnErrorEvent": "password=[Filtered] rest"
+    },
+    {
+      "input": "token=\"abc def",
+      "expected": "token=[Filtered] def",
+      "expectedOnErrorEvent": "token=[Filtered] def"
+    },
+    {
+      "input": "{\"firstname\":\"X\",\"token\":\"abc\"}",
+      "expected": "{\"firstname\":\"X\",\"token=[Filtered]}",
+      "expectedOnErrorEvent": "{\"firstname\":\"X\",\"token=[Filtered]}"
+    },
+    {
+      "input": "exit code: 1",
+      "expected": "exit code=[Filtered]",
+      "expectedOnErrorEvent": "exit code=[Filtered]"
+    },
+    {
+      "input": "{ code: 'ECONNREFUSED' }",
+      "expected": "{ code=[Filtered] }",
+      "expectedOnErrorEvent": "{ code=[Filtered] }"
+    },
+    {
+      "input": "refresh_token=abc",
+      "expected": "refresh_token=[Filtered]",
+      "expectedOnErrorEvent": "refresh_token=[Filtered]"
+    },
+    {
+      "input": "client_secret=abc",
+      "expected": "client_secret=[Filtered]",
+      "expectedOnErrorEvent": "client_secret=[Filtered]"
+    },
+    {
+      "input": "a@b.dk.token=abc",
+      "expected": "[Filtered]=[Filtered]",
+      "expectedOnErrorEvent": "a@b.dk.token=[Filtered]"
+    },
+    {
+      "input": "+45 12 34 56 78otp:cpr: s3cr3t",
+      "expected": "[Filtered]otp:cpr=[Filtered]",
+      "expectedOnErrorEvent": "+45 12 34 56 78otp:cpr=[Filtered]"
+    },
+    {
+      "input": "LIKE '%ab%'",
+      "expected": "LIKE '\ufffd%'",
+      "expectedOnErrorEvent": "LIKE '\ufffd%'"
+    },
+    { "input": "50%AE", "expected": "50\ufffd", "expectedOnErrorEvent": "50\ufffd" },
+    {
+      "input": {
+        "nested": {
+          "nested": {
+            "nested": {
+              "nested": {
+                "nested": {
+                  "nested": {
+                    "nested": {
+                      "nested": {
+                        "nested": {
+                          "nested": {
+                            "nested": {
+                              "nested": {
+                                "nested": {
+                                  "nested": {
+                                    "nested": {
+                                      "nested": {
+                                        "nested": {
+                                          "nested": {
+                                            "nested": {
+                                              "nested": { "nested": { "offerId": "offer-9" } }
+                                            }
+                                          }
+                                        }
+                                      }
+                                    }
+                                  }
+                                }
+                              }
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "expected": {
+        "nested": {
+          "nested": {
+            "nested": {
+              "nested": {
+                "nested": {
+                  "nested": {
+                    "nested": {
+                      "nested": {
+                        "nested": {
+                          "nested": {
+                            "nested": {
+                              "nested": {
+                                "nested": {
+                                  "nested": {
+                                    "nested": {
+                                      "nested": {
+                                        "nested": {
+                                          "nested": { "nested": { "nested": "[Filtered]" } }
+                                        }
+                                      }
+                                    }
+                                  }
+                                }
+                              }
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "expectedOnErrorEvent": {
+        "nested": {
+          "nested": {
+            "nested": {
+              "nested": {
+                "nested": {
+                  "nested": {
+                    "nested": {
+                      "nested": {
+                        "nested": {
+                          "nested": {
+                            "nested": {
+                              "nested": {
+                                "nested": {
+                                  "nested": {
+                                    "nested": {
+                                      "nested": {
+                                        "nested": {
+                                          "nested": { "nested": { "nested": "[Filtered]" } }
+                                        }
+                                      }
+                                    }
+                                  }
+                                }
+                              }
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "input": ["x", { "code": 1 }, [null, true, false, 1.5, "user@example.com"]],
+      "expected": ["x", { "code": "[Filtered]" }, [null, true, false, 1.5, "[Filtered]"]],
+      "expectedOnErrorEvent": [
+        "x",
+        { "code": "[Filtered]" },
+        [null, true, false, 1.5, "user@example.com"]
+      ]
+    },
+    {
+      "input": { "n": 3101901234, "ok": true, "none": null },
+      "expected": { "n": 3101901234, "ok": true, "none": null },
+      "expectedOnErrorEvent": { "n": 3101901234, "ok": true, "none": null }
+    },
+    {
+      "input": { "email": { "a": 1 }, "tokens": ["a"], "password": null },
+      "expected": { "email": "[Filtered]", "tokens": "[Filtered]", "password": "[Filtered]" },
+      "expectedOnErrorEvent": {
+        "email": { "a": 1 },
+        "tokens": "[Filtered]",
+        "password": "[Filtered]"
+      }
+    },
+    {
+      "input": {
+        "request": { "query_string": "?query=Testvej%2042&page=2&flag&&user%40example.com=1" }
+      },
+      "expected": {
+        "request": {
+          "query_string": "?query=[Filtered]&page=[Filtered]&[Filtered]&&[Filtered]=[Filtered]"
+        }
+      },
+      "expectedOnErrorEvent": {
+        "request": { "query_string": "?query=Testvej 42&page=2&flag&&user@example.com=1" }
+      }
+    },
+    {
+      "input": { "query_string": "a=1&b=", "queryString": { "q": "x" }, "QUERY_STRING": null },
+      "expected": {
+        "query_string": "a=[Filtered]&b=[Filtered]",
+        "queryString": "[Filtered]",
+        "QUERY_STRING": null
+      },
+      "expectedOnErrorEvent": {
+        "query_string": "a=1&b=",
+        "queryString": "[Filtered]",
+        "QUERY_STRING": null
+      }
+    },
+    {
+      "input": {
+        "contexts": { "trace": { "data": { "http.query": "query=Testvej%2042&page=2" } } }
+      },
+      "expected": {
+        "contexts": { "trace": { "data": { "http.query": "query=[Filtered]&page=[Filtered]" } } }
+      },
+      "expectedOnErrorEvent": {
+        "contexts": { "trace": { "data": { "http.query": "query=Testvej 42&page=2" } } }
+      }
+    },
+    {
+      "input": "GET /x?Vestergade%2012 localhost",
+      "expected": "GET /x?[Filtered]",
+      "expectedOnErrorEvent": "GET /x?Vestergade 12 localhost"
+    },
+    {
+      "input": "Is the token valid? Check config",
+      "expected": "Is the token valid? Check config",
+      "expectedOnErrorEvent": "Is the token valid? Check config"
+    },
+    {
+      "input": "R&D department",
+      "expected": "R&[Filtered]",
+      "expectedOnErrorEvent": "R&D department"
+    },
+    {
+      "input": "see /x?a=&b=1",
+      "expected": "see /x?[Filtered]&b=[Filtered]",
+      "expectedOnErrorEvent": "see /x?a=&b=1"
+    },
+    {
+      "input": "user+4512345678%2540example.com",
+      "expected": "user[Filtered]@example.com",
+      "expectedOnErrorEvent": "user+4512345678@example.com"
+    },
+    { "input": "token+=+abc", "expected": "token+=+abc", "expectedOnErrorEvent": "token+=+abc" },
+    {
+      "input": "code+:+123456",
+      "expected": "code+:+123456",
+      "expectedOnErrorEvent": "code+:+123456"
+    },
+    {
+      "input": "DETAIL:+secret",
+      "expected": "DETAIL:+secret",
+      "expectedOnErrorEvent": "DETAIL:+secret"
+    },
+    {
+      "input": "Failing+row+contains+(secret,+3600)",
+      "expected": "Failing+row+contains+(secret,+3600)",
+      "expectedOnErrorEvent": "Failing+row+contains+(secret,+3600)"
+    },
+    {
+      "input": "token=\"a\\\"b c\"",
+      "expected": "token=[Filtered]",
+      "expectedOnErrorEvent": "token=[Filtered]"
+    },
+    {
+      "input": "/v2/autocomplete/Testvej 42",
+      "expected": "/v2/autocomplete/Testvej 42",
+      "expectedOnErrorEvent": "/v2/autocomplete/Testvej 42"
+    },
+    {
+      "input": { "query_string": "?Vestergade%2012" },
+      "expected": { "query_string": "?[Filtered]" },
+      "expectedOnErrorEvent": { "query_string": "?Vestergade 12" }
+    },
+    {
+      "input": { "query_string": "?a=1&Vestergade 12, 8000 Aarhus" },
+      "expected": { "query_string": "?a=[Filtered]&[Filtered]" },
+      "expectedOnErrorEvent": { "query_string": "?a=1&Vestergade 12, 8000 Aarhus" }
+    },
+    {
+      "input": { "query_string": "?a=1;b=jane" },
+      "expected": { "query_string": "?a=[Filtered]" },
+      "expectedOnErrorEvent": { "query_string": "?a=1;b=jane" }
+    },
+    {
+      "input": { "query_string": "?=x" },
+      "expected": { "query_string": "?=[Filtered]" },
+      "expectedOnErrorEvent": { "query_string": "?=x" }
+    },
+    {
+      "input": { "query_string": "?a=b=c" },
+      "expected": { "query_string": "?a=[Filtered]" },
+      "expectedOnErrorEvent": { "query_string": "?a=b=c" }
+    },
+    {
+      "input": "Task<decimal?> Repository.FindAsync(Guid id)",
+      "expected": "Task<decimal?> Repository.FindAsync(Guid id)",
+      "expectedOnErrorEvent": "Task<decimal?> Repository.FindAsync(Guid id)"
+    },
+    {
+      "input": "'&' is an invalid start of an entity name",
+      "expected": "'&' is an invalid start of an entity name",
+      "expectedOnErrorEvent": "'&' is an invalid start of an entity name"
+    },
+    {
+      "input": "'?' is invalid after a value",
+      "expected": "'?' is invalid after a value",
+      "expectedOnErrorEvent": "'?' is invalid after a value"
+    },
+    {
+      "input": "&quot;email&quot;: &quot;x&quot;",
+      "expected": "&quot;email&quot;: &quot;x&quot;",
+      "expectedOnErrorEvent": "&quot;email&quot;: &quot;x&quot;"
+    },
+    { "input": "x ?? y", "expected": "x ?? y", "expectedOnErrorEvent": "x ?? y" },
+    { "input": "a?.b?.c", "expected": "a?.b?.c", "expectedOnErrorEvent": "a?.b?.c" },
+    { "input": "Hvad nu?\"", "expected": "Hvad nu?\"", "expectedOnErrorEvent": "Hvad nu?\"" },
+    {
+      "input": "R&D budget 2026",
+      "expected": "R&[Filtered]",
+      "expectedOnErrorEvent": "R&D budget 2026"
+    },
+    {
+      "input": "GET /x?$filter=Name eq 1&page=2",
+      "expected": "GET /x?$filter=[Filtered]&page=[Filtered]",
+      "expectedOnErrorEvent": "GET /x?$filter=Name eq 1&page=2"
+    },
+    {
+      "input": "/x?a=1&amp;b=secret",
+      "expected": "/x?a=[Filtered]&amp;b=[Filtered]",
+      "expectedOnErrorEvent": "/x?a=1&amp;b=secret"
+    },
+    {
+      "input": "pasSword=x PWD=y Token=z",
+      "expected": "pasSword=[Filtered] PWD=[Filtered] Token=[Filtered]",
+      "expectedOnErrorEvent": "pasSword=[Filtered] PWD=[Filtered] Token=[Filtered]"
+    },
+    {
+      "input": "Email: user@example.com",
+      "expected": "Email=[Filtered]",
+      "expectedOnErrorEvent": "Email: user@example.com"
+    },
+    {
+      "input": {
+        "message": "signIn failed for user@example.com token=abc",
+        "user": { "email": "user@example.com", "ip_address": "198.51.100.7", "id": "user-1" },
+        "request": {
+          "query_string": "?query=Testvej%2042&token=abc&flag",
+          "headers": {
+            "Authorization": "Bearer x",
+            "x-finobo-client-ip": "198.51.100.7",
+            "user-agent": "xunit"
+          }
+        },
+        "extra": {
+          "phone": "+4512345678",
+          "Detail": "Failing row contains (0101901234, Testvej 42).",
+          "code": "123456"
+        },
+        "breadcrumbs": [
+          {
+            "message": "incoming request GET /x?query=Testvej%2042 for user@example.com",
+            "data": { "url": "https://x.example/y?q=Testvej 42", "email": "user@example.com" }
+          }
+        ]
+      },
+      "expected": {
+        "message": "signIn failed for [Filtered] token=[Filtered]",
+        "user": { "email": "[Filtered]", "ip_address": "[Filtered]", "id": "user-1" },
+        "request": {
+          "query_string": "?query=[Filtered]&token=[Filtered]&[Filtered]",
+          "headers": {
+            "Authorization": "[Filtered]",
+            "x-finobo-client-ip": "[Filtered]",
+            "user-agent": "xunit"
+          }
+        },
+        "extra": { "phone": "[Filtered]", "Detail": "[Filtered]", "code": "[Filtered]" },
+        "breadcrumbs": [
+          {
+            "message": "incoming request GET /x?query=[Filtered]",
+            "data": { "url": "https://x.example/y?q=[Filtered]", "email": "[Filtered]" }
+          }
+        ]
+      },
+      "expectedOnErrorEvent": {
+        "message": "signIn failed for user@example.com token=[Filtered]",
+        "user": { "email": "user@example.com", "ip_address": "[Filtered]", "id": "user-1" },
+        "request": {
+          "query_string": "?query=Testvej 42&token=[Filtered]&flag",
+          "headers": {
+            "Authorization": "[Filtered]",
+            "x-finobo-client-ip": "[Filtered]",
+            "user-agent": "xunit"
+          }
+        },
+        "extra": {
+          "phone": "+4512345678",
+          "Detail": "Failing row contains ([Filtered], Testvej 42).",
+          "code": "[Filtered]"
+        },
+        "breadcrumbs": [
+          {
+            "message": "incoming request GET /x?query=[Filtered]",
+            "data": { "url": "https://x.example/y?q=[Filtered]", "email": "[Filtered]" }
+          }
+        ]
+      }
+    },
+    {
+      "input": {
+        "breadcrumbs": {
+          "values": [
+            { "message": "phone: +45 12 34 56 78", "data": { "Detail": "DETAIL: Testvej 42" } }
+          ]
+        },
+        "nested": { "breadcrumbs": "user@example.com" }
+      },
+      "expected": {
+        "breadcrumbs": {
+          "values": [{ "message": "phone=[Filtered]", "data": { "Detail": "[Filtered]" } }]
+        },
+        "nested": { "breadcrumbs": "[Filtered]" }
+      },
+      "expectedOnErrorEvent": {
+        "breadcrumbs": {
+          "values": [{ "message": "phone=[Filtered]", "data": { "Detail": "[Filtered]" } }]
+        },
+        "nested": { "breadcrumbs": "user@example.com" }
+      }
+    },
+    {
+      "input": "access_token=eyJabc&token_type=Bearer",
+      "expected": "access_token=[Filtered]&token_type=[Filtered]",
+      "expectedOnErrorEvent": "access_token=[Filtered]&token_type=Bearer"
+    },
+    {
+      "input": "id_token=abc",
+      "expected": "id_token=[Filtered]",
+      "expectedOnErrorEvent": "id_token=[Filtered]"
+    },
+    {
+      "input": "https://x.example/cb#access_token=eyJabc",
+      "expected": "https://x.example/cb#access_token=[Filtered]",
+      "expectedOnErrorEvent": "https://x.example/cb#access_token=[Filtered]"
+    },
+    {
+      "input": "status_code=500",
+      "expected": "status_code=500",
+      "expectedOnErrorEvent": "status_code=500"
+    },
+    {
+      "input": "verification_code=123456",
+      "expected": "verification_code=[Filtered]",
+      "expectedOnErrorEvent": "verification_code=[Filtered]"
+    },
+    {
+      "input": "Authorization: Bearer eyJhbGciOiJIUzI1NiJ9.e30.sig",
+      "expected": "Authorization: Bearer [Filtered]",
+      "expectedOnErrorEvent": "Authorization: Bearer [Filtered]"
+    },
+    { "input": "Bearer short", "expected": "Bearer short", "expectedOnErrorEvent": "Bearer short" },
+    {
+      "input": "the bearer of bad news",
+      "expected": "the bearer of bad news",
+      "expectedOnErrorEvent": "the bearer of bad news"
+    },
+    {
+      "input": "Cookie: finobo_at=eyJabc; other=1",
+      "expected": "Cookie=[Filtered]",
+      "expectedOnErrorEvent": "Cookie=[Filtered]"
+    },
+    {
+      "input": "Set-Cookie: a=1; Path=/",
+      "expected": "Set-Cookie=[Filtered]",
+      "expectedOnErrorEvent": "Set-Cookie=[Filtered]"
+    },
+    {
+      "input": "apikey=abc",
+      "expected": "apikey=[Filtered]",
+      "expectedOnErrorEvent": "apikey=[Filtered]"
+    },
+    {
+      "input": "x-api-key: abc",
+      "expected": "x-api-key=[Filtered]",
+      "expectedOnErrorEvent": "x-api-key=[Filtered]"
+    },
+    {
+      "input": "{\"token\":\"abc\",\"code\":\"123456\"}",
+      "expected": "{\"token=[Filtered],\"code=[Filtered]}",
+      "expectedOnErrorEvent": "{\"token=[Filtered],\"code=[Filtered]}"
+    },
+    { "input": "q=a%26b%3Dc", "expected": "q=a&b=[Filtered]", "expectedOnErrorEvent": "q=a&b=c" },
+    {
+      "input": "client connected from 198.51.100.7",
+      "expected": "client connected from 198.51.100.7",
+      "expectedOnErrorEvent": "client connected from 198.51.100.7"
+    },
+    {
+      "input": "user.0101901234@example.com",
+      "expected": "user.[Filtered]@example.com",
+      "expectedOnErrorEvent": "user.[Filtered]@example.com"
+    },
+    {
+      "input": { "query_string": "?to%6Ben=abc&%252574oken=def" },
+      "expected": { "query_string": "?token=[Filtered]&[Filtered]=[Filtered]" },
+      "expectedOnErrorEvent": { "query_string": "?token=[Filtered]&[Filtered]=[Filtered]" }
+    },
+    {
+      "input": { "breadcrumbs": [{ "data": { "user@example.com": 1, "n": 3101901234 } }] },
+      "expected": { "breadcrumbs": [{ "data": { "user@example.com": 1, "n": 3101901234 } }] },
+      "expectedOnErrorEvent": {
+        "breadcrumbs": [{ "data": { "user@example.com": 1, "n": 3101901234 } }]
+      }
+    },
+    {
+      "input": "otp_code=1234",
+      "expected": "otp_code=[Filtered]",
+      "expectedOnErrorEvent": "otp_code=[Filtered]"
+    },
+    {
+      "input": "sms_code=1234",
+      "expected": "sms_code=[Filtered]",
+      "expectedOnErrorEvent": "sms_code=[Filtered]"
+    },
+    {
+      "input": "auth_code=abc",
+      "expected": "auth_code=[Filtered]",
+      "expectedOnErrorEvent": "auth_code=[Filtered]"
+    },
+    {
+      "input": "one_time_code=1234",
+      "expected": "one_time_code=[Filtered]",
+      "expectedOnErrorEvent": "one_time_code=[Filtered]"
+    },
+    {
+      "input": "onetimecode: 12345678",
+      "expected": "onetimecode=[Filtered]",
+      "expectedOnErrorEvent": "onetimecode=[Filtered]"
+    },
+    {
+      "input": "{\"onetimecode\":\"12345678\"}",
+      "expected": "{\"onetimecode=[Filtered]}",
+      "expectedOnErrorEvent": "{\"onetimecode=[Filtered]}"
+    },
+    {
+      "input": "OTP-Code: 1",
+      "expected": "OTP-Code=[Filtered]",
+      "expectedOnErrorEvent": "OTP-Code=[Filtered]"
+    },
+    {
+      "input": "error_code=E1",
+      "expected": "error_code=E1",
+      "expectedOnErrorEvent": "error_code=E1"
+    },
+    {
+      "input": "zip_code=2100",
+      "expected": "zip_code=2100",
+      "expectedOnErrorEvent": "zip_code=2100"
+    },
+    {
+      "input": "country_code: DK",
+      "expected": "country_code: DK",
+      "expectedOnErrorEvent": "country_code: DK"
+    },
+    {
+      "input": "cookies: finobo_at=eyJabc",
+      "expected": "cookies=[Filtered]",
+      "expectedOnErrorEvent": "cookies=[Filtered]"
+    },
+    {
+      "input": "{\\\"token\\\":\\\"abc\\\"}",
+      "expected": "{\\\"token=[Filtered]}",
+      "expectedOnErrorEvent": "{\\\"token=[Filtered]}"
+    },
+    {
+      "input": "Bearer\t\t\teyJhbGciOiJIUzI1NiJ9",
+      "expected": "Bearer [Filtered]",
+      "expectedOnErrorEvent": "Bearer [Filtered]"
+    },
+    {
+      "input": "confirmation_code=123456",
+      "expected": "confirmation_code=[Filtered]",
+      "expectedOnErrorEvent": "confirmation_code=[Filtered]"
+    },
+    {
+      "input": "reset_code=123456",
+      "expected": "reset_code=[Filtered]",
+      "expectedOnErrorEvent": "reset_code=[Filtered]"
+    },
+    {
+      "input": "security_code=123456",
+      "expected": "security_code=123456",
+      "expectedOnErrorEvent": "security_code=123456"
+    },
+    {
+      "input": "contacts/jane%2Bdoe%40example.dk?x=1",
+      "expected": "contacts/[Filtered]?x=[Filtered]",
+      "expectedOnErrorEvent": "contacts/jane+doe@example.dk?x=1"
+    },
+    {
+      "input": { "url.path": "/contacts/jane.doe@example.dk", "http.route": "/contacts/{id}" },
+      "expected": { "url.path": "/contacts/[Filtered]", "http.route": "/contacts/{id}" },
+      "expectedOnErrorEvent": {
+        "url.path": "/contacts/jane.doe@example.dk",
+        "http.route": "/contacts/{id}"
+      }
+    },
+    {
+      "input": {
+        "url.full": "https://api.hubapi.com/crm/objects/2026-03/contacts/jane.doe%40example.dk?idProperty=email",
+        "url.query": "?q=jane.doe%40example.dk"
+      },
+      "expected": {
+        "url.full": "https://api.hubapi.com/crm/objects/2026-03/contacts/[Filtered]?idProperty=[Filtered]",
+        "url.query": "?q=[Filtered]"
+      },
+      "expectedOnErrorEvent": {
+        "url.full": "https://api.hubapi.com/crm/objects/2026-03/contacts/jane.doe@example.dk?idProperty=email",
+        "url.query": "?q=jane.doe@example.dk"
+      }
+    },
+    {
+      "input": {
+        "url.full": "https://api.hubapi.com/crm/v3/owners/?*",
+        "server.address": "api.hubapi.com"
+      },
+      "expected": {
+        "url.full": "https://api.hubapi.com/crm/v3/owners/?[Filtered]",
+        "server.address": "api.hubapi.com"
+      },
+      "expectedOnErrorEvent": {
+        "url.full": "https://api.hubapi.com/crm/v3/owners/?*",
+        "server.address": "api.hubapi.com"
+      }
+    },
+    {
+      "input": {
+        "db.query.text": "SELECT id FROM platform.person WHERE email = 'jane.doe@example.dk'"
+      },
+      "expected": { "db.query.text": "SELECT id FROM platform.person WHERE email=[Filtered]" },
+      "expectedOnErrorEvent": {
+        "db.query.text": "SELECT id FROM platform.person WHERE email = 'jane.doe@example.dk'"
+      }
+    },
+    {
+      "input": {
+        "db.query.text": "SELECT p.id FROM platform.person AS p WHERE p.email = @email AND p.phone = @phone"
+      },
+      "expected": {
+        "db.query.text": "SELECT p.id FROM platform.person AS p WHERE p.email = @email AND p.phone = @phone"
+      },
+      "expectedOnErrorEvent": {
+        "db.query.text": "SELECT p.id FROM platform.person AS p WHERE p.email = @email AND p.phone = @phone"
+      }
+    },
+    {
+      "input": {
+        "db.query.text": "insert into platform.finobo_consultant (id, email) values (@p0, @p1)\non conflict (id) do update\n   set email      = excluded.email,\n       first_name = excluded.first_name"
+      },
+      "expected": {
+        "db.query.text": "insert into platform.finobo_consultant (id, email) values (@p0, @p1)\non conflict (id) do update\n   set email      = excluded.email,\n       first_name = excluded.first_name"
+      },
+      "expectedOnErrorEvent": {
+        "db.query.text": "insert into platform.finobo_consultant (id, email) values (@p0, @p1)\non conflict (id) do update\n   set email      = excluded.email,\n       first_name = excluded.first_name"
+      }
+    },
+    {
+      "input": {
+        "db.query.text": "UPDATE platform.person SET email = @p0, phone = @p1 WHERE id = @p2"
+      },
+      "expected": {
+        "db.query.text": "UPDATE platform.person SET email = @p0, phone = @p1 WHERE id = @p2"
+      },
+      "expectedOnErrorEvent": {
+        "db.query.text": "UPDATE platform.person SET email = @p0, phone = @p1 WHERE id = @p2"
+      }
+    },
+    {
+      "input": {
+        "db.query.text": "WHERE email = jane.doe%40localhost OR email = @jane@localhost OR email = jane.doe OR phone = 12345678"
+      },
+      "expected": {
+        "db.query.text": "WHERE email=[Filtered] OR email=[Filtered] OR email=[Filtered] OR phone=[Filtered]"
+      },
+      "expectedOnErrorEvent": {
+        "db.query.text": "WHERE email = jane.doe@localhost OR email = @jane@localhost OR email = jane.doe OR phone = 12345678"
+      }
+    },
+    {
+      "input": {
+        "db.query.text": "WHERE (p.email = @email OR p.phone = @phone)"
+      },
+      "expected": { "db.query.text": "WHERE (p.email = @email OR p.phone = @phone)" },
+      "expectedOnErrorEvent": { "db.query.text": "WHERE (p.email = @email OR p.phone = @phone)" }
+    },
+    {
+      "input": [
+        "phone=@p0,12345678",
+        "phone=@p0;12345678",
+        "phone=@p0/12345678",
+        "phone=@p0)12345678",
+        "phone=@p0:12345678",
+        "phone=@p0#12345678",
+        "phone=@p0|12345678",
+        "phone=@p0'12345678",
+        "phone=x.phone,12345678",
+        "email=@p0:jane@localhost",
+        "email=@jørgen@eksempel.dk",
+        "email=x.email\u0085jane@localhost",
+        "email=x.email\uFEFFjane@localhost"
+      ],
+      "expected": [
+        "phone=[Filtered]",
+        "phone=[Filtered]",
+        "phone=[Filtered]",
+        "phone=[Filtered]",
+        "phone=[Filtered]",
+        "phone=[Filtered]",
+        "phone=[Filtered]",
+        "phone=[Filtered]",
+        "phone=[Filtered]",
+        "email=[Filtered]",
+        "email=[Filtered]",
+        "email=[Filtered]",
+        "email=[Filtered]"
+      ],
+      "expectedOnErrorEvent": [
+        "phone=@p0,12345678",
+        "phone=@p0;12345678",
+        "phone=@p0/12345678",
+        "phone=@p0)12345678",
+        "phone=@p0:12345678",
+        "phone=@p0#12345678",
+        "phone=@p0|12345678",
+        "phone=@p0'12345678",
+        "phone=x.phone,12345678",
+        "email=@p0:jane@localhost",
+        "email=@jørgen@eksempel.dk",
+        "email=x.email\u0085jane@localhost",
+        "email=x.email\uFEFFjane@localhost"
+      ]
+    },
+    {
+      "input": {
+        "url.full": "https://auth.raadtilbolig.dk/oauth2/token",
+        "url.path": "/auth/refresh"
+      },
+      "expected": {
+        "url.full": "https://auth.raadtilbolig.dk/oauth2/token",
+        "url.path": "/auth/refresh"
+      },
+      "expectedOnErrorEvent": {
+        "url.full": "https://auth.raadtilbolig.dk/oauth2/token",
+        "url.path": "/auth/refresh"
+      }
+    },
+    {
+      "input": {
+        "url.full": "https://tenant.ciamlogin.com/tenant.onmicrosoft.com/oauth2/v2.0/token",
+        "db.query.text": "SELECT p.auth_user_id FROM platform.household_invite AS h INNER JOIN platform.person AS p ON h.invited_person_id = p.id WHERE h.token_hash = @tokenHash"
+      },
+      "expected": {
+        "url.full": "https://tenant.ciamlogin.com/tenant.onmicrosoft.com/oauth2/v2.0/token",
+        "db.query.text": "SELECT p.auth_user_id FROM platform.household_invite AS h INNER JOIN platform.person AS p ON h.invited_person_id = p.id WHERE h.token_hash = @tokenHash"
+      },
+      "expectedOnErrorEvent": {
+        "url.full": "https://tenant.ciamlogin.com/tenant.onmicrosoft.com/oauth2/v2.0/token",
+        "db.query.text": "SELECT p.auth_user_id FROM platform.household_invite AS h INNER JOIN platform.person AS p ON h.invited_person_id = p.id WHERE h.token_hash = @tokenHash"
+      }
+    },
+    {
+      "input": {
+        "url.full": "https://auth.example.dk/oauth2/callback?code=123456&token=abc123&access_token=eyJabc"
+      },
+      "expected": {
+        "url.full": "https://auth.example.dk/oauth2/callback?code=[Filtered]&token=[Filtered]&access_token=[Filtered]"
+      },
+      "expectedOnErrorEvent": {
+        "url.full": "https://auth.example.dk/oauth2/callback?code=[Filtered]&token=[Filtered]&access_token=[Filtered]"
+      }
+    },
+    {
+      "input": {
+        "request": {
+          "url": "https://app.finobo.test/_serverFn/src_features_household_routeInviteVisitor?payload=%7B%22t%22%3A10%2C%22i%22%3A0%2C%22p%22%3A%7B%22k%22%3A%5B%22data%22%5D%2C%22v%22%3A%5B%7B%22t%22%3A10%2C%22i%22%3A1%2C%22p%22%3A%7B%22k%22%3A%5B%22token%22%5D%2C%22v%22%3A%5B%7B%22t%22%3A1%2C%22s%22%3A%22inv-9f8e7d6c%22%7D%5D%7D%2C%22o%22%3A0%7D%5D%7D%2C%22o%22%3A0%7D",
+          "query_string": "payload=%7B%22t%22%3A10%2C%22i%22%3A0%2C%22p%22%3A%7B%22k%22%3A%5B%22data%22%5D%2C%22v%22%3A%5B%7B%22t%22%3A10%2C%22i%22%3A1%2C%22p%22%3A%7B%22k%22%3A%5B%22token%22%5D%2C%22v%22%3A%5B%7B%22t%22%3A1%2C%22s%22%3A%22inv-9f8e7d6c%22%7D%5D%7D%2C%22o%22%3A0%7D%5D%7D%2C%22o%22%3A0%7D"
+        }
+      },
+      "expected": {
+        "request": {
+          "url": "https://app.finobo.test/_serverFn/src_features_household_routeInviteVisitor?payload=[Filtered]",
+          "query_string": "payload=[Filtered]"
+        }
+      },
+      "expectedOnErrorEvent": {
+        "request": {
+          "url": "https://app.finobo.test/_serverFn/src_features_household_routeInviteVisitor?payload=[Filtered]",
+          "query_string": "payload=[Filtered]"
+        }
+      }
+    },
+    {
+      "input": { "Subject": "Din kode", "Html": "<p>Din engangskode er 482913</p>" },
+      "expected": { "Subject": "Din kode", "Html": "[Filtered]" },
+      "expectedOnErrorEvent": { "Subject": "Din kode", "Html": "[Filtered]" }
+    },
+    {
+      "input": { "url.query": "street=Vestergade 12&page=2" },
+      "expected": { "url.query": "street=[Filtered]&page=[Filtered]" },
+      "expectedOnErrorEvent": { "url.query": "street=Vestergade 12&page=2" }
+    },
+    {
+      "input": {
+        "DbMessage": "duplicate key value violates unique constraint \"person_name_key\"",
+        "Hint": "Jens Hansen, Vestergade 12, holds the row"
+      },
+      "expected": { "DbMessage": "[Filtered]", "Hint": "[Filtered]" },
+      "expectedOnErrorEvent": {
+        "DbMessage": "duplicate key value violates unique constraint \"person_name_key\"",
+        "Hint": "Jens Hansen, Vestergade 12, holds the row"
+      }
+    },
+    {
+      "input": "{\"accessToken\":\"eyJheader.payload.signature\"}",
+      "expected": "{\"accessToken=[Filtered]}",
+      "expectedOnErrorEvent": "{\"accessToken=[Filtered]}"
+    },
+    {
+      "input": "newPassword=hunter2 clientSecret: s3cr3t hubspotApiKey=pat-na1-abc",
+      "expected": "newPassword=[Filtered] clientSecret=[Filtered] hubspotApiKey=[Filtered]",
+      "expectedOnErrorEvent": "newPassword=[Filtered] clientSecret=[Filtered] hubspotApiKey=[Filtered]"
+    },
+    {
+      "input": "secretary: Jens, tokens=3, passwords: 2, StatusCode: 500, keyword: token",
+      "expected": "secretary: Jens, tokens=3, passwords: 2, StatusCode: 500, keyword: token",
+      "expectedOnErrorEvent": "secretary: Jens, tokens=3, passwords: 2, StatusCode: 500, keyword: token"
+    },
+    {
+      "input": "ſotp=123456 xotp=1",
+      "expected": "ſotp=123456 xotp=1",
+      "expectedOnErrorEvent": "ſotp=123456 xotp=1"
+    },
+    {
+      "input": "password='it\\'s secret' next",
+      "expected": "password=[Filtered] next",
+      "expectedOnErrorEvent": "password=[Filtered] next"
+    },
+    {
+      "input": "token=\"a\\\\\" b secret=\"x\\\u2028y z\" c",
+      "expected": "token=[Filtered] b secret=[Filtered] c",
+      "expectedOnErrorEvent": "token=[Filtered] b secret=[Filtered] c"
+    },
+    {
+      "input": "cookie=\"a\\\"b c\"",
+      "expected": "cookie=[Filtered]",
+      "expectedOnErrorEvent": "cookie=[Filtered]"
+    },
+    {
+      "input": "password=\"my secret\\\" next",
+      "expected": "password=[Filtered] next",
+      "expectedOnErrorEvent": "password=[Filtered] next"
+    },
+    {
+      "input": "password='my secret\\' next",
+      "expected": "password=[Filtered] next",
+      "expectedOnErrorEvent": "password=[Filtered] next"
+    },
+    {
+      "input": "GET /_serverFn/x?payload={\"s\":\"Jens Hansen\"} failed",
+      "expected": "GET /_serverFn/x?payload=[Filtered]",
+      "expectedOnErrorEvent": "GET /_serverFn/x?payload=[Filtered]"
+    },
+    {
+      "input": "GET /_serverFn/x?Payload=inv-9f8e next",
+      "expected": "GET /_serverFn/x?Payload=[Filtered]",
+      "expectedOnErrorEvent": "GET /_serverFn/x?Payload=[Filtered]"
+    },
+    {
+      "input": "<a href=\"/_serverFn/x?a=1&amp;payload=%7B%22s%22%3A%22inv%22%7D\">",
+      "expected": "<a href=\"/_serverFn/x?a=[Filtered]&amp;payload=[Filtered]",
+      "expectedOnErrorEvent": "<a href=\"/_serverFn/x?a=1&amp;payload=[Filtered]"
+    },
+    {
+      "input": { "url.query": "ſecret=abc&page=2" },
+      "expected": { "url.query": "ſecret=[Filtered]&page=[Filtered]" },
+      "expectedOnErrorEvent": { "url.query": "ſecret=[Filtered]&page=2" }
+    },
+    {
+      "input": "secret_key=abc SECRET_KEY=def privateKey=ghi accessKey=jkl",
+      "expected": "secret_key=[Filtered] SECRET_KEY=[Filtered] privateKey=[Filtered] accessKey=[Filtered]",
+      "expectedOnErrorEvent": "secret_key=[Filtered] SECRET_KEY=[Filtered] privateKey=[Filtered] accessKey=[Filtered]"
+    },
+    {
+      "input": "accessKeys=3 privateKeyPath=/etc/k access key: none sortKey=2",
+      "expected": "accessKeys=3 privateKeyPath=/etc/k access key: none sortKey=2",
+      "expectedOnErrorEvent": "accessKeys=3 privateKeyPath=/etc/k access key: none sortKey=2"
+    },
+    {
+      "input": "userAuthCode=123456 emailVerificationCode=654321 smsOtpCode: 111222",
+      "expected": "userAuthCode=[Filtered] emailVerificationCode=[Filtered] smsOtpCode=[Filtered]",
+      "expectedOnErrorEvent": "userAuthCode=[Filtered] emailVerificationCode=[Filtered] smsOtpCode=[Filtered]"
+    },
+    {
+      "input": "presetCode=3 barcode=12 unicode: yes errorCode=500",
+      "expected": "presetCode=3 barcode=12 unicode: yes errorCode=500",
+      "expectedOnErrorEvent": "presetCode=3 barcode=12 unicode: yes errorCode=500"
+    },
+    {
+      "input": "Authorization: Basic dXNlcjpwYXNzd29yZA==",
+      "expected": "Authorization: Basic [Filtered]",
+      "expectedOnErrorEvent": "Authorization: Basic [Filtered]"
+    },
+    {
+      "input": "{\"Authorization\":\"Basic dXNlcjpwYXNzd29yZA==\"}",
+      "expected": "{\"Authorization\":\"Basic [Filtered]\"}",
+      "expectedOnErrorEvent": "{\"Authorization\":\"Basic [Filtered]\"}"
+    },
+    {
+      "input": "Basic information is shown. Authorization: required",
+      "expected": "Basic information is shown. Authorization: required",
+      "expectedOnErrorEvent": "Basic information is shown. Authorization: required"
+    },
+    {
+      "input": "{\\\"newPassword\\\":\\\"hunter 2\\\"}",
+      "expected": "{\\\"newPassword=[Filtered]}",
+      "expectedOnErrorEvent": "{\\\"newPassword=[Filtered]}"
+    },
+    {
+      "input": "cookie=\"sid=a\\\" next",
+      "expected": "cookie=[Filtered] next",
+      "expectedOnErrorEvent": "cookie=[Filtered] next"
+    },
+    {
+      "input": "Cookie: session=\"abc123secret\"; theme=dark",
+      "expected": "Cookie=[Filtered]",
+      "expectedOnErrorEvent": "Cookie=[Filtered]"
+    },
+    {
+      "input": "cookie=sid=1; x=\"y\"&page=2\nnext \"line\" stays",
+      "expected": "cookie=[Filtered]&page=[Filtered]\nnext \"line\" stays",
+      "expectedOnErrorEvent": "cookie=[Filtered]&page=2\nnext \"line\" stays"
+    }
+  ]
+}

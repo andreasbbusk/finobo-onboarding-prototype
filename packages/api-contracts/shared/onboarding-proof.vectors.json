@@ -1,0 +1,112 @@
+{
+  "secret": "test-proxy-secret",
+  "encode": [
+    {
+      "name": "an ordinary challenge",
+      "kind": "otp_challenge",
+      "phone": "+4522334455",
+      "codeHash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "exp": 1767225600,
+      "token": "{\"phone\":\"+4522334455\",\"codeHash\":\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\",\"exp\":1767225600,\"purpose\":\"otp_challenge\"}.-37GqudNl9OGYFRht88XuH1r--r3M0gam8cTxCaHbPY",
+      "payload": "{\"phone\":\"+4522334455\",\"codeHash\":\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\",\"exp\":1767225600,\"purpose\":\"otp_challenge\"}"
+    },
+    {
+      "name": "an ordinary phone-verified proof",
+      "kind": "phone_verified",
+      "phone": "+4522334455",
+      "exp": 1767225600,
+      "token": "{\"phone\":\"+4522334455\",\"exp\":1767225600,\"purpose\":\"phone_verified\"}.yAGcYwF7PATY8ah7butbqP65J--vRlf9WfCQ6-rz7iQ",
+      "payload": "{\"phone\":\"+4522334455\",\"exp\":1767225600,\"purpose\":\"phone_verified\"}"
+    },
+    {
+      "name": "an expired proof still verifies; expiry is the guard job",
+      "kind": "phone_verified",
+      "phone": "+4522334455",
+      "exp": 1000000000,
+      "token": "{\"phone\":\"+4522334455\",\"exp\":1000000000,\"purpose\":\"phone_verified\"}.mh9OKD7iwSzPVIdfn9MUHVdHwDMQ6yxRz9B1bJwfUHg",
+      "payload": "{\"phone\":\"+4522334455\",\"exp\":1000000000,\"purpose\":\"phone_verified\"}"
+    },
+    {
+      "name": "a dot inside a value, which is why the split is lastIndexOf",
+      "kind": "phone_verified",
+      "phone": "+45.22334455",
+      "exp": 1767225600,
+      "token": "{\"phone\":\"+45.22334455\",\"exp\":1767225600,\"purpose\":\"phone_verified\"}.V_HA6AIWMKLr_J6IsaVl_0I5i6oOI6vLUklthmm5Zbo",
+      "payload": "{\"phone\":\"+45.22334455\",\"exp\":1767225600,\"purpose\":\"phone_verified\"}"
+    },
+    {
+      "name": "non-ASCII, which pins the JSON encoder",
+      "kind": "otp_challenge",
+      "phone": "+45Åæø",
+      "codeHash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "exp": 1767225600,
+      "token": "{\"phone\":\"+45Åæø\",\"codeHash\":\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\",\"exp\":1767225600,\"purpose\":\"otp_challenge\"}.GeqsDMuEnjSgpDFyXpdS6ApqSmq2D8EyVzo1FRu2iWw",
+      "payload": "{\"phone\":\"+45Åæø\",\"codeHash\":\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\",\"exp\":1767225600,\"purpose\":\"otp_challenge\"}"
+    },
+    {
+      "name": "HTML-sensitive characters, which the default .NET encoder escapes and JSON.stringify does not",
+      "kind": "phone_verified",
+      "phone": "<&'>+",
+      "exp": 1767225600,
+      "token": "{\"phone\":\"<&'>+\",\"exp\":1767225600,\"purpose\":\"phone_verified\"}.lRplobH23oV-pbKPO-7ZDCGGFY8OzuUbUiAvGQd41VY",
+      "payload": "{\"phone\":\"<&'>+\",\"exp\":1767225600,\"purpose\":\"phone_verified\"}"
+    }
+  ],
+  "reject": [
+    {
+      "name": "a tampered signature",
+      "kind": "phone_verified",
+      "token": "{\"phone\":\"+4522334455\",\"exp\":1767225600,\"purpose\":\"phone_verified\"}.yAGcYwF7PATY8ah7butbqP65J--vRlf9WfCQ6-rz7iA"
+    },
+    {
+      "name": "a challenge token replayed as a phone-verified one",
+      "kind": "phone_verified",
+      "token": "{\"phone\":\"+4522334455\",\"codeHash\":\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\",\"exp\":1767225600,\"purpose\":\"otp_challenge\"}.-37GqudNl9OGYFRht88XuH1r--r3M0gam8cTxCaHbPY"
+    },
+    {
+      "name": "a phone-verified token replayed as a challenge",
+      "kind": "otp_challenge",
+      "token": "{\"phone\":\"+4522334455\",\"exp\":1767225600,\"purpose\":\"phone_verified\"}.yAGcYwF7PATY8ah7butbqP65J--vRlf9WfCQ6-rz7iQ"
+    },
+    {
+      "name": "no separator at all",
+      "kind": "phone_verified",
+      "token": "not-a-token"
+    },
+    {
+      "name": "a separator in the first position",
+      "kind": "phone_verified",
+      "token": ".{\"phone\":\"+4522334455\",\"exp\":1767225600,\"purpose\":\"phone_verified\"}.yAGcYwF7PATY8ah7butbqP65J--vRlf9WfCQ6-rz7iQ"
+    },
+    {
+      "name": "a signature over a different payload",
+      "kind": "phone_verified",
+      "token": "{\"phone\":\"+4522334455\",\"exp\":1767225600,\"purpose\":\"phone_verified\"}.-37GqudNl9OGYFRht88XuH1r--r3M0gam8cTxCaHbPY"
+    },
+    {
+      "name": "the payload alone, unsigned",
+      "kind": "phone_verified",
+      "token": "{\"phone\":\"+4522334455\",\"exp\":1767225600,\"purpose\":\"phone_verified\"}"
+    },
+    {
+      "name": "a genuine signature over JSON that is not an object",
+      "kind": "phone_verified",
+      "token": "\"phone_verified\".3mLlb7rHnnSZykF963S4642QSITjKG1XoF--e2MyXXs"
+    },
+    {
+      "name": "a genuine signature over a payload with no purpose",
+      "kind": "phone_verified",
+      "token": "{\"phone\":\"+4522334455\",\"exp\":1767225600}.0LGT3aXVq2T6V7-5Y18sp3QBo2ROsUD6hDuGifNYodo"
+    },
+    {
+      "name": "a challenge with no codeHash",
+      "kind": "otp_challenge",
+      "token": "{\"phone\":\"+4522334455\",\"exp\":1767225600,\"purpose\":\"otp_challenge\"}.nPGUcxG6upKksTRllFQOmAyaHazM0TWo5fU43SHIQQU"
+    },
+    {
+      "name": "exp as a string rather than a number",
+      "kind": "phone_verified",
+      "token": "{\"phone\":\"+4522334455\",\"exp\":\"1767225600\",\"purpose\":\"phone_verified\"}.booUvBS89y9FQoy_RPBkZiR-MRZfSW8mf7ZQQX3gO_E"
+    }
+  ]
+}

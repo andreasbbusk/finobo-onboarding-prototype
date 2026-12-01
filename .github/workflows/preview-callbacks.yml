@@ -1,0 +1,56 @@
+name: preview-callbacks
+
+# Keeps dev's staff redirect URIs in step with the previews, and only staging's code runs it: docs/setup/entra-tenant-setup.md#preview-callbacks-on-devs-staff-registration
+
+on:
+  pull_request_target:
+    types: [labeled, unlabeled, closed, reopened]
+  workflow_dispatch:
+
+permissions: {}
+
+jobs:
+  admin-sync-callbacks:
+    name: admin-sync-callbacks
+    # For a pull request, only what can change which pull requests are open with the label.
+    if: >-
+      github.event_name != 'pull_request_target' ||
+      github.event.label.name == 'preview' ||
+      (github.event.action == 'closed' || github.event.action == 'reopened') &&
+      contains(github.event.pull_request.labels.*.name, 'preview')
+    runs-on: blacksmith-2vcpu-ubuntu-2404
+    timeout-minutes: 5
+    # Every run writes the whole list from GitHub's state at its start, so runs go one at a time, and
+    # one waiting that a newer run cancels loses nothing.
+    concurrency:
+      group: preview-callbacks
+      cancel-in-progress: false
+
+    # Admits staging alone, so no pull request's code gets the identity: docs/setup/entra-tenant-setup.md#preview-callbacks-on-devs-staff-registration
+    environment: dev-redirects
+
+    permissions:
+      id-token: write
+      contents: read
+      pull-requests: read
+
+    steps:
+      - name: Checkout the default branch's scripts
+        uses: useblacksmith/checkout@75c49b6ed30ce59336e9252425796cfcfac155f8 # v1.8.3
+        with:
+          sparse-checkout: .github/scripts
+          sparse-checkout-cone-mode: false
+          persist-credentials: false
+
+      # The identity holds no Azure role, only its rights in Entra.
+      - name: Log in to Azure
+        uses: azure/login@a641126d1b8aa4d1fa005f4f92df94a3a4c4c906 # v3.1.0
+        with:
+          client-id: ${{ vars.AZURE_CLIENT_ID }}
+          tenant-id: ${{ vars.AZURE_TENANT_ID }}
+          allow-no-subscriptions: true
+
+      - name: Write the callbacks of dev's admin app and every preview
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: .github/scripts/sync-staff-redirect-uris.sh

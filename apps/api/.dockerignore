@@ -1,0 +1,20 @@
+TestResults/
+
+bruno/
+tests/
+tools/
+# The schema runner ships as its own image and needs its project in the context.
+!tools/FinoboPlatform.Migrator/
+# So does the isolation suite (Dockerfile.isolation), which needs its test project too.
+!tests/Directory.Build.props
+!tests/FinoboPlatform.IntegrationTests/
+openapi.json
+*.md
+
+# Local secrets. Gitignored, so only present on a developer machine.
+**/appsettings.Development.json
+
+# Last, because a later pattern wins: above the `!` lines a local obj/ ships and the
+# publish fails with NETSDK1064.
+**/bin/
+**/obj/

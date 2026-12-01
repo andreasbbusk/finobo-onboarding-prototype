@@ -1,0 +1,38 @@
+meta {
+  name: Sign out all
+  type: http
+  seq: 9
+}
+
+post {
+  url: {{baseUrl}}/auth/signout/all
+  body: none
+  auth: inherit
+}
+
+script:post-response {
+  // Mirror of the Login script: once the server confirms the sign-out (204 No
+  // Content), drop the stored session so later authed requests stop sending a
+  // stale Bearer token.
+  if (res.getStatus() === 204) {
+    bru.setEnvVar('accessToken', '');
+    bru.setEnvVar('refreshToken', '');
+    console.log('Cleared accessToken + refreshToken from environment');
+  }
+}
+
+docs {
+  Signs the account out on **every device**, this one included. Two writes stand
+  behind the 204: Microsoft Graph `revokeSignInSessions` on the caller's account,
+  which kills every refresh token it holds, and then the revocation floor on
+  `platform.person`, which refuses the access tokens issued before it. Log in again
+  before the next authed request.
+
+  `apps/web` does not call it yet. Its own sign-out deletes this device's session
+  cookies and calls nothing, so the account's other devices stay signed in.
+
+  A revoke the provider refused is a 500 and raises no floor. A provider outage is a
+  502 and a provider rate limit a 429.
+
+  Behind the authentication guard only. No rate limit.
+}

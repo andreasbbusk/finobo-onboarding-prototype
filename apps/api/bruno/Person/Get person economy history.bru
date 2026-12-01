@@ -1,0 +1,20 @@
+meta {
+  name: Get person economy history
+  type: http
+  seq: 6
+}
+
+get {
+  url: {{baseUrl}}/person/3a9f7b1c-8e2d-4c6a-9b0f-1d4e6a2c8f53/economy/history
+  body: none
+  auth: inherit
+}
+
+docs {
+  Every recorded income figure for that household member, oldest first. The last
+  element of each array is current.   Nested `economy` on `GET /household` and `GET /person/{id}/economy` are the
+  current pair; a graph reads this route instead.
+
+  Needs a bearer token **and** a confirmed phone, same as the other person routes.
+  404 on an unknown id, one belonging to another household, or a child.
+}

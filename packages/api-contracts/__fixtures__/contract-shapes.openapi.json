@@ -1,0 +1,257 @@
+{
+  "openapi": "3.1.1",
+  "info": {
+    "title": "FIXTURE — not the application's contract",
+    "version": "0.0.0",
+    "description": "A hand-written OpenAPI document used only by this package's tests, modelled on the emitter behaviour stage A measured: nullables come out as a type array with null FIRST, a literal is a single-member enum, and no schema carries additionalProperties: false. It pins those properties regardless of which shapes apps/api/openapi.json happens to use. Nothing here describes a real endpoint."
+  },
+  "paths": {
+    "/person/consents/{type}": {
+      "put": {
+        "tags": ["fixture"],
+        "operationId": "updateConsent",
+        "parameters": [
+          {
+            "name": "type",
+            "in": "path",
+            "required": true,
+            "schema": { "type": "string" }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/FixtureLeaf" }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/fixture/parents": {
+      "get": {
+        "tags": ["fixture"],
+        "operationId": "getFixtureParents",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/FixtureParentOne" }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": ["fixture"],
+        "operationId": "createFixtureParent",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/FixtureParentTwo" }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/FixtureParentTwo" }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/fixture/inline": {
+      "post": {
+        "tags": ["fixture"],
+        "operationId": "createFixtureInline",
+        "description": "The only operation here whose request body and response are written inline rather than as a $ref. Every other shape in this document is a reusable component, which is the case where orval's strict.response option has nothing to act on — so without this operation the option looks inert and a maintainer would be right to delete it.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "required": ["reference"],
+                "type": "object",
+                "properties": {
+                  "reference": { "type": "string" }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "required": ["accepted"],
+                  "type": "object",
+                  "properties": {
+                    "accepted": { "type": "boolean" }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/fixture/scalars/{id}/attachments/{slot}": {
+      "get": {
+        "tags": ["fixture"],
+        "operationId": "getFixtureAttachment",
+        "parameters": [
+          { "name": "id", "in": "path", "required": true, "schema": { "type": "string" } },
+          { "name": "slot", "in": "path", "required": true, "schema": { "type": "string" } }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/FixtureScalars" }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/fixture/shapes": {
+      "post": {
+        "tags": ["fixture"],
+        "operationId": "createFixtureShape",
+        "description": "A request body published as a union with a discriminator, the shape the emitter writes for a [JsonPolymorphic] type: anyOf over one component per kind, each naming its discriminator as a single-member enum that is not in its required list.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/FixtureShape" }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/FixtureLeaf" }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "FixtureLeaf": {
+        "required": ["blob"],
+        "type": "object",
+        "properties": {
+          "blob": {
+            "type": "object",
+            "additionalProperties": true
+          }
+        }
+      },
+      "FixtureParentOne": {
+        "required": ["leaf"],
+        "type": "object",
+        "properties": {
+          "leaf": { "$ref": "#/components/schemas/FixtureLeaf" }
+        }
+      },
+      "FixtureParentTwo": {
+        "required": ["leaf", "label"],
+        "type": "object",
+        "properties": {
+          "leaf": { "$ref": "#/components/schemas/FixtureLeaf" },
+          "label": { "type": "string" }
+        }
+      },
+      "FixtureValueSource": {
+        "enum": ["raadtilbolig", "user_input"],
+        "type": "string"
+      },
+      "FixtureShape": {
+        "required": ["kind"],
+        "type": "object",
+        "anyOf": [
+          { "$ref": "#/components/schemas/FixtureShapeCircle" },
+          { "$ref": "#/components/schemas/FixtureShapeSquare" }
+        ],
+        "discriminator": {
+          "propertyName": "kind",
+          "mapping": {
+            "circle": "#/components/schemas/FixtureShapeCircle",
+            "square": "#/components/schemas/FixtureShapeSquare"
+          }
+        }
+      },
+      "FixtureShapeCircle": {
+        "required": ["radius"],
+        "properties": {
+          "kind": { "enum": ["circle"], "type": "string" },
+          "radius": { "type": "number", "format": "double" }
+        },
+        "additionalProperties": false
+      },
+      "FixtureShapeSquare": {
+        "required": ["side"],
+        "properties": {
+          "kind": { "enum": ["square"], "type": "string" },
+          "side": { "type": "number", "format": "double" }
+        },
+        "additionalProperties": false
+      },
+      "FixtureScalars": {
+        "required": ["amount", "email", "code", "source", "isConfirmed"],
+        "type": "object",
+        "properties": {
+          "amount": {
+            "maximum": 50000000,
+            "minimum": 1,
+            "type": "integer",
+            "format": "int64"
+          },
+          "interestRate": {
+            "maximum": 100,
+            "minimum": 0,
+            "type": ["null", "number"],
+            "format": "double"
+          },
+          "email": {
+            "type": "string",
+            "format": "email"
+          },
+          "code": {
+            "maxLength": 6,
+            "minLength": 6,
+            "pattern": "^[0-9]{6}$",
+            "type": "string"
+          },
+          "note": {
+            "type": ["null", "string"]
+          },
+          "source": {
+            "$ref": "#/components/schemas/FixtureValueSource"
+          },
+          "isConfirmed": {
+            "enum": [true],
+            "type": "boolean"
+          }
+        }
+      }
+    }
+  },
+  "tags": [{ "name": "fixture" }]
+}

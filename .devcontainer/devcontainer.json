@@ -1,0 +1,100 @@
+{
+  "name": "finobo",
+  "dockerComposeFile": ["docker-compose.yml"],
+  "service": "app",
+  "workspaceFolder": "/workspaces/finobo",
+  // Run as the non-root `node` user (uid 1000 in the typescript-node base image)
+  // instead of root. updateRemoteUserUID (default true, set explicitly for clarity)
+  // remaps node's uid/gid to the host user's at startup, so every file the container
+  // writes to the bind-mount is owned by the developer on the host — not root. This
+  // fixes the root-owned-file problem at the source for everyone (EACCES on
+  // devcontainer-lock.json, unwritable .git objects, host-side git/edit friction)
+  // rather than papering over it with one-off `chown` runs.
+  "remoteUser": "node",
+  "updateRemoteUserUID": true,
+  // Fix the D-Bus session bus address so every shell + child process in the
+  // container can find gnome-keyring (and thus Claude Code's libsecret-backed
+  // secureStorage). The socket is created by post-start.sh.
+  // containerEnv vars apply to every shell in the devcontainer.
+  "containerEnv": {
+    "DBUS_SESSION_BUS_ADDRESS": "unix:path=/tmp/dbus-session.sock",
+    // Never block on an interactive credential prompt. The host's osxkeychain
+    // helper doesn't exist on Linux, so without this a fetch/push that needs
+    // credentials hangs forever waiting on a TTY that background git processes
+    // (Cursor auto-fetch, hooks) don't have. With it set, git fails fast and
+    // we fall back to Dev Containers credential/SSH-agent forwarding instead.
+    "GIT_TERMINAL_PROMPT": "0",
+    // Claude Code is npm-installed here (see Dockerfile). npm installs don't
+    // self-update unless this is set — native installs do, npm ones opt in. With
+    // it, Claude Code runs `npm install -g @anthropic-ai/claude-code@latest`
+    // itself when a release lands and prompts for a restart. Set container-wide
+    // rather than per-user ~/.claude/settings.json so it applies to every user
+    // and both engineers, and survives a rebuild.
+    // Requires the group-writable npm prefix the Dockerfile sets up.
+    "CLAUDE_CODE_PACKAGE_MANAGER_AUTO_UPDATE": "1"
+  },
+  "initializeCommand": "node .devcontainer/init.cjs",
+  "features": {
+    // Debian 13 ships no Moby packages, so take Docker CE from Docker's apt repo.
+    "ghcr.io/devcontainers/features/docker-in-docker:4": {
+      "moby": false
+    },
+    // .NET SDK for apps/api (the .NET 10 solution). The exact patch is pinned by
+    // apps/api/global.json; this only has to supply a 10.0 feature band. The
+    // docker-in-docker feature above is also what lets Testcontainers work from
+    // the integration tests.
+    "ghcr.io/devcontainers/features/dotnet:2": {
+      "version": "10.0"
+    },
+    // azure-cli + Bicep: bicep/lint.sh runs `az bicep build`. installBicep
+    // puts the compiler where `az bicep` looks; without it, every rebuild
+    // re-downloads. Left unpinned so local lint matches the az on CI's Ubuntu runner image.
+    "ghcr.io/devcontainers/features/azure-cli:1": {
+      "installBicep": true,
+      // Microsoft's apt repo has no trixie dist, and Debian's own azure-cli
+      // cannot load `az postgres` or `az monitor`.
+      "installUsingPython": true
+    }
+  },
+  // 8422 rather than 5432 so a Postgres on the developer's own machine cannot
+  // collide with the forwarded port. Keep it in sync with docker-compose.yml and
+  // apps/api/src/FinoboPlatform.Api/appsettings.Development.example.json.
+  "forwardPorts": [3000, 4001, 6006, 8422],
+  "portsAttributes": {
+    "3000": { "label": "Web (TanStack Start)" },
+    "4001": { "label": "API (.NET)" },
+    "6006": { "label": "Storybook" },
+    "8422": { "label": "Postgres" }
+  },
+  "postCreateCommand": "bash .devcontainer/post-create.sh",
+  "postStartCommand": "bash .devcontainer/post-start.sh",
+  "customizations": {
+    "vscode": {
+      "extensions": [
+        "dbaeumer.vscode-eslint",
+        "esbenp.prettier-vscode",
+        "bradlc.vscode-tailwindcss",
+        // Two .NET extensions, because the editors can't share one. Both register
+        // the `coreclr` debug type that .vscode/launch.json asks for, so F5 works
+        // either way — but Microsoft's C# extension (and its vsdbg debugger) is
+        // licensed to Microsoft products only and isn't in Cursor's registry, so
+        // Cursor silently skips it and installs DotRush instead. VS Code does the
+        // reverse. Listing only one is how you get "Configured debug type
+        // 'coreclr' is not supported" in the other editor.
+        "ms-dotnettools.csharp",
+        "nromanov.dotrush",
+        // Marketplace vs Open VSX — same split as the two .NET extensions above.
+        "ms-azuretools.vscode-bicep",
+        "anthony-c-martin.vscode-bicep",
+        // The same split again, with Microsoft publishing the Cursor build itself.
+        "ms-ossdata.vscode-pgsql",
+        "microsoft.cursor-pgsql"
+      ],
+      "settings": {
+        "editor.formatOnSave": true,
+        "editor.defaultFormatter": "esbenp.prettier-vscode",
+        "editor.codeActionsOnSave": { "source.fixAll.eslint": "explicit" }
+      }
+    }
+  }
+}

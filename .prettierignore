@@ -1,0 +1,37 @@
+**/node_modules/**
+**/dist/**
+**/.next/**
+**/.output/**
+**/.turbo/**
+**/coverage/**
+**/paraglide/**
+**/*.md
+**/*.mdx
+pnpm-lock.yaml
+
+# Vendored agent skills (installed via skills-lock.json)
+.agents/**
+
+# Generated
+**/routeTree.gen.ts
+**/.nitro/**
+.devcontainer/devcontainer-lock.json
+
+# The OpenAPI document is written by `dotnet build` and committed as an artifact.
+# Prettier would reformat it (single-member arrays collapsed, trailing newline) and
+# the next build would write it straight back, so the two gates would fight over the
+# same bytes. The byte-for-byte drift check is the authority over this file.
+apps/api/openapi.json
+
+# Written by Dependabot and `dotnet tool`, both in their own layout; Prettier failed every
+# dotnet-ef bump over it.
+apps/api/.config/dotnet-tools.json
+
+# Tooling / fixtures (not product source)
+apps/api/bruno/**
+packages/i18n/project.inlang/**
+
+# .NET build output — generated JSON (project.assets.json etc.) that prettier
+# would otherwise walk into, since it reads .prettierignore and not .gitignore.
+**/bin/
+**/obj/

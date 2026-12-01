@@ -1,0 +1,936 @@
+{
+  "quotes": [
+    {
+      "institute": "Totalkredit",
+      "loan_type": "Realkredit lån",
+      "loan_variant": "FKort",
+      "available": true,
+      "principal": 2450000.0,
+      "interest_rate": 2.56,
+      "redemption_rate": 100.34,
+      "contribution_rate": 0.58,
+      "loan_to_value_range_end": 61.5,
+      "monthly_cost": 6417.0,
+      "monthly_cost_after_tax": 4775.0,
+      "total_costs": 9244.999999999829,
+      "costs": [
+        {
+          "cost_type": "redemption_rate",
+          "cost_variant": "redemption_rate",
+          "cost_value": -0.0034000000000000696,
+          "cost_amount": -8330.000000000171,
+          "custom_cost_value": null,
+          "custom_cost_amount": -8330.000000000171,
+          "min_value": null,
+          "max_value": null,
+          "cost_description": "Redemption rate cost calculated from principal and redemption rate for FKort"
+        },
+        {
+          "cost_type": "brokerage_cost",
+          "cost_variant": "variable",
+          "cost_value": 0.0015,
+          "cost_amount": 3675.0,
+          "custom_cost_value": 0.0015,
+          "custom_cost_amount": 3675.0,
+          "min_value": 150.0,
+          "max_value": null,
+          "cost_description": "Afregningsprovision 0,15% af kursværdien, minimum 150 kr."
+        },
+        {
+          "cost_type": "price_deduction_cost",
+          "cost_variant": "variable",
+          "cost_value": 0.002,
+          "cost_amount": 4900.0,
+          "custom_cost_value": 0.002,
+          "custom_cost_amount": 4900.0,
+          "min_value": null,
+          "max_value": null,
+          "cost_description": "0,20 kurspoint for F1, F2-F6, Fast rente"
+        },
+        {
+          "cost_type": "loan_processing_fee",
+          "cost_variant": "fixed",
+          "cost_value": 4000.0,
+          "cost_amount": 4000.0,
+          "custom_cost_value": 4000.0,
+          "custom_cost_amount": 4000.0,
+          "min_value": null,
+          "max_value": null,
+          "cost_description": "Lånesagsgebyr 4.000 kr. pr. lån"
+        },
+        {
+          "cost_type": "case_fee",
+          "cost_variant": "fixed",
+          "cost_value": 5000.0,
+          "cost_amount": 5000.0,
+          "custom_cost_value": 5000.0,
+          "custom_cost_amount": 5000.0,
+          "min_value": null,
+          "max_value": null,
+          "cost_description": "Ekspeditionsgebyr 5.000 kr."
+        }
+      ],
+      "unavailable_reason": null
+    },
+    {
+      "institute": "Totalkredit",
+      "loan_type": "Realkredit lån",
+      "loan_variant": "F1",
+      "available": true,
+      "principal": 2450000.0,
+      "interest_rate": 2.88,
+      "redemption_rate": 97.95,
+      "contribution_rate": 0.83,
+      "loan_to_value_range_end": 61.3,
+      "monthly_cost": 7576.0,
+      "monthly_cost_after_tax": 5636.0,
+      "total_costs": 17575.0,
+      "costs": [
+        {
+          "cost_type": "brokerage_cost",
+          "cost_variant": "variable",
+          "cost_value": 0.0015,
+          "cost_amount": 3675.0,
+          "custom_cost_value": 0.0015,
+          "custom_cost_amount": 3675.0,
+          "min_value": 150.0,
+          "max_value": null,
+          "cost_description": "Afregningsprovision 0,15% af kursværdien, minimum 150 kr."
+        },
+        {
+          "cost_type": "price_deduction_cost",
+          "cost_variant": "variable",
+          "cost_value": 0.002,
+          "cost_amount": 4900.0,
+          "custom_cost_value": 0.002,
+          "custom_cost_amount": 4900.0,
+          "min_value": null,
+          "max_value": null,
+          "cost_description": "0,20 kurspoint for F1, F2-F6, Fast rente"
+        },
+        {
+          "cost_type": "loan_processing_fee",
+          "cost_variant": "fixed",
+          "cost_value": 4000.0,
+          "cost_amount": 4000.0,
+          "custom_cost_value": 4000.0,
+          "custom_cost_amount": 4000.0,
+          "min_value": null,
+          "max_value": null,
+          "cost_description": "Lånesagsgebyr 4.000 kr. pr. lån"
+        },
+        {
+          "cost_type": "case_fee",
+          "cost_variant": "fixed",
+          "cost_value": 5000.0,
+          "cost_amount": 5000.0,
+          "custom_cost_value": 5000.0,
+          "custom_cost_amount": 5000.0,
+          "min_value": null,
+          "max_value": null,
+          "cost_description": "Ekspeditionsgebyr 5.000 kr."
+        }
+      ],
+      "unavailable_reason": null
+    },
+    {
+      "institute": "Totalkredit",
+      "loan_type": "Realkredit lån",
+      "loan_variant": "F3",
+      "available": true,
+      "principal": 2450000.0,
+      "interest_rate": 3.38,
+      "redemption_rate": 93.245,
+      "contribution_rate": 0.78,
+      "loan_to_value_range_end": 61.3,
+      "monthly_cost": 8486.0,
+      "monthly_cost_after_tax": 6314.0,
+      "total_costs": 17575.0,
+      "costs": [
+        {
+          "cost_type": "brokerage_cost",
+          "cost_variant": "variable",
+          "cost_value": 0.0015,
+          "cost_amount": 3675.0,
+          "custom_cost_value": 0.0015,
+          "custom_cost_amount": 3675.0,
+          "min_value": 150.0,
+          "max_value": null,
+          "cost_description": "Afregningsprovision 0,15% af kursværdien, minimum 150 kr."
+        },
+        {
+          "cost_type": "price_deduction_cost",
+          "cost_variant": "variable",
+          "cost_value": 0.002,
+          "cost_amount": 4900.0,
+          "custom_cost_value": 0.002,
+          "custom_cost_amount": 4900.0,
+          "min_value": null,
+          "max_value": null,
+          "cost_description": "0,20 kurspoint for F1, F2-F6, Fast rente"
+        },
+        {
+          "cost_type": "loan_processing_fee",
+          "cost_variant": "fixed",
+          "cost_value": 4000.0,
+          "cost_amount": 4000.0,
+          "custom_cost_value": 4000.0,
+          "custom_cost_amount": 4000.0,
+          "min_value": null,
+          "max_value": null,
+          "cost_description": "Lånesagsgebyr 4.000 kr. pr. lån"
+        },
+        {
+          "cost_type": "case_fee",
+          "cost_variant": "fixed",
+          "cost_value": 5000.0,
+          "cost_amount": 5000.0,
+          "custom_cost_value": 5000.0,
+          "custom_cost_amount": 5000.0,
+          "min_value": null,
+          "max_value": null,
+          "cost_description": "Ekspeditionsgebyr 5.000 kr."
+        }
+      ],
+      "unavailable_reason": null
+    },
+    {
+      "institute": "Totalkredit",
+      "loan_type": "Realkredit lån",
+      "loan_variant": "F5",
+      "available": true,
+      "principal": 2450000.0,
+      "interest_rate": 3.69,
+      "redemption_rate": 88.37,
+      "contribution_rate": 0.58,
+      "loan_to_value_range_end": 61.3,
+      "monthly_cost": 8711.0,
+      "monthly_cost_after_tax": 6481.0,
+      "total_costs": 17575.0,
+      "costs": [
+        {
+          "cost_type": "brokerage_cost",
+          "cost_variant": "variable",
+          "cost_value": 0.0015,
+          "cost_amount": 3675.0,
+          "custom_cost_value": 0.0015,
+          "custom_cost_amount": 3675.0,
+          "min_value": 150.0,
+          "max_value": null,
+          "cost_description": "Afregningsprovision 0,15% af kursværdien, minimum 150 kr."
+        },
+        {
+          "cost_type": "price_deduction_cost",
+          "cost_variant": "variable",
+          "cost_value": 0.002,
+          "cost_amount": 4900.0,
+          "custom_cost_value": 0.002,
+          "custom_cost_amount": 4900.0,
+          "min_value": null,
+          "max_value": null,
+          "cost_description": "0,20 kurspoint for F1, F2-F6, Fast rente"
+        },
+        {
+          "cost_type": "loan_processing_fee",
+          "cost_variant": "fixed",
+          "cost_value": 4000.0,
+          "cost_amount": 4000.0,
+          "custom_cost_value": 4000.0,
+          "custom_cost_amount": 4000.0,
+          "min_value": null,
+          "max_value": null,
+          "cost_description": "Lånesagsgebyr 4.000 kr. pr. lån"
+        },
+        {
+          "cost_type": "case_fee",
+          "cost_variant": "fixed",
+          "cost_value": 5000.0,
+          "cost_amount": 5000.0,
+          "custom_cost_value": 5000.0,
+          "custom_cost_amount": 5000.0,
+          "min_value": null,
+          "max_value": null,
+          "cost_description": "Ekspeditionsgebyr 5.000 kr."
+        }
+      ],
+      "unavailable_reason": null
+    },
+    {
+      "institute": "Jyske Realkredit",
+      "loan_type": "Realkredit lån",
+      "loan_variant": "FKort",
+      "available": true,
+      "principal": 2450000.0,
+      "interest_rate": 2.89,
+      "redemption_rate": 101.089,
+      "contribution_rate": 0.0,
+      "loan_to_value_range_end": 61.9,
+      "monthly_cost": 5975.0,
+      "monthly_cost_after_tax": 4446.0,
+      "total_costs": -10605.500000000164,
+      "costs": [
+        {
+          "cost_type": "redemption_rate",
+          "cost_variant": "redemption_rate",
+          "cost_value": -0.010890000000000066,
+          "cost_amount": -26680.500000000164,
+          "custom_cost_value": null,
+          "custom_cost_amount": -26680.500000000164,
+          "min_value": null,
+          "max_value": null,
+          "cost_description": "Redemption rate cost calculated from principal and redemption rate for FKort"
+        },
+        {
+          "cost_type": "brokerage_cost",
+          "cost_variant": "variable",
+          "cost_value": 0.0015,
+          "cost_amount": 3675.0,
+          "custom_cost_value": 0.0015,
+          "custom_cost_amount": 3675.0,
+          "min_value": null,
+          "max_value": null,
+          "cost_description": "0,15% af kursværdien for F2-F6, Fast rente og Frihed varianter"
+        },
+        {
+          "cost_type": "price_deduction_cost",
+          "cost_variant": "variable",
+          "cost_value": 0.002,
+          "cost_amount": 4900.0,
+          "custom_cost_value": 0.002,
+          "custom_cost_amount": 4900.0,
+          "min_value": null,
+          "max_value": null,
+          "cost_description": "0,20 kurspoint for F2-F6, Fast rente og Frihed varianter"
+        },
+        {
+          "cost_type": "loan_processing_fee",
+          "cost_variant": "fixed",
+          "cost_value": 7500.0,
+          "cost_amount": 7500.0,
+          "custom_cost_value": 7500.0,
+          "custom_cost_amount": 7500.0,
+          "min_value": null,
+          "max_value": null,
+          "cost_description": "Lånesagsgebyr 7.500 kr. pr. lån"
+        }
+      ],
+      "unavailable_reason": null
+    },
+    {
+      "institute": "Jyske Realkredit",
+      "loan_type": "Realkredit lån",
+      "loan_variant": "F1",
+      "available": true,
+      "principal": 2450000.0,
+      "interest_rate": 2.59,
+      "redemption_rate": 98.47,
+      "contribution_rate": 0.74,
+      "loan_to_value_range_end": 61.3,
+      "monthly_cost": 6801.0,
+      "monthly_cost_after_tax": 5060.0,
+      "total_costs": 16075.0,
+      "costs": [
+        {
+          "cost_type": "price_deduction_cost",
+          "cost_variant": "variable",
+          "cost_value": 0.0,
+          "cost_amount": 0.0,
+          "custom_cost_value": 0.0,
+          "custom_cost_amount": 0.0,
+          "min_value": null,
+          "max_value": null,
+          "cost_description": "0,00 kurspoint for F1 lån (0,15 only if fastkursaftale uden for børsens åbningstid)"
+        },
+        {
+          "cost_type": "establishment_commission",
+          "cost_variant": "variable",
+          "cost_value": 0.0035,
+          "cost_amount": 8575.0,
+          "custom_cost_value": 0.0035,
+          "custom_cost_amount": 8575.0,
+          "min_value": null,
+          "max_value": null,
+          "cost_description": "0,35% af lånet for F1 lån"
+        },
+        {
+          "cost_type": "loan_processing_fee",
+          "cost_variant": "fixed",
+          "cost_value": 7500.0,
+          "cost_amount": 7500.0,
+          "custom_cost_value": 7500.0,
+          "custom_cost_amount": 7500.0,
+          "min_value": null,
+          "max_value": null,
+          "cost_description": "Lånesagsgebyr 7.500 kr. pr. lån"
+        }
+      ],
+      "unavailable_reason": null
+    },
+    {
+      "institute": "Jyske Realkredit",
+      "loan_type": "Realkredit lån",
+      "loan_variant": "F3",
+      "available": true,
+      "principal": 2450000.0,
+      "interest_rate": 3.01,
+      "redemption_rate": 94.69,
+      "contribution_rate": 0.94,
+      "loan_to_value_range_end": 61.3,
+      "monthly_cost": 8063.0,
+      "monthly_cost_after_tax": 5999.0,
+      "total_costs": 16075.0,
+      "costs": [
+        {
+          "cost_type": "brokerage_cost",
+          "cost_variant": "variable",
+          "cost_value": 0.0015,
+          "cost_amount": 3675.0,
+          "custom_cost_value": 0.0015,
+          "custom_cost_amount": 3675.0,
+          "min_value": null,
+          "max_value": null,
+          "cost_description": "0,15% af kursværdien for F2-F6, Fast rente og Frihed varianter"
+        },
+        {
+          "cost_type": "price_deduction_cost",
+          "cost_variant": "variable",
+          "cost_value": 0.002,
+          "cost_amount": 4900.0,
+          "custom_cost_value": 0.002,
+          "custom_cost_amount": 4900.0,
+          "min_value": null,
+          "max_value": null,
+          "cost_description": "0,20 kurspoint for F2-F6, Fast rente og Frihed varianter"
+        },
+        {
+          "cost_type": "loan_processing_fee",
+          "cost_variant": "fixed",
+          "cost_value": 7500.0,
+          "cost_amount": 7500.0,
+          "custom_cost_value": 7500.0,
+          "custom_cost_amount": 7500.0,
+          "min_value": null,
+          "max_value": null,
+          "cost_description": "Lånesagsgebyr 7.500 kr. pr. lån"
+        }
+      ],
+      "unavailable_reason": null
+    },
+    {
+      "institute": "Jyske Realkredit",
+      "loan_type": "Realkredit lån",
+      "loan_variant": "F5",
+      "available": true,
+      "principal": 2450000.0,
+      "interest_rate": 3.12,
+      "redemption_rate": 91.04,
+      "contribution_rate": 0.64,
+      "loan_to_value_range_end": 61.3,
+      "monthly_cost": 7681.0,
+      "monthly_cost_after_tax": 5715.0,
+      "total_costs": 16075.0,
+      "costs": [
+        {
+          "cost_type": "brokerage_cost",
+          "cost_variant": "variable",
+          "cost_value": 0.0015,
+          "cost_amount": 3675.0,
+          "custom_cost_value": 0.0015,
+          "custom_cost_amount": 3675.0,
+          "min_value": null,
+          "max_value": null,
+          "cost_description": "0,15% af kursværdien for F2-F6, Fast rente og Frihed varianter"
+        },
+        {
+          "cost_type": "price_deduction_cost",
+          "cost_variant": "variable",
+          "cost_value": 0.002,
+          "cost_amount": 4900.0,
+          "custom_cost_value": 0.002,
+          "custom_cost_amount": 4900.0,
+          "min_value": null,
+          "max_value": null,
+          "cost_description": "0,20 kurspoint for F2-F6, Fast rente og Frihed varianter"
+        },
+        {
+          "cost_type": "loan_processing_fee",
+          "cost_variant": "fixed",
+          "cost_value": 7500.0,
+          "cost_amount": 7500.0,
+          "custom_cost_value": 7500.0,
+          "custom_cost_amount": 7500.0,
+          "min_value": null,
+          "max_value": null,
+          "cost_description": "Lånesagsgebyr 7.500 kr. pr. lån"
+        }
+      ],
+      "unavailable_reason": null
+    },
+    {
+      "institute": "Nordea Kredit",
+      "loan_type": "Realkredit lån",
+      "loan_variant": "FKort",
+      "available": true,
+      "principal": 2450000.0,
+      "interest_rate": 2.51,
+      "redemption_rate": 100.592,
+      "contribution_rate": 0.65,
+      "loan_to_value_range_end": 61.6,
+      "monthly_cost": 6447.0,
+      "monthly_cost_after_tax": 4796.0,
+      "total_costs": -2428.9999999998163,
+      "costs": [
+        {
+          "cost_type": "redemption_rate",
+          "cost_variant": "redemption_rate",
+          "cost_value": -0.005919999999999925,
+          "cost_amount": -14503.999999999816,
+          "custom_cost_value": null,
+          "custom_cost_amount": -14503.999999999816,
+          "min_value": null,
+          "max_value": null,
+          "cost_description": "Redemption rate cost calculated from principal and redemption rate for FKort"
+        },
+        {
+          "cost_type": "brokerage_cost",
+          "cost_variant": "variable",
+          "cost_value": 0.0015,
+          "cost_amount": 3675.0,
+          "custom_cost_value": 0.0015,
+          "custom_cost_amount": 3675.0,
+          "min_value": null,
+          "max_value": 3000.0,
+          "cost_description": "0,15% af kursværdi 200.000 - 3.000.000 kr. (maks. 3.000 kr.)"
+        },
+        {
+          "cost_type": "price_deduction_cost",
+          "cost_variant": "variable",
+          "cost_value": 0.002,
+          "cost_amount": 4900.0,
+          "custom_cost_value": 0.002,
+          "custom_cost_amount": 4900.0,
+          "min_value": null,
+          "max_value": null,
+          "cost_description": "0,20 kurspoint for F1, F2-F6, Fast rente"
+        },
+        {
+          "cost_type": "loan_processing_fee",
+          "cost_variant": "fixed",
+          "cost_value": 3500.0,
+          "cost_amount": 3500.0,
+          "custom_cost_value": 3500.0,
+          "custom_cost_amount": 3500.0,
+          "min_value": null,
+          "max_value": null,
+          "cost_description": "Lånesagsgebyr for lån i boliger og fritidshuse"
+        }
+      ],
+      "unavailable_reason": null
+    },
+    {
+      "institute": "Nordea Kredit",
+      "loan_type": "Realkredit lån",
+      "loan_variant": "F1",
+      "available": true,
+      "principal": 2450000.0,
+      "interest_rate": 2.88,
+      "redemption_rate": 98.394,
+      "contribution_rate": 0.92,
+      "loan_to_value_range_end": 61.3,
+      "monthly_cost": 7753.0,
+      "monthly_cost_after_tax": 5768.0,
+      "total_costs": 12075.0,
+      "costs": [
+        {
+          "cost_type": "brokerage_cost",
+          "cost_variant": "variable",
+          "cost_value": 0.0015,
+          "cost_amount": 3675.0,
+          "custom_cost_value": 0.0015,
+          "custom_cost_amount": 3675.0,
+          "min_value": null,
+          "max_value": 3000.0,
+          "cost_description": "0,15% af kursværdi 200.000 - 3.000.000 kr. (maks. 3.000 kr.)"
+        },
+        {
+          "cost_type": "price_deduction_cost",
+          "cost_variant": "variable",
+          "cost_value": 0.002,
+          "cost_amount": 4900.0,
+          "custom_cost_value": 0.002,
+          "custom_cost_amount": 4900.0,
+          "min_value": null,
+          "max_value": null,
+          "cost_description": "0,20 kurspoint for F1, F2-F6, Fast rente"
+        },
+        {
+          "cost_type": "loan_processing_fee",
+          "cost_variant": "fixed",
+          "cost_value": 3500.0,
+          "cost_amount": 3500.0,
+          "custom_cost_value": 3500.0,
+          "custom_cost_amount": 3500.0,
+          "min_value": null,
+          "max_value": null,
+          "cost_description": "Lånesagsgebyr for lån i boliger og fritidshuse"
+        }
+      ],
+      "unavailable_reason": null
+    },
+    {
+      "institute": "Nordea Kredit",
+      "loan_type": "Realkredit lån",
+      "loan_variant": "F3",
+      "available": true,
+      "principal": 2450000.0,
+      "interest_rate": 3.34,
+      "redemption_rate": 93.836,
+      "contribution_rate": 0.84,
+      "loan_to_value_range_end": 61.3,
+      "monthly_cost": 8534.0,
+      "monthly_cost_after_tax": 6350.0,
+      "total_costs": 12075.0,
+      "costs": [
+        {
+          "cost_type": "brokerage_cost",
+          "cost_variant": "variable",
+          "cost_value": 0.0015,
+          "cost_amount": 3675.0,
+          "custom_cost_value": 0.0015,
+          "custom_cost_amount": 3675.0,
+          "min_value": null,
+          "max_value": 3000.0,
+          "cost_description": "0,15% af kursværdi 200.000 - 3.000.000 kr. (maks. 3.000 kr.)"
+        },
+        {
+          "cost_type": "price_deduction_cost",
+          "cost_variant": "variable",
+          "cost_value": 0.002,
+          "cost_amount": 4900.0,
+          "custom_cost_value": 0.002,
+          "custom_cost_amount": 4900.0,
+          "min_value": null,
+          "max_value": null,
+          "cost_description": "0,20 kurspoint for F1, F2-F6, Fast rente"
+        },
+        {
+          "cost_type": "loan_processing_fee",
+          "cost_variant": "fixed",
+          "cost_value": 3500.0,
+          "cost_amount": 3500.0,
+          "custom_cost_value": 3500.0,
+          "custom_cost_amount": 3500.0,
+          "min_value": null,
+          "max_value": null,
+          "cost_description": "Lånesagsgebyr for lån i boliger og fritidshuse"
+        }
+      ],
+      "unavailable_reason": null
+    },
+    {
+      "institute": "Nordea Kredit",
+      "loan_type": "Realkredit lån",
+      "loan_variant": "F5",
+      "available": true,
+      "principal": 2450000.0,
+      "interest_rate": 3.64,
+      "redemption_rate": 89.059,
+      "contribution_rate": 0.64,
+      "loan_to_value_range_end": 61.3,
+      "monthly_cost": 8739.0,
+      "monthly_cost_after_tax": 6501.0,
+      "total_costs": 12075.0,
+      "costs": [
+        {
+          "cost_type": "brokerage_cost",
+          "cost_variant": "variable",
+          "cost_value": 0.0015,
+          "cost_amount": 3675.0,
+          "custom_cost_value": 0.0015,
+          "custom_cost_amount": 3675.0,
+          "min_value": null,
+          "max_value": 3000.0,
+          "cost_description": "0,15% af kursværdi 200.000 - 3.000.000 kr. (maks. 3.000 kr.)"
+        },
+        {
+          "cost_type": "price_deduction_cost",
+          "cost_variant": "variable",
+          "cost_value": 0.002,
+          "cost_amount": 4900.0,
+          "custom_cost_value": 0.002,
+          "custom_cost_amount": 4900.0,
+          "min_value": null,
+          "max_value": null,
+          "cost_description": "0,20 kurspoint for F1, F2-F6, Fast rente"
+        },
+        {
+          "cost_type": "loan_processing_fee",
+          "cost_variant": "fixed",
+          "cost_value": 3500.0,
+          "cost_amount": 3500.0,
+          "custom_cost_value": 3500.0,
+          "custom_cost_amount": 3500.0,
+          "min_value": null,
+          "max_value": null,
+          "cost_description": "Lånesagsgebyr for lån i boliger og fritidshuse"
+        }
+      ],
+      "unavailable_reason": null
+    },
+    {
+      "institute": "Realkredit Danmark",
+      "loan_type": "Realkredit lån",
+      "loan_variant": "FKort",
+      "available": true,
+      "principal": 2450000.0,
+      "interest_rate": 2.5,
+      "redemption_rate": 100.327,
+      "contribution_rate": 0.61,
+      "loan_to_value_range_end": 61.5,
+      "monthly_cost": 6346.0,
+      "monthly_cost_after_tax": 4721.0,
+      "total_costs": 9788.49999999974,
+      "costs": [
+        {
+          "cost_type": "redemption_rate",
+          "cost_variant": "redemption_rate",
+          "cost_value": -0.003270000000000106,
+          "cost_amount": -8011.50000000026,
+          "custom_cost_value": null,
+          "custom_cost_amount": -8011.50000000026,
+          "min_value": null,
+          "max_value": null,
+          "cost_description": "Redemption rate cost calculated from principal and redemption rate for FKort"
+        },
+        {
+          "cost_type": "brokerage_cost",
+          "cost_variant": "variable",
+          "cost_value": 0.0015,
+          "cost_amount": 3675.0,
+          "custom_cost_value": 0.0015,
+          "custom_cost_amount": 3675.0,
+          "min_value": 175.0,
+          "max_value": null,
+          "cost_description": "Afregningsprovision ved udbetaling 0,15% af kursværdien, min 175 DKK/25 EUR"
+        },
+        {
+          "cost_type": "price_deduction_cost",
+          "cost_variant": "variable",
+          "cost_value": 0.0025,
+          "cost_amount": 6125.0,
+          "custom_cost_value": 0.0025,
+          "custom_cost_amount": 6125.0,
+          "min_value": null,
+          "max_value": null,
+          "cost_description": "0,25 kurspoint for F1, F2-F6, Fast rente"
+        },
+        {
+          "cost_type": "case_fee",
+          "cost_variant": "fixed",
+          "cost_value": 4000.0,
+          "cost_amount": 4000.0,
+          "custom_cost_value": 4000.0,
+          "custom_cost_amount": 4000.0,
+          "min_value": null,
+          "max_value": null,
+          "cost_description": "Ekspeditionsgebyr af ejendomssag"
+        },
+        {
+          "cost_type": "loan_processing_fee",
+          "cost_variant": "fixed",
+          "cost_value": 4000.0,
+          "cost_amount": 4000.0,
+          "custom_cost_value": 4000.0,
+          "custom_cost_amount": 4000.0,
+          "min_value": null,
+          "max_value": null,
+          "cost_description": "Lånesagsgebyr"
+        }
+      ],
+      "unavailable_reason": null
+    },
+    {
+      "institute": "Realkredit Danmark",
+      "loan_type": "Realkredit lån",
+      "loan_variant": "F1",
+      "available": true,
+      "principal": 2450000.0,
+      "interest_rate": 3.05,
+      "redemption_rate": 97.8,
+      "contribution_rate": 0.82,
+      "loan_to_value_range_end": 61.3,
+      "monthly_cost": 7891.0,
+      "monthly_cost_after_tax": 5871.0,
+      "total_costs": 17800.0,
+      "costs": [
+        {
+          "cost_type": "brokerage_cost",
+          "cost_variant": "variable",
+          "cost_value": 0.0015,
+          "cost_amount": 3675.0,
+          "custom_cost_value": 0.0015,
+          "custom_cost_amount": 3675.0,
+          "min_value": 175.0,
+          "max_value": null,
+          "cost_description": "Afregningsprovision ved udbetaling 0,15% af kursværdien, min 175 DKK/25 EUR"
+        },
+        {
+          "cost_type": "price_deduction_cost",
+          "cost_variant": "variable",
+          "cost_value": 0.0025,
+          "cost_amount": 6125.0,
+          "custom_cost_value": 0.0025,
+          "custom_cost_amount": 6125.0,
+          "min_value": null,
+          "max_value": null,
+          "cost_description": "0,25 kurspoint for F1, F2-F6, Fast rente"
+        },
+        {
+          "cost_type": "case_fee",
+          "cost_variant": "fixed",
+          "cost_value": 4000.0,
+          "cost_amount": 4000.0,
+          "custom_cost_value": 4000.0,
+          "custom_cost_amount": 4000.0,
+          "min_value": null,
+          "max_value": null,
+          "cost_description": "Ekspeditionsgebyr af ejendomssag"
+        },
+        {
+          "cost_type": "loan_processing_fee",
+          "cost_variant": "fixed",
+          "cost_value": 4000.0,
+          "cost_amount": 4000.0,
+          "custom_cost_value": 4000.0,
+          "custom_cost_amount": 4000.0,
+          "min_value": null,
+          "max_value": null,
+          "cost_description": "Lånesagsgebyr"
+        }
+      ],
+      "unavailable_reason": null
+    },
+    {
+      "institute": "Realkredit Danmark",
+      "loan_type": "Realkredit lån",
+      "loan_variant": "F3",
+      "available": true,
+      "principal": 2450000.0,
+      "interest_rate": 3.37,
+      "redemption_rate": 93.32,
+      "contribution_rate": 0.77,
+      "loan_to_value_range_end": 61.3,
+      "monthly_cost": 8443.0,
+      "monthly_cost_after_tax": 6281.0,
+      "total_costs": 17800.0,
+      "costs": [
+        {
+          "cost_type": "brokerage_cost",
+          "cost_variant": "variable",
+          "cost_value": 0.0015,
+          "cost_amount": 3675.0,
+          "custom_cost_value": 0.0015,
+          "custom_cost_amount": 3675.0,
+          "min_value": 175.0,
+          "max_value": null,
+          "cost_description": "Afregningsprovision ved udbetaling 0,15% af kursværdien, min 175 DKK/25 EUR"
+        },
+        {
+          "cost_type": "price_deduction_cost",
+          "cost_variant": "variable",
+          "cost_value": 0.0025,
+          "cost_amount": 6125.0,
+          "custom_cost_value": 0.0025,
+          "custom_cost_amount": 6125.0,
+          "min_value": null,
+          "max_value": null,
+          "cost_description": "0,25 kurspoint for F1, F2-F6, Fast rente"
+        },
+        {
+          "cost_type": "case_fee",
+          "cost_variant": "fixed",
+          "cost_value": 4000.0,
+          "cost_amount": 4000.0,
+          "custom_cost_value": 4000.0,
+          "custom_cost_amount": 4000.0,
+          "min_value": null,
+          "max_value": null,
+          "cost_description": "Ekspeditionsgebyr af ejendomssag"
+        },
+        {
+          "cost_type": "loan_processing_fee",
+          "cost_variant": "fixed",
+          "cost_value": 4000.0,
+          "cost_amount": 4000.0,
+          "custom_cost_value": 4000.0,
+          "custom_cost_amount": 4000.0,
+          "min_value": null,
+          "max_value": null,
+          "cost_description": "Lånesagsgebyr"
+        }
+      ],
+      "unavailable_reason": null
+    },
+    {
+      "institute": "Realkredit Danmark",
+      "loan_type": "Realkredit lån",
+      "loan_variant": "F5",
+      "available": true,
+      "principal": 2450000.0,
+      "interest_rate": 3.75,
+      "redemption_rate": 88.22,
+      "contribution_rate": 0.57,
+      "loan_to_value_range_end": 61.3,
+      "monthly_cost": 8810.0,
+      "monthly_cost_after_tax": 6555.0,
+      "total_costs": 17800.0,
+      "costs": [
+        {
+          "cost_type": "brokerage_cost",
+          "cost_variant": "variable",
+          "cost_value": 0.0015,
+          "cost_amount": 3675.0,
+          "custom_cost_value": 0.0015,
+          "custom_cost_amount": 3675.0,
+          "min_value": 175.0,
+          "max_value": null,
+          "cost_description": "Afregningsprovision ved udbetaling 0,15% af kursværdien, min 175 DKK/25 EUR"
+        },
+        {
+          "cost_type": "price_deduction_cost",
+          "cost_variant": "variable",
+          "cost_value": 0.0025,
+          "cost_amount": 6125.0,
+          "custom_cost_value": 0.0025,
+          "custom_cost_amount": 6125.0,
+          "min_value": null,
+          "max_value": null,
+          "cost_description": "0,25 kurspoint for F1, F2-F6, Fast rente"
+        },
+        {
+          "cost_type": "case_fee",
+          "cost_variant": "fixed",
+          "cost_value": 4000.0,
+          "cost_amount": 4000.0,
+          "custom_cost_value": 4000.0,
+          "custom_cost_amount": 4000.0,
+          "min_value": null,
+          "max_value": null,
+          "cost_description": "Ekspeditionsgebyr af ejendomssag"
+        },
+        {
+          "cost_type": "loan_processing_fee",
+          "cost_variant": "fixed",
+          "cost_value": 4000.0,
+          "cost_amount": 4000.0,
+          "custom_cost_value": 4000.0,
+          "custom_cost_amount": 4000.0,
+          "min_value": null,
+          "max_value": null,
+          "cost_description": "Lånesagsgebyr"
+        }
+      ],
+      "unavailable_reason": null
+    }
+  ]
+}

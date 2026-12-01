@@ -1,0 +1,19 @@
+meta {
+  name: Get person economy
+  type: http
+  seq: 5
+}
+
+get {
+  url: {{baseUrl}}/person/3a9f7b1c-8e2d-4c6a-9b0f-1d4e6a2c8f53/economy
+  body: none
+  auth: inherit
+}
+
+docs {
+  That household member's current income pair. The same shape is nested on
+  `GET /household` as `economy`. History is `GET /person/{id}/economy/history`.
+
+  Needs a bearer token **and** a confirmed phone, same as the other person routes.
+  404 on an unknown id, one belonging to another household, or a child.
+}
