@@ -1,4 +1,5 @@
-import { Button } from '@finobo/ui'
+import { Button, expand } from '@finobo/ui'
+import { AnimatePresence, motion } from 'motion/react'
 import { useEffect, useId, useRef, useState } from 'react'
 
 import * as m from '~/paraglide/messages.js'
@@ -13,8 +14,8 @@ export function RemoveLoan({ number, onRemove }: { number: number; onRemove: () 
   const backedOut = useRef(false)
 
   useEffect(() => {
-    if (asking) question.current?.focus()
-    else if (backedOut.current) removeButton.current?.focus()
+    if (asking) question.current?.focus({ preventScroll: true })
+    else if (backedOut.current) removeButton.current?.focus({ preventScroll: true })
   }, [asking])
 
   function keep() {
@@ -22,47 +23,60 @@ export function RemoveLoan({ number, onRemove }: { number: number; onRemove: () 
     setAsking(false)
   }
 
-  if (!asking) {
-    return (
-      <Button
-        ref={removeButton}
-        variant="link"
-        className="self-center"
-        aria-label={m.onboarding_debt_remove_label({ number })}
-        onClick={() => setAsking(true)}
-      >
-        {m.onboarding_debt_remove()}
-      </Button>
-    )
-  }
-
+  // The two states trade places with a fold, so the card under them glides instead of jumping 60px.
+  // The 4px bleed leaves room for the focus rings that overflow-hidden would clip.
   return (
-    <div
-      role="group"
-      aria-labelledby={questionId}
-      className="flex flex-col gap-3"
-      onKeyDown={(event) => {
-        if (event.key !== 'Escape') return
-        event.stopPropagation()
-        keep()
-      }}
-    >
-      <p
-        id={questionId}
-        ref={question}
-        tabIndex={-1}
-        className="text-body text-foreground text-pretty font-medium outline-none"
+    <AnimatePresence initial={false}>
+      <motion.div
+        key={asking ? 'ask' : 'link'}
+        className="-m-1 overflow-hidden"
+        initial="hidden"
+        animate="visible"
+        exit="exit"
+        variants={expand}
       >
-        {m.onboarding_debt_remove_confirm({ number })}
-      </p>
-      <div className="flex flex-wrap gap-3">
-        <Button variant="destructive" className="flex-1" onClick={onRemove}>
-          {m.onboarding_debt_remove_yes()}
-        </Button>
-        <Button variant="outline" className="flex-1" onClick={keep}>
-          {m.onboarding_debt_remove_keep()}
-        </Button>
-      </div>
-    </div>
+        <div className="p-1">
+          {asking ? (
+            <div
+              role="group"
+              aria-labelledby={questionId}
+              className="flex flex-col gap-3"
+              onKeyDown={(event) => {
+                if (event.key !== 'Escape') return
+                event.stopPropagation()
+                keep()
+              }}
+            >
+              <p
+                id={questionId}
+                ref={question}
+                tabIndex={-1}
+                className="text-body text-foreground text-pretty font-medium outline-none"
+              >
+                {m.onboarding_debt_remove_confirm({ number })}
+              </p>
+              <div className="flex flex-wrap gap-3">
+                <Button variant="destructive" className="flex-1" onClick={onRemove}>
+                  {m.onboarding_debt_remove_yes()}
+                </Button>
+                <Button variant="outline" className="flex-1" onClick={keep}>
+                  {m.onboarding_debt_remove_keep()}
+                </Button>
+              </div>
+            </div>
+          ) : (
+            <Button
+              ref={removeButton}
+              variant="link"
+              className="mx-auto flex"
+              aria-label={m.onboarding_debt_remove_label({ number })}
+              onClick={() => setAsking(true)}
+            >
+              {m.onboarding_debt_remove()}
+            </Button>
+          )}
+        </div>
+      </motion.div>
+    </AnimatePresence>
   )
 }

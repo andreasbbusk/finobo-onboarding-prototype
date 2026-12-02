@@ -93,6 +93,20 @@ export const NUMBER_FIELDS: Record<NumberField, LoanFieldCopy> = {
   },
 }
 
+/**
+ * A number's hint. Beside the list the hint of a figure the user may not know also says an estimate
+ * is fine, so the doubt is answered where it arises. The bottom note carries that on a phone.
+ */
+export function fieldHint(field: NumberField, kind: LoanKind, beside: boolean) {
+  if (beside && field === 'interestRate') {
+    return kind === 'other'
+      ? m.onboarding_debt_interest_rate_hint_other()
+      : m.onboarding_debt_interest_rate_hint_estimate()
+  }
+  if (beside && field === 'remainingTermYears') return m.onboarding_debt_term_hint_estimate()
+  return NUMBER_FIELDS[field].hint()
+}
+
 export const isChoiceField = (field: LoanField): field is ChoiceField => field in CHOICE_FIELDS
 const isNumberField = (field: LoanField): field is NumberField => field in NUMBER_FIELDS
 
@@ -111,8 +125,7 @@ export function loanName(loan: Loan) {
   return LOAN_NAMES[loanCategory(loan) ?? 'other']()
 }
 
-/** "ca. 648.000 kr.", "1,5 % fast", "26 år": the kind's filled figures in field order. */
-export function loanFacts(loan: Loan, locale: string) {
+function filledFacts(loan: Loan, locale: string) {
   if (!loan.kind) return []
   const fields = LOAN_FIELDS[loan.kind]
   const rateType = fields.includes('rateType') ? rateTypeLabel(loan, locale) : ''
@@ -123,8 +136,22 @@ export function loanFacts(loan: Loan, locale: string) {
     const format = new Intl.NumberFormat(locale, { maximumFractionDigits }).format
     // A no-break space keeps a figure on one line with its unit when a narrow column wraps.
     const amount = `${format(value)}\u00a0${NUMBER_FIELDS[field].unit()}`
-    return field === 'interestRate' && rateType ? `${amount} ${rateType}` : amount
+    return [
+      { field, text: field === 'interestRate' && rateType ? `${amount} ${rateType}` : amount },
+    ]
   })
+}
+
+/** "ca. 648.000 kr.", "1,5 % fast", "26 år": the kind's filled figures in field order. */
+export function loanFacts(loan: Loan, locale: string) {
+  return filledFacts(loan, locale).map(({ text }) => text)
+}
+
+/** "Rente" with "1,5 % fast": each figure after the debt, named by its field. */
+export function loanFactLines(loan: Loan, locale: string) {
+  return filledFacts(loan, locale)
+    .slice(1)
+    .map(({ field, text }) => ({ label: fieldName(field), text }))
 }
 
 /** "Mangler: rentetype, restløbetid.": what an unfinished loan still needs. */

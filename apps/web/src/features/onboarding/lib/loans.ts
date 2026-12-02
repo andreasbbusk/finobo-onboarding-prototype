@@ -101,15 +101,9 @@ export const loanSchema = loanValuesSchema.extend({
   id: z.uuid(),
   kind: z.enum(LOAN_KINDS).nullable(),
   registerEntry: registerEntrySchema.nullable(),
-  // What each kind held when the user left it. Only the open kind's values are ever sent.
-  drafts: z.partialRecord(z.enum(LOAN_KINDS), loanValuesSchema),
 })
 
 export type Loan = z.infer<typeof loanSchema>
-
-type RegisterEntry = z.infer<typeof registerEntrySchema>
-
-type LoanValues = z.infer<typeof loanValuesSchema>
 
 export const BLANK_LOAN: Omit<Loan, 'id'> = {
   kind: null,
@@ -121,11 +115,10 @@ export const BLANK_LOAN: Omit<Loan, 'id'> = {
   remainingTermYears: null,
   monthlyPayment: null,
   registerEntry: null,
-  drafts: {},
 }
 
 /** Choice and number names the form can render. `LOAN_FIELDS` may use only these. */
-export type LoanField = Exclude<keyof Loan, 'kind' | 'id' | 'registerEntry' | 'drafts'>
+export type LoanField = Exclude<keyof Loan, 'kind' | 'id' | 'registerEntry'>
 
 const HOME_LOAN_FIELDS = [
   'rateType',
@@ -240,40 +233,37 @@ export function isRegisterGap(loan: Loan, field: LoanField) {
 }
 
 /**
- * Each kind keeps its own draft, so a switch carries nothing over and a switch back loses nothing.
- * A kind not visited yet starts blank, or with the register's values on the registered kind.
+ * A switch of kind carries what the user typed: the kinds share their debt and rate, and the fields
+ * one kind does not ask for stay put, unsent, for a switch back. What the register supplied is about
+ * its own kind, so it leaves with that kind and returns with it.
  */
 export function withKind(loan: Loan, kind: LoanKind): Loan {
-  const { id, kind: from, registerEntry, drafts, ...values } = loan
-  const nextDrafts = from === null ? drafts : { ...drafts, [from]: values }
-  const restored =
-    nextDrafts[kind] ?? (kind === registerEntry?.kind ? estimatedValues(registerEntry) : {})
-  return { ...BLANK_LOAN, ...restored, id, kind, registerEntry, drafts: nextDrafts }
+  const { registerEntry } = loan
+  const leaving = registerEntry !== null && registerEntry.kind === loan.kind
+  const arriving = registerEntry !== null && registerEntry.kind === kind
+  const carry = <T>(current: T | null, estimate: T | null | undefined) => {
+    if (leaving && current === estimate) return null
+    return arriving && current === null ? (estimate ?? null) : current
+  }
+  return {
+    ...loan,
+    kind,
+    rateType: carry(loan.rateType, registerEntry?.rateType),
+    remainingDebt: carry(loan.remainingDebt, registerEntry?.remainingDebt),
+    interestRate: carry(loan.interestRate, registerEntry?.interestRate),
+    remainingTermYears: carry(loan.remainingTermYears, registerEntry?.remainingTermYears),
+  }
 }
 
-const hasValues = (values: LoanValues) => Object.values(values).some((value) => value !== null)
+/** A loan the user picked a kind for and then left without typing anything. */
+export function isEmptyLoan(loan: Loan) {
+  const { id: _id, kind: _kind, registerEntry, ...values } = loan
+  return registerEntry === null && Object.values(values).every((value) => value === null)
+}
 
 /** A registered loan the user has put under another kind. */
 export function isOffRegister(loan: Loan) {
   return loan.registerEntry !== null && loan.kind !== null && loan.kind !== loan.registerEntry.kind
-}
-
-/** The open kind is still empty, and another kind holds what the user filled in before. */
-export function hasDraftElsewhere(loan: Loan) {
-  const { id: _id, kind, registerEntry: _registerEntry, drafts, ...values } = loan
-  return (
-    !hasValues(values) &&
-    Object.entries(drafts).some(([other, draft]) => other !== kind && hasValues(draft))
-  )
-}
-
-function estimatedValues({
-  rateType,
-  remainingDebt,
-  interestRate,
-  remainingTermYears,
-}: RegisterEntry) {
-  return { rateType, remainingDebt, interestRate, remainingTermYears }
 }
 
 const validOrNull = <T>(schema: z.ZodType<T>, value: unknown) => {

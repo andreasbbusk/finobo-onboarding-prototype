@@ -68,3 +68,33 @@ export const onboarding_advisor_economic_check_savings = message(
 export const onboarding_advisor_economic_check_low = message(
   'onboarding_advisor_economic_check_low',
 )
+export const onboarding_advisor_debt_start = message('onboarding_advisor_debt_start')
+export const onboarding_advisor_debt_next = message('onboarding_advisor_debt_next')
+export const onboarding_advisor_debt_next_home = message('onboarding_advisor_debt_next_home')
+export const onboarding_advisor_debt_ready = message('onboarding_advisor_debt_ready')
+export const onboarding_advisor_debt_home = message('onboarding_advisor_debt_home')
+export const onboarding_advisor_debt_full = message('onboarding_advisor_debt_full')
+export const onboarding_advisor_debt_saved = message('onboarding_advisor_debt_saved')
+export const onboarding_advisor_debt_open = message('onboarding_advisor_debt_open')
+export const onboarding_advisor_debt_off_register = message('onboarding_advisor_debt_off_register')
+export const onboarding_advisor_debt_registered = message('onboarding_advisor_debt_registered')
+export const onboarding_debt_name_realkredit = message('onboarding_debt_name_realkredit')
+export const onboarding_debt_name_banklaan = message('onboarding_debt_name_banklaan')
+export const onboarding_debt_name_car = message('onboarding_debt_name_car')
+export const onboarding_debt_name_consumer = message('onboarding_debt_name_consumer')
+export const onboarding_debt_name_student = message('onboarding_debt_name_student')
+export const onboarding_debt_name_family = message('onboarding_debt_name_family')
+export const onboarding_debt_name_other = message('onboarding_debt_name_other')
+export const onboarding_advisor_debt_next_beside = message('onboarding_advisor_debt_next_beside')
+export const onboarding_advisor_debt_filling = message('onboarding_advisor_debt_filling')
+export const onboarding_advisor_debt_ready_next = message('onboarding_advisor_debt_ready_next')
+export const onboarding_advisor_debt_ready_home = message('onboarding_advisor_debt_ready_home')
+export const onboarding_advisor_debt_ready_more = message('onboarding_advisor_debt_ready_more')
+export const onboarding_debt_finish_loan = message('onboarding_debt_finish_loan')
+export const onboarding_debt_interest_rate_hint_estimate = message(
+  'onboarding_debt_interest_rate_hint_estimate',
+)
+export const onboarding_debt_interest_rate_hint_other = message(
+  'onboarding_debt_interest_rate_hint_other',
+)
+export const onboarding_debt_term_hint_estimate = message('onboarding_debt_term_hint_estimate')
