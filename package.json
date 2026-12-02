@@ -21,7 +21,6 @@
     "clean": "turbo clean",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
-    "check:agent-docs": "node --test scripts/check-agent-docs.test.mjs && node scripts/check-agent-docs.mjs",
     "prepare": "husky"
   },
   "devDependencies": {
@@ -35,23 +34,9 @@
     "turbo": "^2.11.11"
   },
   "lint-staged": {
-    "!(skills)": [
+    "*": [
       "prettier --ignore-unknown --write",
       "node scripts/check-secrets.mjs"
-    ]
-  },
-  "intent": {
-    "skills": [
-      "@tanstack/react-start",
-      "@tanstack/react-router",
-      "@tanstack/react-query",
-      "@tanstack/router-core",
-      "@tanstack/start-client-core",
-      "@tanstack/start-server-core",
-      "@tanstack/router-plugin"
-    ],
-    "exclude": [
-      "@tanstack/devtools-event-client"
     ]
   }
 }

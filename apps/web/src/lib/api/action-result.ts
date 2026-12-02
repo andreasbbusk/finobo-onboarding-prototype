@@ -2,9 +2,8 @@ import type { ApiErrorCode } from '@finobo/api-contracts/shared'
 import { ApiError } from '@finobo/api-contracts/client'
 
 /**
- * Shared server-fn result shapes (see apps/web/src/features/AGENTS.md — handlers return
- * stable feature error codes, never raw strings). This module is server-only
- * (it imports ApiError); feature `lib/errors.ts` files stay client-safe.
+ * Server functions return stable feature error codes. Feature `lib/errors.ts` files
+ * stay client-safe by keeping their error types separate from the server-only ApiError import.
  */
 export type ActionResult<T, C extends string> = { data: T; error: null } | { data: null; error: C }
 

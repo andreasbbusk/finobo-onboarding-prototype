@@ -1,9 +1,9 @@
 # The .NET toolchain
 
-The traps in building, testing and configuring `apps/api` that each cost a debugging session
-to find. [`apps/api/AGENTS.md`](../../../apps/api/AGENTS.md) states each one as a rule, in a
-line. This page explains how each trap shows itself and why the rule holds. Read the section
-before you change the setting it explains.
+Run .NET commands from `apps/api` so they use the SDK and runner pinned in `global.json`.
+Use `dotnet build FinoboPlatform.slnx` to build the solution and regenerate `openapi.json`.
+Use `dotnet test FinoboPlatform.slnx` to run the test suites. See the [README](../../../README.md#run-it-locally)
+for local startup.
 
 ## `dotnet test` and the working directory
 

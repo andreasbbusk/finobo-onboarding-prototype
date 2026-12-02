@@ -43,7 +43,7 @@
     <Error
       Condition="'@(_ForbiddenReference)' != ''"
       Code="FINOBO001"
-      Text="$(MSBuildProjectName) resolves @(_ForbiddenReference->Count()) reference(s) under prefix(es) its MustNotReference forbids: @(_ForbiddenPrefixHit->'%(Identity)', ', '). Move the code that needs them into a project that may reference them, or have that project pass the dependency in, as an interface or as an input — see the reference rule in apps/api/src/AGENTS.md." />
+      Text="$(MSBuildProjectName) resolves @(_ForbiddenReference->Count()) reference(s) under prefix(es) its MustNotReference forbids: @(_ForbiddenPrefixHit->'%(Identity)', ', '). Move the code that needs them into a project that may reference them, or have that project pass the dependency in, as an interface or as an input — see the reference rule in docs/api/reference/source-layout.md." />
   </Target>
 
 </Project>

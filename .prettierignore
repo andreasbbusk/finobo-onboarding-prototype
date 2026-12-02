@@ -9,9 +9,6 @@
 **/*.mdx
 pnpm-lock.yaml
 
-# Vendored agent skills (installed via skills-lock.json)
-.agents/**
-
 # Generated
 **/routeTree.gen.ts
 **/.nitro/**

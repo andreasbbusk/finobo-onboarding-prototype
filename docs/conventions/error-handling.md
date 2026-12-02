@@ -1,7 +1,5 @@
 # Error handling
 
-The skill [`.agents/skills/error-handling/SKILL.md`](../../.agents/skills/error-handling/SKILL.md) is the short checklist; this page holds the reasoning.
-
 The backend has **one** centralized capture pipeline, and so does the web app. Your job is to feed the right one correctly, not to reinvent it. The single decision on every failure is the same on both sides: **abort (throw), record-and-continue (capture), or just note (log)** — never *swallow*, and never write to the console.
 
 | Editing | Read | Stack |

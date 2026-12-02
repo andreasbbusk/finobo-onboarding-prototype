@@ -1,9 +1,8 @@
 # The data layer
 
 How the connection is built, what fails startup rather than the first request, and how the
-scaffolded `DbContext` is regenerated. The short rules (never hand-edit the generated half,
-never relax the reference rule) are in [`apps/api/src/AGENTS.md`](../../../apps/api/src/AGENTS.md) and
-[`Persistence/AGENTS.md`](../../../apps/api/src/FinoboPlatform.Infrastructure/Persistence/AGENTS.md).
+scaffolded `DbContext` is regenerated. EF Core and Npgsql live in Infrastructure under
+the [project reference rule](source-layout.md#the-reference-rule).
 
 | Read | When |
 | ---- | ---- |

@@ -1,7 +1,6 @@
 /**
- * Rules OpenAPI cannot express, layered onto the generated schemas. See
- * `packages/api-contracts/overlays/AGENTS.md` for the
- * overlay table and the two hazards `overlay-pattern.test.ts` proves.
+ * Rules OpenAPI cannot express, layered onto the generated schemas.
+ * `overlay-pattern.test.ts` covers composition and refinement order.
  */
 import {
   EnrichAddressResponse,

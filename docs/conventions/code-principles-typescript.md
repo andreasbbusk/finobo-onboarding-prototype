@@ -1,6 +1,6 @@
 # Code principles — TypeScript
 
-The skill [`.agents/skills/code-principles-typescript/SKILL.md`](../../.agents/skills/code-principles-typescript/SKILL.md) is the short checklist; this page holds the reasoning and examples. It builds on the shared principles in [code-principles.md](code-principles.md) (SOLID, DRY, Clean Code, comments, YAGNI, the 30-line rule) — read those first.
+These conventions build on the [shared code principles](code-principles.md).
 
 `.ts` / `.tsx` — `apps/web`, `packages/*`.
 
@@ -25,7 +25,7 @@ The skill [`.agents/skills/code-principles-typescript/SKILL.md`](../../.agents/s
 - **Prefer `readonly` / `ReadonlyArray<T>`** on public surfaces and props; reserve mutable types for local internals.
 - **Components and hooks are units too.** Never define a component or a Zustand store inside another component (re-creates every render — repo anti-pattern). Extract derived logic into a `use*` hook when a component's body grows past the 30-line signal.
 - **Security ordering is not stylistic.** In an authenticated server function, `await verifySession()` is the FIRST statement, then Zod parse, then the work. Reordering these is a vulnerability, not a refactor. Never put `redirect()` inside a `try/catch`.
-- **Respect package boundaries** (root `AGENTS.md`): `@finobo/api-contracts` stays dependency-free except `zod`; no client app or shared package depends on a database driver, a storage SDK or an identity SDK.
+- **Respect package boundaries:** `@finobo/api-contracts` stays dependency-free except `zod`; no client app or shared package depends on a database driver, a storage SDK or an identity SDK.
 
 ## Pre-finalize checklist — TypeScript
 

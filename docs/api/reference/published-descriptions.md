@@ -5,9 +5,8 @@ Read this before rewriting any DTO comment. A member's published `description` c
 document and to the generated client.
 
 What a C# declaration publishes as a *schema* is [schema emission](schema-emission.md);
-producing and gating the document is [the contract pipeline](contract-pipeline.md). The
-one-line-per-tag convention these rules serve is in
-[`apps/api/src/AGENTS.md`](../../../apps/api/src/AGENTS.md).
+producing and gating the document is [the contract pipeline](contract-pipeline.md). See the
+[C# documentation conventions](../../conventions/code-principles-csharp.md#xml-doc-comments-c).
 
 | On a request or response DTO | Published as `description`? |
 | ---------------------------- | --------------------------- |

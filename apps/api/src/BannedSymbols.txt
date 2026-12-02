@@ -1,4 +1,4 @@
-T:System.Console;Use ILogger. Console output is unstructured and unredacted — see apps/api/AGENTS.md and the error-handling skill.
+T:System.Console;Use ILogger for structured and redacted output.
 P:System.Threading.Tasks.Task`1.Result;Blocks a thread and can deadlock. Await it — see the code-principles-csharp skill.
 M:System.Threading.Tasks.Task.Wait;Blocks a thread and can deadlock. Await it — see the code-principles-csharp skill.
 M:System.Threading.Tasks.Task.Wait(System.Int32);Blocks a thread and can deadlock. Await it — see the code-principles-csharp skill.

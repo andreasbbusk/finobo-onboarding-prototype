@@ -12,8 +12,7 @@ namespace FinoboPlatform.UnitTests.Architecture;
 /// </summary>
 public sealed class OneTypePerFileTests
 {
-    // The RLS matrix files keep their column delegates beside the table they type:
-    // tests/FinoboPlatform.IntegrationTests/Persistence/AGENTS.md.
+    // The RLS matrix files keep their column delegates beside the tables they type.
     private static readonly string[] CarvedOut =
     [
         "tests/FinoboPlatform.IntegrationTests/Persistence/PolicyMatrix.cs",

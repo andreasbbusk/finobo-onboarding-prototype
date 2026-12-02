@@ -1,21 +1,18 @@
 # The contract pipeline
 
-How `openapi.json` is produced and gated, and how an operation is named. The short,
-enforceable version (every endpoint carries an `operationId` and a tag, a spec change is a
-gated diff) is in [`apps/api/src/FinoboPlatform.Api/AGENTS.md`](../../../apps/api/src/FinoboPlatform.Api/AGENTS.md). Read this before adding
-an endpoint.
+Every endpoint declares an `operationId` and a tag. Regenerate and commit `openapi.json`
+when an endpoint changes.
 
 | Read | When |
 | ---- | ---- |
 | this file | producing, gating or serving the document; naming an operation |
 | [Schema emission](schema-emission.md) | declaring a DTO: what a C# declaration publishes, and the attribute traps |
 | [Published descriptions](published-descriptions.md) | writing a DTO's doc comments: which reach the document as a `description` |
-| [Contract enforcement](contract-enforcement.md) | making architecture rule 6 hold on a new endpoint, request side and response side |
+| [Contract enforcement](contract-enforcement.md) | validating requests and responses for a new endpoint |
 
 The client half (orval, the generated Zod schemas, the typed client, the emitted route
-constants and the drift checks) has its rules in
-[`packages/api-contracts/AGENTS.md`](../../../packages/api-contracts/AGENTS.md) and its reasoning
-in [the client half](#the-client-half-packagesapi-contracts) below. It depends on
+constants and the drift checks) is described in
+[the client half](#the-client-half-packagesapi-contracts). It depends on
 `openapi.json` only, and it needs two things from every endpoint that nothing else enforces:
 **an operation's `operationId` is the name of its route constant** (`getHealth` becomes
 `GET_HEALTH_ROUTE`, so an endpoint that wants `SEARCH_ADDRESS_ROUTE` declares
@@ -85,9 +82,6 @@ An endpoint that is genuinely not part of the described API opts out with
   [testing per-request behaviour](cross-cutting.md#testing-per-request-behaviour).
 
 ## The client half: `packages/api-contracts`
-
-The reasoning behind the rules in
-[`packages/api-contracts/AGENTS.md`](../../../packages/api-contracts/AGENTS.md).
 
 ### The generated half
 

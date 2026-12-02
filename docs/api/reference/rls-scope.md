@@ -1,9 +1,7 @@
 # The RLS scope
 
-The security boundary the rest of [the data layer](data-layer.md) stands on, which is
-why it has a page of its own. Rule 4 in [`apps/api/src/FinoboPlatform.Infrastructure/Persistence/AGENTS.md`](../../../apps/api/src/FinoboPlatform.Infrastructure/Persistence/AGENTS.md) is the
-enforceable one-liner; what follows is why it holds and where it is easy to lose. The
-five types named below are `Infrastructure/Persistence/Scopes/`.
+The scope applies the database security boundary for [the data layer](data-layer.md).
+Its types live in `Infrastructure/Persistence/Scopes/`.
 
 Every unit of work runs inside exactly one `PlatformScope`: one transaction, one
 role, one identity. Outside a scope the connected role — `finobo_app` locally, in the

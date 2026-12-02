@@ -1,9 +1,8 @@
 # The source layout
 
-Why the rules for every project under `apps/api/src/` hold: the folder convention, the
-doc-comment convention and the reference rule. The rules themselves are in
-[`apps/api/src/AGENTS.md`](../../../apps/api/src/AGENTS.md). A rule without its reason gets
-deleted by the next reader, and the carve-outs read as mistakes until you know what they cost.
+The API projects group code by feature and enforce their dependency boundaries in the build.
+The ASP.NET Core host holds endpoint modules, middleware and startup. Core holds domain logic
+and interfaces, Infrastructure holds adapters, and Calculator holds arithmetic.
 
 ## The folder convention
 

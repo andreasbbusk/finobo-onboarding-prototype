@@ -1,4 +1,4 @@
-# Contract enforcement: architecture rule 6, both halves
+# API request and response validation
 
 Rule 6 says the API validates request **and** response. ASP.NET Core supplies neither half,
 and the two are supplied by different means, so what is *enforced* and what is only

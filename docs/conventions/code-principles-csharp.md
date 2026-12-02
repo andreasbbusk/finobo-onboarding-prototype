@@ -1,39 +1,39 @@
 # Code principles — C#
 
-The skill [`.agents/skills/code-principles-csharp/SKILL.md`](../../.agents/skills/code-principles-csharp/SKILL.md) is the short checklist; this page holds the reasoning and examples. It builds on the shared principles in [code-principles.md](code-principles.md) (SOLID, DRY, Clean Code, comments, YAGNI, the 30-line rule) — read those first.
+These conventions build on the [shared code principles](code-principles.md).
 
 `.cs` — `apps/api` (the .NET backend).
 
 ## C# and .NET reinforcements (repo-specific)
 
-`apps/api` only. Read [`apps/api/AGENTS.md`](../../apps/api/AGENTS.md) first for the toolchain gotchas and [`apps/api/src/AGENTS.md`](../../apps/api/src/AGENTS.md#the-reference-rule) for the reference rule — this section is about how the code inside those boundaries is written.
+`apps/api` only. See the [.NET toolchain](../api/reference/toolchain.md) and the [project reference rule](../api/reference/source-layout.md#the-reference-rule).
 
 - **`async`/`await` end-to-end.** Never `.Result` or `.Wait()` on an async path — they deadlock and burn threads. Pass `CancellationToken` through. Do **not** write `.ConfigureAwait(false)`: this host is ASP.NET Core on .NET 10 and has no `SynchronizationContext`, so the default await already continues on the thread pool. The call is noise. `ConfigureAwaitTests` fails the suite if it comes back, and `CA2007` is silenced in `.editorconfig` so an analysis-level bump cannot turn the boilerplate on again.
 - **Warnings are errors.** `dotnet build FinoboPlatform.slnx` fails on a warning, so there is no such thing as "clean up the warning later". Don't reach for `#pragma warning disable` without the one-line why beside it. Four C# rules are checked rather than trusted: `OneTypePerFileTests`, `PragmaReasonTests` (a `//` reason on the line or the line above) and `RequestDtoTests` in UnitTests `Architecture/` fail the suite, and `src/BannedSymbols.txt` fails the build on `Task.Result`, `Task.Wait()` and `GetAwaiter().GetResult()`.
-- **Honor nullable reference types.** Don't paper over a warning with `!` unless you can state why the value cannot be null there. `= null!` on a DTO property is a deliberate contract shape, not a shortcut — see rule 3 in `apps/api/src/FinoboPlatform.Api/AGENTS.md`.
+- **Honor nullable reference types.** Don't paper over a warning with `!` unless you can state why the value cannot be null there. `= null!` on a DTO property is a deliberate contract shape, not a shortcut — see [schema emission](../api/reference/schema-emission.md).
 - **Prefer `record` / `readonly record struct` for immutable data** — payloads, projections, value objects, results. Reserve `class` for things with behaviour and identity. Response DTOs are positional records and request DTOs are classes with settable properties, and that is a measured emitter constraint rather than taste: `docs/api/reference/contract-pipeline.md` has the measurements.
 - **Model "one of N outcomes" as a closed type union**, not a bag of nullable fields or a bool pair. `OtpOutcomes` and `AddressProviderFailure` are the existing shape.
 - **Depend on abstractions that `Core` owns.** A port interface lives in `Core`; its implementation lives in `Infrastructure`. If making code compile seems to need a `MustNotReference` relaxation, the code is in the wrong project — move it, or put the dependency behind a `Core` interface.
-- **Database ports use the repository suffix.** Name a port over the database `I*Repository` and its implementation `*Repository`. The ports kept outside the rule, and why, are in `apps/api/src/AGENTS.md` (folder convention, rule 4).
+- **Database ports use the repository suffix.** Name a port over the database `I*Repository` and its implementation `*Repository`. The ports kept outside the rule, and why, are in the [folder conventions](../api/reference/source-layout.md#the-folder-convention).
 - **Multi-line DI registration belongs in an `IServiceCollection` extension.** More than one `services.Add…()` for one feature gets grouped into `AddXxx(this IServiceCollection, …)` in a static class next to the feature — `AddOtpModule()`, `AddPlatformIdentity()`. The composition root reads one line per feature. Inline multi-line blocks in `Program.cs` are a refactor signal.
 - **`Program.cs` composition must be shared with the tests that exercise it, not mirrored by them.** Two copies of a pipeline sequence means nothing checks that they agree; `UsePlatformPipeline()` exists because a mirrored six-call pipeline let `app.UsePlatformAuthGuards()` be deleted with the whole suite still green (D71, D73).
 - **Register a single service with `TryAdd*`** (`TryAddSingleton` and friends) unless a deliberate override is the point, and comment the override then. A plain `Add*` silently replaces or duplicates another module's registration. A service resolved as a set (`IAuthorizationHandler`, `IValidateOptions<T>`) takes `TryAddEnumerable`: `TryAdd*` checks the service type only, so it drops every implementation after the first.
 - **Never inspect `IServiceCollection` to decide something about another module's registrations or instances.** Take the decision's input explicitly: from configuration, or from a value the other module's registration returns.
 - **Prefer `IReadOnlyList<T>` / `IReadOnlyDictionary<TK,TV>` on public surfaces**; keep mutable collection types internal.
-- **`System.Console` is banned in `src/`** by a banned-API analyzer. Use `ILogger`, and read the `error-handling` skill for which failures reach Sentry.
+- **`System.Console` is banned in `src/`** by a banned-API analyzer. Use `ILogger`, and see [error handling](error-handling.md) for which failures reach Sentry.
 
 ### XML doc comments (C#)
 
 René, 2026-09-23: *"The XML docs should as well be as short as possible. All the params should only describe the params that are not self-saying."*
 
-What the compiler enforces: nothing. `GenerateDocumentationFile` is on (for `IDE0005`), but `CS1591` (missing doc) and `CS1573` (partial `<param>` set) are in `NoWarn` in `apps/api/Directory.Build.props`. The coverage convention and its traps (crefs keep usings alive) are in [`apps/api/AGENTS.md`](../../apps/api/src/AGENTS.md#the-doc-comment-convention-and-the-failure-each-rule-prevents).
+What the compiler enforces: nothing. `GenerateDocumentationFile` is on (for `IDE0005`), but `CS1591` (missing doc) and `CS1573` (partial `<param>` set) are in `NoWarn` in `apps/api/Directory.Build.props`. The coverage convention and its traps (crefs keep usings alive) are in the [source layout](../api/reference/source-layout.md#the-doc-comment-convention).
 
 - **`<summary>`: one short sentence.** Never a paragraph.
 - **`<param>` / `<typeparam>` only where name and type don't already say it.** `CancellationToken ct`, `Guid personId`, `ILogger logger` get none.
 - **`<returns>` / `<exception>` only when non-obvious** — a null or empty case, a thrown type a caller must handle.
 - **No `<remarks>`, no `<para>`.** Anything longer goes to `docs/` with a one-line pointer.
 - **On a published DTO, `<summary>` and a positional `<param>` become the `openapi.json` description** — consumer copy, so editing one changes the document ([published descriptions](../api/reference/published-descriptions.md)).
-- **Test methods carry no XML docs** (`tests/AGENTS.md`).
+- **Test method names describe the expected behavior.**
 
 ```csharp
 // Before
@@ -100,8 +100,7 @@ Moving a type between namespaces is safe for the published contract: `openapi.js
 
 The rule holds solution-wide (D74): no file in `src` or `tools` declares more than one
 top-level type. `tests/` keeps a handful of deliberate exceptions — the RLS matrix files and a
-generic type beside its non-generic companion — recorded in the `AGENTS.md` beside each file (`tests/FinoboPlatform.IntegrationTests/Persistence/`,
-`tests/FinoboPlatform.UnitTests/Support/Doubles/`).
+generic type beside its non-generic companion. The exceptions are recorded in `OneTypePerFileTests`.
 
 ## Pre-finalize checklist — C#
 

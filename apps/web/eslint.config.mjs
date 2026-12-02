@@ -4,8 +4,6 @@ import { join, relative } from 'node:path'
 import { clientBoundaries } from '@finobo/config-eslint/boundaries'
 import { tanstackStartConfig } from '@finobo/config-eslint/tanstack-start'
 
-// The app's internal architecture rules, documented in src/features/AGENTS.md.
-
 const SERVER_FN_ONLY_IN_FUNCTIONS_FILES = {
   selector:
     "ImportDeclaration[source.value='@tanstack/react-start'] > ImportSpecifier[imported.name='createServerFn']",

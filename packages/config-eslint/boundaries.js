@@ -1,7 +1,7 @@
 /**
  * Architecture import boundaries, enforced with `no-restricted-imports`.
  *
- * These back the dependency rules in the root `AGENTS.md`:
+ * The dependency rules are:
  *  - apps cannot import sibling apps
  *  - no client app or shared package holds a database driver or an identity SDK
  *  - packages/api-contracts stays transport-only (no Express/Next/workspace imports)
@@ -18,7 +18,7 @@ const NO_SIBLING_APPS = {
   message: 'Apps must not import sibling apps. Share code through packages/*.',
 }
 
-// An unlisted driver passes, so architecture rule 3 also belongs to review.
+// Review new dependencies for drivers missing from this list.
 // Patterns match path segments, so a local module named after a driver trips this rule.
 const NO_DATA_OR_IDENTITY_SDKS = {
   group: [

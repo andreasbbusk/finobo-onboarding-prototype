@@ -100,7 +100,7 @@ three**, in either place — the suites that cover them compose their own pipeli
 a green suite is evidence that a route's guards are mounted in production and is not
 evidence that the request log or the response validator are.
 
-That last one is architecture rule 6's runtime half, unpinned at both the method body
+That last check verifies response validation, unpinned at both the method body
 and the call site. Closing it needs an endpoint that deliberately answers off-contract,
 which the real host cannot have, so it is a tracked follow-up rather than something
 this document should imply is covered.
@@ -139,9 +139,6 @@ src/FinoboPlatform.Core/Telemetry/        the analytics interface
 src/FinoboPlatform.Infrastructure/        the PII scrubber, the PostHog client
 ```
 
-The layering rule that keeps `Core` free of ASP.NET Core is in
-[`apps/api/src/AGENTS.md`](../../../apps/api/src/AGENTS.md#the-reference-rule), and the .NET toolchain
-traps are in [`apps/api/AGENTS.md`](../../../apps/api/AGENTS.md). The two decisions behind this
-layer are recorded with the features they belong to: N6 on the envelope in
-[`errors.md`](errors.md), N7 on per-replica limits in
-[`rate-limiting.md`](rate-limiting.md).
+See the [project reference rule](../reference/source-layout.md#the-reference-rule) for how
+Core stays independent of ASP.NET Core. N6 covers the [error envelope](errors.md) and N7
+covers [per-replica limits](rate-limiting.md).

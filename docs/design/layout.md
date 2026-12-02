@@ -72,8 +72,8 @@ Tailwind v4's default ladders are the design system. Use them as they ship.
 - The exception is a display figure that must fit one line: it may size against its container
   with `cqi`, capped at `--text-display`, and size its unit in `em` (see `ResultHero`).
 - Add a token only when Tailwind has no name for the concept (`--radius-pill`,
-  `--spacing-touch`). It extends the scale; it does not rename it. Token rules live in
-  [`packages/tokens/AGENTS.md`](../../packages/tokens/AGENTS.md).
+  `--spacing-touch`). The shared values live in
+  [`tokens.css`](../../packages/tokens/src/tokens.css).
 - Arbitrary values that are not lengths are fine: `grid-cols-[1fr_auto]`, `calc()` on a
   CSS variable, `env(safe-area-inset-bottom)`, an easing curve.
 

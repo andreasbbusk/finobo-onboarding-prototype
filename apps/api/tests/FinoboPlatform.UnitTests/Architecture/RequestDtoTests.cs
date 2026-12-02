@@ -8,7 +8,7 @@ namespace FinoboPlatform.UnitTests.Architecture;
 
 /// <summary>
 /// Every type under <c>Modules/*/Requests/</c> is <c>public</c>: the validation source generator skips a
-/// non-public one with no diagnostic. Rule 3 in <c>src/FinoboPlatform.Api/AGENTS.md</c>.
+/// non-public one with no diagnostic. See <c>docs/api/reference/schema-emission.md</c>.
 /// </summary>
 public sealed class RequestDtoTests
 {

@@ -1,7 +1,5 @@
 #!/usr/bin/env node
-// The git skill's secret scan (.agents/skills/git/SKILL.md §7.3) over the files it is given:
-// lint-staged passes the staged files, CI a pull request's changed files. Fails when a file's
-// name looks secret-bearing or its content holds a JWT or a key of a provider the platform uses.
+// Check staged files for secret-bearing names, JWTs and known provider key formats.
 // shortcut: not gitleaks, so a key with no known prefix passes; add a prefix when a provider joins.
 import { lstatSync, readFileSync } from 'node:fs'
 import { basename } from 'node:path'
@@ -49,7 +47,7 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
   for (const error of errors) console.error(error)
   if (errors.length) {
     console.error(
-      '\ncheck-secrets: keep secrets out of git (git skill §7.3). Unstage the file, or move ' +
+      '\ncheck-secrets: keep secrets out of git. Unstage the file, or move ' +
         'the value to Key Vault or a gitignored .env file.',
     )
     process.exit(1)

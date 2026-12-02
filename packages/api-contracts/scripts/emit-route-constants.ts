@@ -79,7 +79,7 @@ export function collectRouteConstants(document: RouteSourceDocument): RouteConst
       const operationId = (operation as { operationId?: unknown } | null)?.operationId
       if (typeof operationId !== 'string' || operationId.length === 0) {
         throw new Error(
-          `${method.toUpperCase()} ${openApiPath} has no operationId. Every endpoint carries an explicit one — see apps/api/src/FinoboPlatform.Api/AGENTS.md.`,
+          `${method.toUpperCase()} ${openApiPath} has no operationId. Every endpoint carries an explicit one — see docs/api/reference/contract-pipeline.md.`,
         )
       }
       if (operationIds.has(operationId)) {

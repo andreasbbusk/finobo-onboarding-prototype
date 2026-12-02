@@ -1,8 +1,4 @@
-// The commit rules of the `git` skill (.agents/skills/git/SKILL.md §1–4, §6; config-conventional's
-// type list is §2's), and nothing more. The commit-msg hook lints each commit; repo-title.yml
-// lints the PR title.
-
-// §4 imperative mood: the -ed, -s and -ing forms of the verbs subjects start with most.
+// Catch common non-imperative forms in commit subjects.
 const NOT_IMPERATIVE = new Set([
   'added',
   'adds',

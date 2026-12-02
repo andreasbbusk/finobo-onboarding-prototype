@@ -6,9 +6,6 @@ PBA web development).
 
 It is derived from Finobo's platform monorepo at staging `ada3162aa` (2026-12-01).
 
-The rules for working in the repo (architecture boundaries, commands, toolchain) are in
-[`AGENTS.md`](AGENTS.md). Each app and package has its own `AGENTS.md` beside its code.
-
 ## What runs
 
 ```
@@ -53,9 +50,8 @@ The browser never reaches the API or the database directly. The web app's server
 the client generated in `@finobo/api-contracts`, and `configureWebApiTransport` forwards the
 phone-verified proof cookie. The only guard is that cookie: `POST /otp/verify` sets it, and
 `/onboarding/calculate`, `/onboarding/economic-check` and `/meetings/book` require it. The API runs
-each database call inside a `PlatformScope`, which is what makes row-level security apply. The web
-side is in [`apps/web/AGENTS.md`](apps/web/AGENTS.md), the backend's layout in
-[`apps/api/AGENTS.md`](apps/api/AGENTS.md), and each module in [`docs/api/`](docs/api/).
+each database call inside a `PlatformScope`, which makes row-level security apply. See the
+[API reference](docs/api/) for the host, modules and database roles.
 
 ## Stand-ins for external services
 
@@ -137,16 +133,21 @@ More, including the trap where the two proof secrets differ:
 
 ## Run the tests
 
-From the repository root, run `pnpm test` for the web and shared packages and
-`pnpm check:agent-docs` for documentation links and agent instructions.
+From the repository root, run `pnpm test` for the web and shared packages.
 
 Run `dotnet test FinoboPlatform.slnx` from `apps/api` with Docker running. The integration
 suite starts a temporary Postgres and applies the same schema as the demo.
 
 For browser tests, install Chromium and WebKit with
 `pnpm --filter @finobo/web exec playwright install chromium webkit`, then run
-`pnpm --filter @finobo/web test:e2e`. See [the browser test guide](apps/web/e2e/AGENTS.md#run)
-for the isolated stack and test fixtures.
+`pnpm --filter @finobo/web test:e2e`. The suite recreates the `finobo-e2e` database, starts the API
+and web build, and uses a fixed OTP and a RaadtilBolig fixture server. It runs all journeys on
+mobile WebKit and the booking journey on desktop and mobile Chromium. Run one browser project with
+`--project desktop` or `--project phone-webkit`. Failed runs keep traces in `apps/web/test-results/`.
+
+The browser stack has separate ports and a separate volume from local development. Run one browser
+suite at a time because runs share the test database. Use a separate checkout if the demo is running
+because the suite rebuilds the API and web app.
 
 ## Database
 
@@ -187,15 +188,14 @@ generated client and Zod schemas, and the web app calls the generated function f
 `createServerFn` handler. The module, `openapi.json`, the regenerated contracts and the consuming
 web code change together.
 
-How the generation works and what it cannot express:
-[`packages/api-contracts/AGENTS.md`](packages/api-contracts/AGENTS.md). How existing modules are
-built, with their guards and rate limits: [`docs/api/`](docs/api/).
+See the [contract pipeline](docs/api/reference/contract-pipeline.md) for generation and
+[API reference](docs/api/) for the modules and guards.
 
 ## Where to read next
 
 | For | Read |
 | --- | --- |
-| Rules, commands and toolchain | [`AGENTS.md`](AGENTS.md) |
-| The backend | [`apps/api/AGENTS.md`](apps/api/AGENTS.md), [`docs/api/`](docs/api/) |
+| .NET build and test setup | [Toolchain](docs/api/reference/toolchain.md) |
+| Backend architecture | [API reference](docs/api/) |
 | Every setting | [`docs/setup/local-configuration.md`](docs/setup/local-configuration.md) |
 | Decision ids cited in code | [`docs/decisions.md`](docs/decisions.md) |

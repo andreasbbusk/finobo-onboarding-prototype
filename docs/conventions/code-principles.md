@@ -1,13 +1,7 @@
 # Code principles
 
-Run through this every time you author or modify source in this repo. This complements the architecture rules in the root `AGENTS.md`, `apps/web/AGENTS.md` and `apps/api/AGENTS.md` — those define *where code goes*; this defines *how it's written*.
-
-**Two languages, two skills.** This page holds the principles both share. The reinforcements, the file-layout rule and the checklist are per-language; each language has its own skill (the short checklist) and page (the reasoning and examples):
-
-| You are editing | Skill | Page |
-| --------------- | ----- | ---- |
-| `.ts` / `.tsx` — `apps/web`, `packages/*` | [`code-principles-typescript`](../../.agents/skills/code-principles-typescript/SKILL.md) | [TypeScript](code-principles-typescript.md) |
-| `.cs` — `apps/api` (the .NET backend) | [`code-principles-csharp`](../../.agents/skills/code-principles-csharp/SKILL.md) | [C#](code-principles-csharp.md) |
+Shared conventions for the prototype. See the [TypeScript](code-principles-typescript.md)
+and [C#](code-principles-csharp.md) pages for language-specific guidance.
 
 ## SOLID, restated short
 
