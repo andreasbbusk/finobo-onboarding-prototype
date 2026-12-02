@@ -48,23 +48,12 @@ internal static class PolicylessTables
                 + "calculator_run and the typed result tables, so this table carries neither a grant nor a policy.",
                 SeedCalculatorAuditAsync,
                 (db, rowId, token) => db.CalculatorAudits.CountAsync(row => row.RunId == rowId, token)),
-            ["auth_flow"] = new(
-                "A mailed one-time code and the address it proves, held between the request and the confirmation. "
-                + "A person who could read their own row could read the code, so the row proves nothing; it carries "
-                + "neither a grant nor a policy.",
-                SeedAuthFlowAsync,
-                (db, rowId, token) => db.AuthFlows.CountAsync(row => row.Id == rowId, token)),
             ["consent_policy_version"] = new(
                 "The consent policy registry is written by operations through service_role RPCs and read on a "
                 + "caller's behalf by SECURITY DEFINER functions. No signed-in person reaches it directly, so it "
                 + "carries neither a grant nor a policy.",
                 SeedConsentPolicyVersionAsync,
                 (db, rowId, token) => db.ConsentPolicyVersions.CountAsync(row => row.Id == rowId, token)),
-            ["service_token"] = new(
-                "Hashed service-to-service credentials, shared by no person and scoped to no person. There is no "
-                + "per-person predicate a policy could carry, so it carries neither a grant nor a policy.",
-                SeedServiceTokenAsync,
-                (db, rowId, token) => db.ServiceTokens.CountAsync(row => row.Id == rowId, token)),
             ["meeting_booking"] = new(
                 "A booking attempt, kept before the person may have an account and keyed by a hash of their email. "
                 + "No session can name the person it belongs to, so it carries neither a grant nor a policy.",
@@ -115,26 +104,6 @@ internal static class PolicylessTables
         return run.Id;
     }
 
-    private static async Task<Guid> SeedAuthFlowAsync(
-        PlatformDbContext db,
-        PlatformPerson person,
-        CancellationToken cancellationToken)
-    {
-        var flow = new AuthFlow
-        {
-            PersonId = person.PersonId,
-            Kind = "email_change",
-            Subject = $"deny-note-{Guid.NewGuid():N}@finobo.test",
-            SecretHash = HexOfTwoGuids(),
-            ExpiresAt = DateTime.UtcNow.AddMinutes(15),
-        };
-
-        db.AuthFlows.Add(flow);
-        await db.SaveChangesAsync(cancellationToken);
-
-        return flow.Id;
-    }
-
     private static async Task<Guid> SeedConsentPolicyVersionAsync(
         PlatformDbContext db,
         PlatformPerson person,
@@ -151,24 +120,6 @@ internal static class PolicylessTables
         await db.SaveChangesAsync(cancellationToken);
 
         return scheduled.Id;
-    }
-
-    private static async Task<Guid> SeedServiceTokenAsync(
-        PlatformDbContext db,
-        PlatformPerson person,
-        CancellationToken cancellationToken)
-    {
-        var token = new ServiceToken
-        {
-            Name = $"deny-note-{Guid.NewGuid():N}",
-            Purpose = "hubspot_sync",
-            TokenHash = HexOfTwoGuids(),
-        };
-
-        db.ServiceTokens.Add(token);
-        await db.SaveChangesAsync(cancellationToken);
-
-        return token.Id;
     }
 
     private static async Task<Guid> SeedMeetingBookingAsync(
@@ -246,7 +197,7 @@ internal static class PolicylessTables
 
     /// <summary>
     /// 64 hex characters, the width of the SHA-256 hashes the seeded columns hold, and unique per
-    /// call because <c>service_token.token_hash</c> is unique.
+    /// call because <c>meeting_booking.email_key</c> is unique.
     /// </summary>
     private static string HexOfTwoGuids() => $"{Guid.NewGuid():N}{Guid.NewGuid():N}";
 

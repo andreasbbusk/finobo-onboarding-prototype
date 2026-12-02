@@ -9,7 +9,7 @@ public sealed class SchemaScriptsTests
     /// Every schema script, the bootstrap scripts, the hardening, the seed and the invariant. A hard
     /// number, so a script that stops being embedded fails here rather than silently not running.
     /// </summary>
-    private const int ScriptCount = 65;
+    private const int ScriptCount = 67;
 
     private static readonly string[] SchemaScriptNames =
     [
@@ -72,6 +72,7 @@ public sealed class SchemaScriptsTests
         "20261106120000_finobo_consultant_sync.sql",
         "20261106130000_finobo_consultant_photo.sql",
         "20261112120000_meeting_booking_cancelled.sql",
+        "20261202120000_drop_unused_identity_tables.sql",
     ];
 
     [Fact]

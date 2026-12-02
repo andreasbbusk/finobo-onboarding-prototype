@@ -13,7 +13,7 @@ namespace FinoboPlatform.IntegrationTests.Persistence;
 public sealed class SchemaInvariantTests(PlatformDatabaseFixture database)
 {
     /// <summary>Hard-coded, so a new table forces a deliberate look at this file.</summary>
-    private const int PlatformTableCount = 23;
+    private const int PlatformTableCount = 20;
 
     /// <summary>
     /// Every role in the model. The runner cannot grant <c>BYPASSRLS</c>, so a role holding it

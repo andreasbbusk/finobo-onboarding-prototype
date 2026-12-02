@@ -3,7 +3,6 @@ using FinoboPlatform.Infrastructure.Persistence.Entities;
 using FinoboPlatform.Infrastructure.Persistence.Rpc;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
-using HouseholdFieldRules = FinoboPlatform.Core.Modules.Household.HouseholdFieldRules;
 
 namespace FinoboPlatform.IntegrationTests.Harness;
 
@@ -13,8 +12,8 @@ namespace FinoboPlatform.IntegrationTests.Harness;
 /// through the seam the product writes it through, and nothing connects as an owner or a
 /// superuser — so the harness cannot seed a row the application would be refused, and a
 /// revoked grant fails the seeding rather than passing the test that depends on it.
-/// <c>service_token</c> and <c>consent_policy_version</c> are left
-/// unseeded: none carries a policy, so they belong to the deny cases instead.
+/// <c>consent_policy_version</c> is left
+/// unseeded: it carries no policy, so it belongs to the deny cases instead.
 /// </summary>
 internal static class PlatformSeeding
 {
@@ -94,8 +93,6 @@ internal static class PlatformSeeding
         var auditId = await SeedCalculatorRunAsync(services, person.PersonId, cancellationToken);
         var (householdId, householdMemberPersonId) = await SeedHouseholdAsync(
             services, person.PersonId, cancellationToken);
-        var inviteId = await SeedHouseholdInviteAsync(
-            services, householdId, person.PersonId, householdMemberPersonId, cancellationToken);
 
         return new PlatformSubject
         {
@@ -109,7 +106,6 @@ internal static class PlatformSeeding
             CalculatorAuditId = auditId,
             HouseholdId = householdId,
             HouseholdMemberPersonId = householdMemberPersonId,
-            InviteId = inviteId,
         };
     }
 
@@ -179,34 +175,6 @@ internal static class PlatformSeeding
         await context.SaveChangesAsync(cancellationToken);
 
         return (householdId, memberPersonId);
-    }
-
-    /// <summary>
-    /// A live invite on the household, from the caller to <paramref name="memberPersonId"/> —
-    /// subject of <c>household_invite: select household</c>.
-    /// </summary>
-    private static async Task<Guid> SeedHouseholdInviteAsync(
-        IServiceProvider services,
-        Guid householdId,
-        Guid personId,
-        Guid memberPersonId,
-        CancellationToken cancellationToken)
-    {
-        var context = services.Context();
-        var invite = new HouseholdInvite
-        {
-            HouseholdId = householdId,
-            InvitedByPersonId = personId,
-            InvitedPersonId = memberPersonId,
-            TokenHash = $"{Guid.NewGuid():N}{Guid.NewGuid():N}",
-            ExpiresAt = DateTime.UtcNow.Add(HouseholdFieldRules.InviteTtl),
-            MailedAt = DateTime.UtcNow,
-        };
-
-        context.HouseholdInvites.Add(invite);
-        await context.SaveChangesAsync(cancellationToken);
-
-        return invite.Id;
     }
 
     /// <summary>

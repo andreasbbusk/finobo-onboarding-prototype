@@ -51,28 +51,6 @@ public sealed class SchemaRunnerTests(PlatformDatabaseFixture database)
           and active_from <= current_date and inactive_from is null
         """;
 
-    private const string MagicLinkTokensSql =
-        "select count(*) from platform.service_token where purpose = 'magic_link'";
-
-    private const string TokenSecuritySql =
-        """
-        select format('rls=%s force=%s', c.relrowsecurity, c.relforcerowsecurity)
-          from pg_catalog.pg_class c
-          join pg_catalog.pg_namespace n on n.oid = c.relnamespace
-         where n.nspname = 'platform' and c.relname = 'service_token'
-        """;
-
-    private const string RewindTheRevocationFloorScript =
-        """
-        delete from migration.applied_script where scriptname like '%revocation_floor_and_auth_flow%';
-        set role finobo_owner;
-        alter table platform.person drop column sessions_valid_from;
-        drop table platform.auth_flow;
-        alter table platform.service_token
-          drop constraint service_token_purpose_chk,
-          add constraint service_token_purpose_chk check (purpose in ('magic_link', 'hubspot_sync'));
-        """;
-
     // The shape the script found: the earlier writer, owned by finobo_definer as on a hardened database, and
     // the column and tables the script removes or adds.
     private const string RewindTheRefinancingResultsScript =
@@ -134,14 +112,6 @@ public sealed class SchemaRunnerTests(PlatformDatabaseFixture database)
         """
         select pg_catalog.pg_get_userbyid(proowner) from pg_catalog.pg_proc
          where oid = 'platform.create_calculator_run(uuid, text, jsonb, jsonb, jsonb)'::regprocedure
-        """;
-
-    // As finobo_definer, because the backend policy admits it and not the owner.
-    private const string InsertAMagicLinkToken =
-        """
-        set role finobo_definer;
-        insert into platform.service_token (name, purpose, token_hash)
-        values ('rewound', 'magic_link', repeat('0', 64));
         """;
 
     private const string GrantedPrincipal = "probe_first_deployment_principal";
@@ -213,8 +183,8 @@ public sealed class SchemaRunnerTests(PlatformDatabaseFixture database)
         var failure = await PlatformSchema.RunAsync(probe.ConnectionString, PlainRun, Cancellation);
 
         Assert.Null(failure);
-        Assert.Equal(23L, await probe.ScalarAsync<long>(PlatformTablesSql, Cancellation));
-        Assert.Equal(44L, await probe.ScalarAsync<long>(PolicyCountSql, Cancellation));
+        Assert.Equal(20L, await probe.ScalarAsync<long>(PlatformTablesSql, Cancellation));
+        Assert.Equal(40L, await probe.ScalarAsync<long>(PolicyCountSql, Cancellation));
 
         // The scaffold the historical foreign key needs at replay time is removed by the
         // script that drops that key, so a deployment keeps no identity table.
@@ -428,34 +398,6 @@ public sealed class SchemaRunnerTests(PlatformDatabaseFixture database)
         {
             await probe.ExecuteAsync($"drop role if exists {GrantedPrincipal}", Cancellation);
         }
-    }
-
-    // A replay from empty never reaches this: forced RLS makes a script's delete match nothing
-    // on an already-hardened database, so a constraint it narrows fails on the surviving row.
-    [Fact]
-    public async Task A_script_replayed_onto_a_hardened_database_still_narrows_the_token_purposes()
-    {
-        await using var probe = await NewDatabaseAsync("hardened");
-        Assert.Null(await PlatformSchema.RunAsync(probe.ConnectionString, PlainRun, Cancellation));
-
-        await probe.ExecuteAsync(RewindTheRevocationFloorScript, Cancellation);
-        await probe.ExecuteAsync(InsertAMagicLinkToken, Cancellation);
-        Assert.Equal(1L, await probe.ScalarAsync<long>(MagicLinkTokensSql, Cancellation));
-
-        var failure = await PlatformSchema.RunAsync(probe.ConnectionString, PlainRun, Cancellation);
-
-        Assert.Null(failure);
-        Assert.Equal(0L, await probe.ScalarAsync<long>(MagicLinkTokensSql, Cancellation));
-
-        // The rewind restored the old constraint, so this proves the re-run narrowed it.
-        var refused = await Assert.ThrowsAsync<PostgresException>(
-            () => probe.ExecuteAsync(InsertAMagicLinkToken, Cancellation));
-
-        Assert.Equal("23514", refused.SqlState);
-        Assert.Equal("service_token_purpose_chk", refused.ConstraintName);
-
-        // The script's toggle lifts only the owner's exemption; RLS stays enabled.
-        Assert.Equal("rls=t force=t", await probe.ScalarAsync<string>(TokenSecuritySql, Cancellation));
     }
 
     [Fact]

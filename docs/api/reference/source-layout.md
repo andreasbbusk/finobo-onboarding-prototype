@@ -28,7 +28,6 @@ owns the interfaces its calculation steps vary by.
 | Case | Why the role is arguable | Decision |
 | ---- | ------------------------ | -------- |
 | `IPersonDirectory`, beside `IPersonRepository` | It maps an auth user id to a person id, while the repository owns person reads and writes. | Keep `Directory`: this is a narrow, context-bound identity lookup rather than the person aggregate repository. |
-| `IServiceTokenVerificationStore` and `IServiceTokenAdministrationStore` | Both reach one table through one repository implementation, but the split prevents the web host from resolving mint and revoke operations. | Keep `Store`: the split is a capability boundary; one `ServiceTokenRepository` remains the database implementation. |
 | `IOtpAttemptStore` | Its current implementation is in-memory rather than persistent. | Keep `Store`: rule 4 does not apply because this is process memory, not a database port. |
 | `IEnrichmentCache` | It is database-backed, but its API and lifetime describe a cache. | Keep `Cache`: expiry and cache-hit semantics are the abstraction even though Postgres stores its entries. |
 

@@ -54,12 +54,6 @@ internal sealed record PlatformSubject
     /// </summary>
     internal required Guid HouseholdMemberPersonId { get; init; }
 
-    /// <summary>
-    /// A live invite on the subject's own household, inviting <see cref="HouseholdMemberPersonId"/>.
-    /// Subject of <c>household_invite: select household</c>.
-    /// </summary>
-    internal required Guid InviteId { get; init; }
-
     /// <summary>What <c>auth.uid()</c> has to return for a policy to match.</summary>
     internal Guid AuthUserId => Person.AuthUserId;
 

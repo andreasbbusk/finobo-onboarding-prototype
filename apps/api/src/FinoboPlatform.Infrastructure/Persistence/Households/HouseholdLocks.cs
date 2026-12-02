@@ -21,12 +21,6 @@ internal static class HouseholdLocks
             $"SELECT 1 FROM platform.person WHERE id = {personId} FOR UPDATE",
             cancellationToken);
 
-    /// <summary>Locks the invite row for this transaction.</summary>
-    internal static Task<int> LockInviteAsync(PlatformDbContext database, Guid inviteId, CancellationToken cancellationToken) =>
-        database.Database.ExecuteSqlAsync(
-            $"SELECT 1 FROM platform.household_invite WHERE id = {inviteId} FOR UPDATE",
-            cancellationToken);
-
     /// <summary>Locks the person row, then reads it tracked.</summary>
     internal static async Task<Person> LockAndReadPersonAsync(
         PlatformDbContext database,

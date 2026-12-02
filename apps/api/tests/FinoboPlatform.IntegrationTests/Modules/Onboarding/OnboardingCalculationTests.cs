@@ -59,7 +59,7 @@ public sealed class OnboardingCalculationTests(PlatformDatabaseFixture database)
         var caseId = await CalculateAsync(host, Body(), expiresAt);
 
         Assert.Equal(
-            new CaseRows(AuthUserLinked: false, null, null, null, null, expiresAt.UtcDateTime, Adults: 2, Children: 3, 1, 1, 1, 1, 1, 0, 0),
+            new CaseRows(AuthUserLinked: false, null, null, null, null, expiresAt.UtcDateTime, Adults: 2, Children: 3, 1, 1, 1, 1, 1, 0),
             await CaseRowsAsync(caseId));
     }
 
@@ -277,8 +277,7 @@ public sealed class OnboardingCalculationTests(PlatformDatabaseFixture database)
                 person.Goals.Count,
                 person.Loans.Count,
                 person.CalculatorRuns.Count(run => run.CalculatorKey == CalculatorKeys.Onboarding),
-                person.ConsentEvents.Count,
-                person.AuthFlows.Count))
+                person.ConsentEvents.Count))
             .SingleAsync(Cancellation));
 
     /// <summary>
@@ -314,7 +313,6 @@ public sealed class OnboardingCalculationTests(PlatformDatabaseFixture database)
     /// <param name="Loans">Loan links.</param>
     /// <param name="OnboardingRuns">Calculator runs stamped <c>onboarding</c>.</param>
     /// <param name="ConsentEvents">Consent events, which wait for create-account.</param>
-    /// <param name="AuthFlows">Registrations, which wait for create-account.</param>
     private sealed record CaseRows(
         bool AuthUserLinked,
         string? Email,
@@ -329,6 +327,5 @@ public sealed class OnboardingCalculationTests(PlatformDatabaseFixture database)
         int Goals,
         int Loans,
         int OnboardingRuns,
-        int ConsentEvents,
-        int AuthFlows);
+        int ConsentEvents);
 }

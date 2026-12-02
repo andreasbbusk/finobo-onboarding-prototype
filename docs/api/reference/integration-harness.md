@@ -112,8 +112,8 @@ refuses it.
 
 ## The tables with no policy of their own, and which lock refuses
 
-Every `platform` table carries the backend policy. `auth_flow`, `bank`, `calculator_audit`,
-`consent_policy_version`, `finobo_consultant`, `meeting_booking`, `meeting_closed_day` and `service_token` carry nothing else, so no signed-in
+Every `platform` table carries the backend policy. `bank`, `calculator_audit`,
+`consent_policy_version`, `finobo_consultant`, `meeting_booking` and `meeting_closed_day` carry nothing else, so no signed-in
 caller is named in a policy on them. `SchemaInvariantTests` covers them, and the obvious reading credits row-level security
 with a refusal that comes from somewhere else.
 

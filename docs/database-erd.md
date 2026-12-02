@@ -29,7 +29,7 @@ drops the local `auth.users` stand-in when the connecting role owns it.
 
 ## person
 
-Tables with a foreign key to `person`. `household_invite` is also shown under `household`. `loan_person` is also shown under `loan`. `property_person` is also shown under `property`.
+Tables with a foreign key to `person`. `loan_person` is also shown under `loan`. `property_person` is also shown under `property`.
 
 ```mermaid
 erDiagram
@@ -57,17 +57,6 @@ erDiagram
         timestamptz sessions_valid_from
         timestamptz claim_expires_at
         text current_bank
-    }
-    auth_flow {
-        uuid id PK
-        text kind
-        uuid person_id FK
-        text subject
-        text secret_hash
-        integer attempts
-        timestamptz expires_at
-        timestamptz created_at
-        text continuation_token
     }
     calculator_run {
         uuid id PK
@@ -100,18 +89,6 @@ erDiagram
         timestamptz created_at
         timestamptz deleted_at
     }
-    household_invite {
-        uuid id PK
-        uuid household_id FK
-        uuid invited_by_person_id FK
-        uuid invited_person_id FK
-        text token_hash
-        timestamptz expires_at
-        timestamptz accepted_at
-        timestamptz revoked_at
-        timestamptz created_at
-        timestamptz mailed_at
-    }
     loan_person {
         uuid loan_id PK,FK
         uuid person_id PK,FK
@@ -120,13 +97,10 @@ erDiagram
         uuid property_id PK,FK
         uuid person_id PK,FK
     }
-    person ||--o{ auth_flow : "person_id"
     person ||--o{ calculator_run : "person_id"
     person ||--o{ consent_event : "person_id"
     person ||--o{ economy : "person_id"
     person ||--o{ goal : "person_id"
-    person ||--o{ household_invite : "invited_by_person_id"
-    person ||--o{ household_invite : "invited_person_id"
     person ||--o{ loan_person : "person_id"
     person ||--o{ property_person : "person_id"
 ```
@@ -217,7 +191,7 @@ erDiagram
 
 ## household
 
-Tables with a foreign key to `household`. `household_invite` is also shown under `person`.
+Tables with a foreign key to `household`.
 
 ```mermaid
 erDiagram
@@ -226,18 +200,6 @@ erDiagram
         uuid id PK
         timestamptz created_at
         numeric(12,2) fixed_monthly_expenses
-    }
-    household_invite {
-        uuid id PK
-        uuid household_id FK
-        uuid invited_by_person_id FK
-        uuid invited_person_id FK
-        text token_hash
-        timestamptz expires_at
-        timestamptz accepted_at
-        timestamptz revoked_at
-        timestamptz created_at
-        timestamptz mailed_at
     }
     person {
         uuid id PK
@@ -263,7 +225,6 @@ erDiagram
         timestamptz claim_expires_at
         text current_bank
     }
-    household ||--o{ household_invite : "household_id"
     household |o--o{ person : "household_id"
 ```
 
@@ -362,15 +323,5 @@ erDiagram
         jsonb property_data
         timestamptz created_at
         timestamptz expires_at
-    }
-    service_token {
-        uuid id PK
-        text name
-        text purpose
-        text token_hash
-        timestamptz created_at
-        timestamptz expires_at
-        timestamptz revoked_at
-        timestamptz last_used_at
     }
 ```

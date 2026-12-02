@@ -70,8 +70,6 @@ public partial class Person
     /// </summary>
     public string? CurrentBank { get; set; }
 
-    public virtual ICollection<AuthFlow> AuthFlows { get; set; } = new List<AuthFlow>();
-
     public virtual ICollection<CalculatorRun> CalculatorRuns { get; set; } = new List<CalculatorRun>();
 
     public virtual ICollection<ConsentEvent> ConsentEvents { get; set; } = new List<ConsentEvent>();
@@ -81,10 +79,6 @@ public partial class Person
     public virtual ICollection<Goal> Goals { get; set; } = new List<Goal>();
 
     public virtual Household? Household { get; set; }
-
-    public virtual ICollection<HouseholdInvite> HouseholdInviteInvitedByPeople { get; set; } = new List<HouseholdInvite>();
-
-    public virtual ICollection<HouseholdInvite> HouseholdInviteInvitedPeople { get; set; } = new List<HouseholdInvite>();
 
     public virtual ICollection<Loan> Loans { get; set; } = new List<Loan>();
 

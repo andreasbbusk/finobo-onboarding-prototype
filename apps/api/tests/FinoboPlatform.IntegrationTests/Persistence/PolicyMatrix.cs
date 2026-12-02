@@ -91,9 +91,6 @@ internal static class PolicyMatrix
             ["economy: select household"] =
                 PerPerson((db, subject, token) =>
                     db.Economies.CountAsync(row => row.PersonId == subject.HouseholdMemberPersonId, token)),
-            ["household_invite: select household"] =
-                PerPerson((db, subject, token) =>
-                    db.HouseholdInvites.CountAsync(row => row.Id == subject.InviteId, token)),
             ["consent_event: select own"] =
                 PerPerson((db, subject, token) =>
                     db.ConsentEvents.CountAsync(row => row.Id == subject.ConsentEventId, token)),
@@ -210,10 +207,10 @@ internal static class PolicyMatrix
     [
         .. new[]
         {
-            "auth_flow", "bank", "calculator_audit", "calculator_result_refinancing", "calculator_run",
+            "bank", "calculator_audit", "calculator_result_refinancing", "calculator_run",
             "consent_event", "consent_policy_version", "economy", "finobo_consultant", "goal", "household",
-            "household_invite", "loan", "loan_person", "meeting_booking", "meeting_closed_day", "mortgage_loan", "person", "property",
-            "property_enrichment_cache", "property_person", "property_value", "service_token",
+            "loan", "loan_person", "meeting_booking", "meeting_closed_day", "mortgage_loan", "person", "property",
+            "property_enrichment_cache", "property_person", "property_value",
         }.Select(BackendPolicyOn),
     ];
 

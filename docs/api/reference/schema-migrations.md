@@ -110,15 +110,14 @@ that role without `inherit`, so the replace fails with `42501` everywhere except
 database. `20260908120000_person_owned_identity_state.sql` and
 `20260929120000_split_calculator_run.sql` are the examples.
 
-`20260909120000_revocation_floor_and_auth_flow.sql` is the example for a new table.
-`platform.auth_flow` gets a `kind` closed by a check constraint, an `on delete cascade` foreign
-key to `platform.person`, an index on `(person_id, kind)`, and **no grant and no policy for
-`authenticated`**: the `alter default privileges` in the initial schema gives `service_role` its
-privileges, and the run gives the table forced row-level security and the backend policy. A
-table whose only policy is the backend one needs a deny note in `PolicylessTables`, and the
-script's table comment carries the same reason.
+`20261103130000_bank.sql` is the example for a new table. `platform.bank` gets **no grant and no
+policy for `authenticated`**: the `alter default privileges` in the initial schema gives
+`service_role` its privileges, and the run gives the table forced row-level security and the
+backend policy. A table whose only policy is the backend one needs a deny note in
+`PolicylessTables`, and the script's table comment carries the same reason.
 
-Two rules came out of the scripts that followed it:
+Two rules came out of the scripts for `platform.auth_flow`, a table since dropped by
+`20261202120000_drop_unused_identity_tables.sql`:
 
 - **Relaxing a `not null` needs a constraint, not a comment.** When `secret_hash` became
   nullable, a check constraint started requiring the credential each kind carries, so an

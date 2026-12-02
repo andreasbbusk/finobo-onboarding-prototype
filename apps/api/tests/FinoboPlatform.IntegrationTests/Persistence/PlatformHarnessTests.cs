@@ -16,7 +16,7 @@ public sealed class PlatformHarnessTests(PlatformDatabaseFixture database, ITest
     /// The base tables plus the <c>consent</c> view. A count rather than a spot check: a
     /// migration that silently failed halfway would still leave <c>person</c> present.
     /// </summary>
-    private const int PlatformRelationCount = 24;
+    private const int PlatformRelationCount = 21;
 
     [Fact]
     public async Task Every_migration_applies_to_a_freshly_raised_database()

@@ -17,7 +17,5 @@ public partial class Household
     /// </summary>
     public decimal? FixedMonthlyExpenses { get; set; }
 
-    public virtual ICollection<HouseholdInvite> HouseholdInvites { get; set; } = new List<HouseholdInvite>();
-
     public virtual ICollection<Person> People { get; set; } = new List<Person>();
 }

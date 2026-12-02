@@ -7,13 +7,13 @@ using Xunit;
 namespace FinoboPlatform.IntegrationTests.Persistence;
 
 /// <summary>
-/// Per subject policy, a subject reaches its own row and none of another subject's — 22
-/// policies, 44 cases, carried by 22 xunit cases that each assert both halves in one scope against two
+/// Per subject policy, a subject reaches its own row and none of another subject's — 21
+/// policies, 42 cases, carried by 21 xunit cases that each assert both halves in one scope against two
 /// subjects seeded for that case alone. The pairing is the design: "A sees zero of B's rows"
 /// passes equally when the seeding failed silently, when the scope was refused, or when the
 /// fixture handed over an id nobody owns. The write policies are exercised by writing, since an
 /// <c>insert</c> policy is a <c>with check</c> rule on a statement no <c>select</c> issues. The
-/// 19 backend policies grant all rows rather than a subject's own, so they are counted here
+/// 16 backend policies grant all rows rather than a subject's own, so they are counted here
 /// and exercised by <see cref="BackendPolicyTests"/>.
 /// </summary>
 [Collection(PlatformDatabaseSuite.Name)]
@@ -23,7 +23,7 @@ public sealed class PolicyIsolationTests(PlatformDatabaseFixture database)
     /// The subject policies plus one backend policy per table. Asserted, because a
     /// drifting count is how a policy escapes this matrix.
     /// </summary>
-    private const int PolicyCount = 44;
+    private const int PolicyCount = 40;
 
     private const string DeclaredPoliciesSql =
         """

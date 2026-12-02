@@ -167,9 +167,9 @@ public sealed class PlatformScopeTests(PlatformDatabaseFixture database)
                 .AsNoTracking()
                 .CountAsync(person => person.Id == subject.PersonId || person.Id == other.PersonId, Cancellation);
 
-            // platform.service_token has RLS on, no policy and no grant to
+            // platform.bank has RLS on, no policy and no grant to
             // `authenticated`: it is reachable only from this scope.
-            await context.ServiceTokens.AsNoTracking().ToListAsync(Cancellation);
+            await context.Banks.AsNoTracking().ToListAsync(Cancellation);
 
             return people;
         });
@@ -211,7 +211,7 @@ public sealed class PlatformScopeTests(PlatformDatabaseFixture database)
         var refusal = await Assert.ThrowsAsync<PostgresException>(() =>
             database.QueryAsAuthenticated(
                 subject.AuthUserId,
-                services => services.Context().ServiceTokens.AsNoTracking().ToListAsync(Cancellation),
+                services => services.Context().Banks.AsNoTracking().ToListAsync(Cancellation),
                 Cancellation));
 
         Assert.Equal("42501", refusal.SqlState);
@@ -314,12 +314,7 @@ public sealed class PlatformScopeTests(PlatformDatabaseFixture database)
         await using var services = database.Scope();
         await using (var scope = await services.ServiceProvider.Scopes().ForBackendAsync(Cancellation))
         {
-            scope.Db.ServiceTokens.Add(new ServiceToken
-            {
-                Name = name,
-                Purpose = "hubspot_sync",
-                TokenHash = $"{Guid.NewGuid():N}{Guid.NewGuid():N}",
-            });
+            scope.Db.Banks.Add(new Bank { Name = name, HubspotValue = name, UpdatedAt = DateTime.UtcNow });
 
             await scope.Db.SaveChangesAsync(Cancellation);
 
@@ -327,9 +322,9 @@ public sealed class PlatformScopeTests(PlatformDatabaseFixture database)
         }
 
         var survivors = await database.QueryAsServiceRole(
-            provider => provider.Context().ServiceTokens
+            provider => provider.Context().Banks
                 .AsNoTracking()
-                .CountAsync(token => token.Name == name, Cancellation));
+                .CountAsync(bank => bank.Name == name, Cancellation));
 
         Assert.Equal(0, survivors);
     }

@@ -12,8 +12,6 @@ public partial class PlatformDbContext : DbContext
     {
     }
 
-    public virtual DbSet<AuthFlow> AuthFlows { get; set; }
-
     public virtual DbSet<Bank> Banks { get; set; }
 
     public virtual DbSet<CalculatorAudit> CalculatorAudits { get; set; }
@@ -36,8 +34,6 @@ public partial class PlatformDbContext : DbContext
 
     public virtual DbSet<Household> Households { get; set; }
 
-    public virtual DbSet<HouseholdInvite> HouseholdInvites { get; set; }
-
     public virtual DbSet<Loan> Loans { get; set; }
 
     public virtual DbSet<MeetingBooking> MeetingBookings { get; set; }
@@ -54,39 +50,8 @@ public partial class PlatformDbContext : DbContext
 
     public virtual DbSet<PropertyValue> PropertyValues { get; set; }
 
-    public virtual DbSet<ServiceToken> ServiceTokens { get; set; }
-
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
-        modelBuilder.Entity<AuthFlow>(entity =>
-        {
-            entity.HasKey(e => e.Id).HasName("auth_flow_pkey");
-
-            entity.ToTable("auth_flow", "platform", tb => tb.HasComment("One-time codes standing between a request and its confirmation: Finobo's own, or the identity tenant's held by continuation token. Backend-only: no customer grant."));
-
-            entity.HasIndex(e => new { e.PersonId, e.Kind }, "auth_flow_person_idx");
-
-            entity.Property(e => e.Id)
-                .HasDefaultValueSql("gen_random_uuid()")
-                .HasColumnName("id");
-            entity.Property(e => e.Attempts).HasColumnName("attempts");
-            entity.Property(e => e.ContinuationToken)
-                .HasComment("The identity tenant's handle on an unfinished flow. Null where the code is Finobo's own.")
-                .HasColumnName("continuation_token");
-            entity.Property(e => e.CreatedAt)
-                .HasDefaultValueSql("now()")
-                .HasColumnName("created_at");
-            entity.Property(e => e.ExpiresAt).HasColumnName("expires_at");
-            entity.Property(e => e.Kind).HasColumnName("kind");
-            entity.Property(e => e.PersonId).HasColumnName("person_id");
-            entity.Property(e => e.SecretHash).HasColumnName("secret_hash");
-            entity.Property(e => e.Subject).HasColumnName("subject");
-
-            entity.HasOne(d => d.Person).WithMany(p => p.AuthFlows)
-                .HasForeignKey(d => d.PersonId)
-                .HasConstraintName("auth_flow_person_id_fkey");
-        });
-
         modelBuilder.Entity<Bank>(entity =>
         {
             entity.HasKey(e => e.Name).HasName("bank_pkey");
@@ -333,53 +298,6 @@ public partial class PlatformDbContext : DbContext
                 .HasPrecision(12, 2)
                 .HasComment("Fixed expenses of the household in kroner a month. Null where none was given.")
                 .HasColumnName("fixed_monthly_expenses");
-        });
-
-        modelBuilder.Entity<HouseholdInvite>(entity =>
-        {
-            entity.HasKey(e => e.Id).HasName("household_invite_pkey");
-
-            entity.ToTable("household_invite", "platform", tb => tb.HasComment("One row per invite. The address lives on platform.person via invited_person_id. expires_at is set by the API (now() + HouseholdFieldRules.InviteTtl), with no SQL default. Membership stays on platform.person.household_id."));
-
-            entity.HasIndex(e => e.TokenHash, "household_invite_token_hash_key").IsUnique();
-
-            entity.Property(e => e.Id)
-                .HasDefaultValueSql("gen_random_uuid()")
-                .HasColumnName("id");
-            entity.Property(e => e.AcceptedAt).HasColumnName("accepted_at");
-            entity.Property(e => e.CreatedAt)
-                .HasDefaultValueSql("now()")
-                .HasColumnName("created_at");
-            entity.Property(e => e.ExpiresAt)
-                .HasComment("Set by the API to now() + HouseholdFieldRules.InviteTtl. No SQL default.")
-                .HasColumnName("expires_at");
-            entity.Property(e => e.HouseholdId).HasColumnName("household_id");
-            entity.Property(e => e.InvitedByPersonId)
-                .HasComment("The adult who sent the invite. No ON DELETE CASCADE: they leave the household before they can be removed.")
-                .HasColumnName("invited_by_person_id");
-            entity.Property(e => e.InvitedPersonId)
-                .HasComment("The person being invited. Deleting that person deletes their live invite.")
-                .HasColumnName("invited_person_id");
-            entity.Property(e => e.MailedAt)
-                .HasComment("When the invite mail was delivered. Null until then, and a row with no mailed_at is never live.")
-                .HasColumnName("mailed_at");
-            entity.Property(e => e.RevokedAt).HasColumnName("revoked_at");
-            entity.Property(e => e.TokenHash)
-                .HasComment("SHA-256 hex of the mailed token (ServiceTokenSecret.Hash). Plaintext is never stored, and authenticated has no grant on this column.")
-                .HasColumnName("token_hash");
-
-            entity.HasOne(d => d.Household).WithMany(p => p.HouseholdInvites)
-                .HasForeignKey(d => d.HouseholdId)
-                .HasConstraintName("household_invite_household_id_fkey");
-
-            entity.HasOne(d => d.InvitedByPerson).WithMany(p => p.HouseholdInviteInvitedByPeople)
-                .HasForeignKey(d => d.InvitedByPersonId)
-                .OnDelete(DeleteBehavior.ClientSetNull)
-                .HasConstraintName("household_invite_invited_by_person_id_fkey");
-
-            entity.HasOne(d => d.InvitedPerson).WithMany(p => p.HouseholdInviteInvitedPeople)
-                .HasForeignKey(d => d.InvitedPersonId)
-                .HasConstraintName("household_invite_invited_person_id_fkey");
         });
 
         modelBuilder.Entity<Loan>(entity =>
@@ -647,30 +565,6 @@ public partial class PlatformDbContext : DbContext
             entity.HasOne(d => d.Property).WithMany(p => p.PropertyValues)
                 .HasForeignKey(d => d.PropertyId)
                 .HasConstraintName("property_value_property_id_fkey");
-        });
-
-        modelBuilder.Entity<ServiceToken>(entity =>
-        {
-            entity.HasKey(e => e.Id).HasName("service_token_pkey");
-
-            entity.ToTable("service_token", "platform");
-
-            entity.HasIndex(e => new { e.Purpose, e.TokenHash }, "service_token_lookup_idx").HasFilter("(revoked_at IS NULL)");
-
-            entity.HasIndex(e => e.TokenHash, "service_token_token_hash_key").IsUnique();
-
-            entity.Property(e => e.Id)
-                .HasDefaultValueSql("gen_random_uuid()")
-                .HasColumnName("id");
-            entity.Property(e => e.CreatedAt)
-                .HasDefaultValueSql("now()")
-                .HasColumnName("created_at");
-            entity.Property(e => e.ExpiresAt).HasColumnName("expires_at");
-            entity.Property(e => e.LastUsedAt).HasColumnName("last_used_at");
-            entity.Property(e => e.Name).HasColumnName("name");
-            entity.Property(e => e.Purpose).HasColumnName("purpose");
-            entity.Property(e => e.RevokedAt).HasColumnName("revoked_at");
-            entity.Property(e => e.TokenHash).HasColumnName("token_hash");
         });
 
         OnModelCreatingPartial(modelBuilder);

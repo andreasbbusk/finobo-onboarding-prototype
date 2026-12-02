@@ -279,25 +279,6 @@ public sealed class PlatformRoundTripTests(PlatformDatabaseFixture database)
     }
 
     [Fact]
-    public async Task Service_token_round_trips()
-    {
-        var token = new ServiceToken
-        {
-            Name = $"round-trip-{Guid.NewGuid():N}",
-            Purpose = "hubspot_sync",
-            TokenHash = new string('b', 64),
-        };
-
-        await database.AddAsServiceRole(context => context.ServiceTokens.Add(token), Cancellation);
-
-        var stored = await database.QueryAsServiceRole(
-            services => services.Context().ServiceTokens.AsNoTracking().SingleAsync(row => row.Id == token.Id, Cancellation));
-
-        Assert.Equal("hubspot_sync", stored.Purpose);
-        Assert.Null(stored.RevokedAt);
-    }
-
-    [Fact]
     public async Task Property_enrichment_cache_round_trips()
     {
         var cached = new PropertyEnrichmentCache
