@@ -26,6 +26,19 @@ export function SaveLoan({
 
   return (
     <div className="flex flex-col gap-3 pt-1">
+      <Button
+        type="button"
+        variant="secondary"
+        size="lg"
+        className="w-full"
+        onClick={() => {
+          setTaps((count) => count + 1)
+          onSave()
+        }}
+      >
+        {m.onboarding_debt_save()}
+      </Button>
+      {/* Under the button: above it, the message would push save down under the thumb that just tapped it. */}
       <AnimatePresence initial={false}>
         {missing.length > 0 && (
           <motion.div
@@ -45,18 +58,6 @@ export function SaveLoan({
           </motion.div>
         )}
       </AnimatePresence>
-      <Button
-        type="button"
-        variant="secondary"
-        size="lg"
-        className="w-full"
-        onClick={() => {
-          setTaps((count) => count + 1)
-          onSave()
-        }}
-      >
-        {m.onboarding_debt_save()}
-      </Button>
     </div>
   )
 }

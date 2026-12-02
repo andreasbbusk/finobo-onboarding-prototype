@@ -6,18 +6,19 @@ export const easeOutStrong = [0.23, 1, 0.32, 1] as const
 
 export const settle: Transition = { type: 'spring', duration: 0.3, bounce: 0 }
 
-export const softExit: Transition = { duration: 0.15, ease: 'easeOut' }
+export const softExit: Transition = { duration: 0.15, ease: easeOutStrong }
 
+// No blur on the two below: they move whole steps and cards, and a filter over a screenful costs every frame on a phone.
 export const riseIn: Variants = {
-  hidden: { opacity: 0, y: 12, filter: 'blur(4px)' },
-  visible: { opacity: 1, y: 0, filter: 'blur(0px)', transition: settle },
+  hidden: { opacity: 0, y: 8 },
+  visible: { opacity: 1, y: 0, transition: { duration: 0.22, ease: easeOutStrong } },
   exit: { opacity: 0, y: -4, transition: softExit },
 }
 
 export const swapInPlace: Variants = {
-  hidden: { opacity: 0, filter: 'blur(4px)' },
-  visible: { opacity: 1, filter: 'blur(0px)', transition: { duration: 0.2, ease: 'easeOut' } },
-  exit: { opacity: 0, filter: 'blur(4px)', transition: softExit },
+  hidden: { opacity: 0 },
+  visible: { opacity: 1, transition: { duration: 0.2, ease: easeOutStrong } },
+  exit: { opacity: 0, transition: softExit },
 }
 
 export const expand: Variants = {

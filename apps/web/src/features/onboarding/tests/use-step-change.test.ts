@@ -3,7 +3,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { AnalyticsEvent } from '~/lib/analytics/events'
 import { captureEvent } from '~/lib/analytics/posthog-client'
 
-import { useStepChange } from '../hooks/use-step-change'
+import { settleEntry, useStepChange } from '../hooks/use-step-change'
 import { resolveOnboardingStep } from '../lib/steps'
 
 // The hook runs as a plain function: no DOM here, and the order of its calls is all this tests.
@@ -11,12 +11,14 @@ const order: string[] = []
 const navigate = vi.fn(async () => {
   order.push('navigate')
 })
+const setState = vi.fn()
 
 vi.mock('react', async (actual) => ({
   ...(await actual<typeof import('react')>()),
   useEffect: () => {},
   useMemo: <T>(create: () => T) => create(),
   useRef: <T>(current: T) => ({ current }),
+  useState: <T>(initial: T) => [initial, setState],
 }))
 vi.mock('@tanstack/react-router', () => ({
   useNavigate: () => navigate,
@@ -25,6 +27,8 @@ vi.mock('@tanstack/react-router', () => ({
     loadRouteChunk: async () => {},
     routesByPath: {},
     state: { location: { pathname: '/onboarding/purpose' } },
+    subscribe: () => () => {},
+    history: { back: () => {} },
   }),
 }))
 vi.mock('motion/react', () => ({ animate: async () => {} }))
@@ -41,6 +45,7 @@ beforeEach(() => {
     CookieInformation: { getConsentGivenFor: () => false },
     matchMedia: () => ({ matches: false }),
   })
+  vi.stubGlobal('document', { querySelector: () => null })
 })
 
 afterEach(() => {
@@ -63,5 +68,38 @@ describe('useStepChange', () => {
       expect.objectContaining({ step: '2purpose_completed' }),
     )
     expect(order).toEqual([AnalyticsEvent.CALCULATOR_STEP_COMPLETED, 'navigate'])
+  })
+
+  it('marks the step it goes to so that step enters the way the user went', async () => {
+    const resolved = resolveOnboardingStep('/onboarding/purpose')
+    if (!resolved?.previous) throw new Error('purpose has a step before it')
+    const { goBack, entry } = useStepChange(resolved, { current: {} as HTMLDivElement })
+    // The first step shown rises in as if continued to.
+    expect(entry).toBe('forward')
+
+    goBack?.()
+    await vi.waitFor(() =>
+      expect(setState).toHaveBeenCalledWith({
+        to: resolved.previous?.to,
+        direction: 'back',
+        arrived: false,
+      }),
+    )
+  })
+})
+
+describe('settleEntry', () => {
+  const continued = { to: '/onboarding/bank', direction: 'forward', arrived: false } as const
+
+  it('keeps the entry while the step it was set on still shows', () => {
+    expect(settleEntry(continued, '/onboarding/debt')).toBe(continued)
+  })
+
+  it('marks the entry arrived as its step shows, so that step enters the way the user went', () => {
+    expect(settleEntry(continued, '/onboarding/bank')).toEqual({ ...continued, arrived: true })
+  })
+
+  it("drops the entry once another step shows, so the browser's own back finds none", () => {
+    expect(settleEntry({ ...continued, arrived: true }, '/onboarding/debt')).toBeNull()
   })
 })

@@ -1,5 +1,5 @@
 import { riseIn, softExit } from '@finobo/ui'
-import { AnimatePresence, motion } from 'motion/react'
+import { AnimatePresence, motion, type Variants } from 'motion/react'
 import { type ReactNode, useLayoutEffect, useMemo, useRef, useState } from 'react'
 
 import { BrandLogo } from '~/components/BrandLogo'
@@ -10,7 +10,14 @@ import { AdvisorChat } from './AdvisorChat'
 import { OnboardingFooter } from './OnboardingFooter'
 import { type OnboardingAdvisor, OnboardingShellContext } from './onboarding-shell-context'
 import { OnboardingStepper } from './OnboardingStepper'
-import { useStepChange } from '../../hooks/use-step-change'
+import { type StepEntry, useStepChange } from '../../hooks/use-step-change'
+
+// riseIn, from above when back brought the step, so the page moves the way the user went.
+const stepEnter: Variants = {
+  ...riseIn,
+  hidden: (entry: StepEntry) => ({ opacity: 0, y: entry === 'back' ? -8 : 8 }),
+}
+
 interface OnboardingShellProps {
   resolved: ResolvedOnboardingStep
   children: ReactNode
@@ -19,7 +26,7 @@ interface OnboardingShellProps {
 export function OnboardingShell({ resolved, children }: OnboardingShellProps) {
   const [advisor, setAdvisor] = useState<(OnboardingAdvisor & { step: string }) | null>(null)
   const stepArea = useRef<HTMLDivElement>(null)
-  const { goNext, goBack } = useStepChange(resolved, stepArea)
+  const { goNext, goBack, entry } = useStepChange(resolved, stepArea)
   const [trackStepViewed] = useState(stepViewTracking)
 
   // Stable within a step, so a new advisor message re-renders the shell without re-rendering the step.
@@ -36,6 +43,12 @@ export function OnboardingShell({ resolved, children }: OnboardingShellProps) {
     [step, goNext, goBack],
   )
 
+  // The header leaves before a wide page and the wide logo before a stepped one, so the arriving
+  // chrome fades in. Only after such a switch: a first load shows it at once.
+  const [layout, setLayout] = useState({ wide: resolved.wide, switched: false })
+  if (layout.wide !== resolved.wide) setLayout({ wide: resolved.wide, switched: true })
+  const chromeEnter = layout.switched ? 'page-enter' : ''
+
   // An 880px column plus its padding. Matches the footer's edges, with room under the logo and above the footer in proportion to the 80px between sections.
   const wide = resolved.wide ? 'lg:max-w-236 lg:px-8' : ''
 
@@ -46,13 +59,20 @@ export function OnboardingShell({ resolved, children }: OnboardingShellProps) {
       <div className="flex min-h-[95svh] flex-1 flex-col">
         {resolved.wide ? (
           <div
-            className={`mx-auto w-full max-w-2xl px-4 pb-3 pt-5 sm:px-6 sm:pb-4 sm:pt-8 lg:pb-14 ${wide}`}
+            data-step-header
+            className={`${chromeEnter} mx-auto w-full max-w-2xl px-4 pb-3 pt-5 sm:px-6 sm:pb-4 sm:pt-8 lg:pb-14 ${wide}`}
           >
             <BrandLogo variant="lockup" className="h-7 w-auto shrink-0" />
           </div>
         ) : (
-          <header className="scroll-lift sticky-header-offset bg-background/85 sticky top-0 z-10 backdrop-blur-md">
-            <div className="mx-auto flex w-full max-w-2xl flex-col gap-3 px-4 pb-3 pt-5 sm:px-6 sm:pb-4 sm:pt-8">
+          <header
+            data-step-header
+            className="scroll-lift sticky-header-offset bg-background/85 sticky top-0 z-10 backdrop-blur-md"
+          >
+            {/* The fade sits on the content, not the header, whose own animation is the scroll lift. */}
+            <div
+              className={`${chromeEnter} mx-auto flex w-full max-w-2xl flex-col gap-3 px-4 pb-3 pt-5 sm:px-6 sm:pb-4 sm:pt-8`}
+            >
               <div className="flex items-end justify-between gap-4">
                 <BrandLogo variant="lockup" className="h-7 w-auto shrink-0" />
                 {/* A plain cross-fade: the header stays put on every step, so it should not move.
@@ -96,9 +116,10 @@ export function OnboardingShell({ resolved, children }: OnboardingShellProps) {
             key={resolved.step.to}
             ref={stepArea}
             className="flex min-h-0 flex-1 flex-col"
-            initial="hidden"
+            custom={entry}
+            initial={entry ? 'hidden' : false}
             animate="visible"
-            variants={riseIn}
+            variants={stepEnter}
           >
             <OnboardingShellContext value={shell}>{children}</OnboardingShellContext>
           </motion.div>

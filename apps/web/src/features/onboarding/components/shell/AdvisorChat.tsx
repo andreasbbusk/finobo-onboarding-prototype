@@ -1,4 +1,4 @@
-import { cn } from '@finobo/ui'
+import { cn, softExit } from '@finobo/ui'
 import { motion } from 'motion/react'
 import { useEffect, useRef } from 'react'
 
@@ -60,9 +60,10 @@ export function AdvisorChat({ message, focusKey, emphasis, masked, className }: 
       >
         <motion.span
           key={message}
+          data-advisor-message
           className="block"
           initial={{ opacity: 0 }}
-          animate={{ opacity: 1, transition: { duration: 0.15, ease: 'easeOut' } }}
+          animate={{ opacity: 1, transition: softExit }}
         >
           <Emphasised message={message} emphasis={emphasis} />
         </motion.span>
