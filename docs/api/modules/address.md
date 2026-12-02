@@ -45,12 +45,13 @@ letter or digit.
 
 `Raadtilbolig:Seeded=true` makes the prototype run with no provider credentials. `SeededRaadtilboligHandler`
 is the HTTP socket under both clients, and it answers three calls from the embedded
-`Raadtilbolig/Seed/homes.json`, five invented homes with their loans:
+`Raadtilbolig/Seed/homes.json`: five invented homes the tests use, then 312 real addresses from
+OpenStreetMap with invented facts and loans. `scripts/generate-seeded-homes.mjs` writes the file:
 
 | Call | The seeded answer |
 | --- | --- |
 | the Cognito token call (`/oauth2/token`) | a token valid for an hour |
-| `GET /v3/autocomplete/{query}` | a row per home whose address contains the typed text (case and repeated spaces ignored), or the provider's 404 when none does |
+| `GET /v3/autocomplete/{query}` | a row per home whose address contains the typed text (case and repeated spaces ignored), at most ten, or the provider's 404 when none does |
 | `GET /v3/bolig/{slug}` | the home with that slug as a `matched` answer, its loans on one `property` registry object, or 404 for an unknown slug |
 
 Everything above the socket runs as it does against the real provider: the token holder, the resilience
