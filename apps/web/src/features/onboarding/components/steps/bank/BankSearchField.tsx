@@ -20,8 +20,6 @@ interface BankSearchFieldProps {
   bankList: ListBanksResponse | undefined
   loading: boolean
   error?: string
-  /** Asks for a pick, after a continue with none. */
-  required?: string
   onRetry: () => void
   onSelect: (bank: string) => void
   /** Set while changing a picked bank: focuses the search, and Escape goes back to the pick. */
@@ -32,7 +30,6 @@ export function BankSearchField({
   bankList,
   loading,
   error,
-  required,
   onRetry,
   onSelect,
   onCancel,
@@ -47,15 +44,12 @@ export function BankSearchField({
     ? m.onboarding_bank_no_results_other({ other: other.name })
     : m.onboarding_bank_no_results()
 
-  const message = error ?? required
-
   return (
-    <FormField invalid={message !== undefined}>
+    <FormField invalid={error !== undefined}>
       <Label id={`${id}-label`}>{m.onboarding_bank_label()}</Label>
       <Combobox
         id={id}
         labelledBy={`${id}-label`}
-        hasError={message !== undefined}
         autoFocus={onCancel !== undefined}
         onEscape={onCancel}
         placeholder={m.onboarding_bank_placeholder()}
@@ -89,13 +83,13 @@ export function BankSearchField({
       {empty && !other ? (
         <p className="text-small text-pretty text-muted-foreground">{noResults}</p>
       ) : null}
-      <ErrorText>{message}</ErrorText>
+      <ErrorText>{error}</ErrorText>
       {error ? (
         <Button variant="link" className="self-start" onClick={onRetry}>
           {m.error_retry()}
         </Button>
       ) : null}
-      {!empty && !message ? <HelperText>{m.onboarding_bank_helper()}</HelperText> : null}
+      {!empty && !error ? <HelperText>{m.onboarding_bank_helper()}</HelperText> : null}
     </FormField>
   )
 }

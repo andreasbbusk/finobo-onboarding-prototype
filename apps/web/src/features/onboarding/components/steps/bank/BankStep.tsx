@@ -5,7 +5,6 @@ import { useState } from 'react'
 import * as m from '~/paraglide/messages.js'
 
 import { onboardingErrorMessage } from '../../../lib/errors'
-import { focusFirstInvalid } from '../../../lib/focus-invalid'
 import { banksQuery } from '../../../onboarding.queries'
 import { useOnboardingStore } from '../../../onboarding.store'
 import { useOnboardingAdvisor, useOnboardingShell } from '../../shell/onboarding-shell-context'
@@ -31,8 +30,6 @@ export function BankStep() {
   )
   const [editing, setEditing] = useState(false)
   const [focusChange, setFocusChange] = useState(false)
-  // The pick is asked for from the first continue on, not before.
-  const [tried, setTried] = useState(false)
   // A retry after an error keeps the error status, so fetching decides between skeleton and error.
   const error = banks.isError && !banks.isFetching ? onboardingErrorMessage(banks.error) : undefined
 
@@ -59,7 +56,6 @@ export function BankStep() {
     error,
     onRetry: () => void banks.refetch(),
     onSelect: select,
-    required: tried && shown === null ? m.onboarding_bank_required() : undefined,
   }
 
   return (
@@ -91,12 +87,9 @@ export function BankStep() {
           <Button
             size="lg"
             disabled={!goNext}
+            // Nothing picked is the same as skipping: the step is optional, so there is nothing to ask for.
             onClick={() => {
-              if (shown === null) {
-                setTried(true)
-                focusFirstInvalid()
-                return
-              }
+              if (shown === null) return skip()
               setBank(shown)
               goNext?.()
             }}

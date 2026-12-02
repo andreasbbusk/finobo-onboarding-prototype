@@ -287,7 +287,6 @@
   "onboarding_advisor_bank_registered": "Is it {bank}? Then you can just continue.",
   "onboarding_bank_placeholder": "Search for a bank…",
   "onboarding_bank_helper": "Type the name of your bank.",
-  "onboarding_bank_required": "Pick your bank, or skip.",
   "onboarding_bank_results": "Banks found: {count}",
   "onboarding_bank_label": "Your bank",
   "onboarding_bank_change": "Change",

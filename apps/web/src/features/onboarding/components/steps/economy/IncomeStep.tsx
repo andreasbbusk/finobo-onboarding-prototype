@@ -60,6 +60,8 @@ export function IncomeStep() {
 
   function next() {
     if (isIncomeComplete(income, household)) return goNext?.()
+    // Nothing entered is the same as skipping: the step is optional, so only a half-filled page is asked to finish.
+    if (income.adult1 === null && income.adult2 === null) return skip()
     setTried(true)
     focusFirstInvalid()
   }

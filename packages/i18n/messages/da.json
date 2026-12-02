@@ -287,7 +287,6 @@
   "onboarding_advisor_bank_registered": "Er det {bank}? Så kan du bare fortsætte.",
   "onboarding_bank_placeholder": "Søg efter bank…",
   "onboarding_bank_helper": "Skriv navnet på din bank.",
-  "onboarding_bank_required": "Vælg din bank, eller spring over.",
   "onboarding_bank_results": "Banker fundet: {count}",
   "onboarding_bank_label": "Din bank",
   "onboarding_bank_change": "Skift",
