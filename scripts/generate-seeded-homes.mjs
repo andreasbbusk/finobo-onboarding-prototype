@@ -14,7 +14,7 @@ const homesPath = join(
 )
 const cacheDir = join(root, 'scripts/.cache/overpass')
 const FIXED = 5
-const PER_POSTCODE = 12
+const PER_POSTCODE = 40
 const SEED = 20260101
 
 // postcode: [city, south, west, north, east, kind]; kind: central | premium | city | holiday
@@ -45,7 +45,47 @@ const AREAS = {
   9990: ['Skagen', 57.7, 10.56, 57.75, 10.62, 'holiday'],
   3100: ['Hornbæk', 56.07, 12.43, 56.11, 12.49, 'holiday'],
   6857: ['Blåvand', 55.53, 8.07, 55.58, 8.15, 'holiday'],
+  2100: ['København Ø', 55.69, 12.56, 55.72, 12.6, 'central'],
+  2200: ['København N', 55.69, 12.53, 55.71, 12.57, 'central'],
+  2300: ['København S', 55.63, 12.58, 55.67, 12.66, 'central'],
+  2600: ['Glostrup', 55.65, 12.37, 55.69, 12.42, 'city'],
+  2610: ['Rødovre', 55.67, 12.43, 55.7, 12.47, 'city'],
+  2620: ['Albertslund', 55.64, 12.33, 55.68, 12.38, 'city'],
+  2630: ['Taastrup', 55.63, 12.26, 55.67, 12.32, 'city'],
+  2650: ['Hvidovre', 55.62, 12.44, 55.66, 12.49, 'city'],
+  2730: ['Herlev', 55.71, 12.42, 55.74, 12.46, 'city'],
+  2750: ['Ballerup', 55.72, 12.34, 55.75, 12.4, 'city'],
+  2770: ['Kastrup', 55.62, 12.62, 55.66, 12.68, 'city'],
+  2820: ['Gentofte', 55.73, 12.52, 55.76, 12.56, 'premium'],
+  2840: ['Holte', 55.8, 12.44, 55.84, 12.5, 'premium'],
+  2970: ['Hørsholm', 55.86, 12.46, 55.9, 12.52, 'premium'],
+  3000: ['Helsingør', 56.02, 12.57, 56.06, 12.62, 'city'],
+  3460: ['Birkerød', 55.82, 12.4, 55.86, 12.46, 'premium'],
+  4100: ['Ringsted', 55.43, 11.77, 55.47, 11.83, 'city'],
+  4200: ['Slagelse', 55.39, 11.33, 55.42, 11.38, 'city'],
+  4300: ['Holbæk', 55.7, 11.69, 55.74, 11.75, 'city'],
+  4800: ['Nykøbing F', 54.75, 11.85, 54.79, 11.9, 'city'],
+  5200: ['Odense V', 55.37, 10.3, 55.41, 10.36, 'city'],
+  5230: ['Odense M', 55.35, 10.36, 55.39, 10.43, 'city'],
+  6100: ['Haderslev', 55.23, 9.46, 55.27, 9.51, 'city'],
+  6200: ['Aabenraa', 55.03, 9.4, 55.07, 9.45, 'city'],
+  6400: ['Sønderborg', 54.9, 9.77, 54.94, 9.82, 'city'],
+  7000: ['Fredericia', 55.55, 9.72, 55.59, 9.77, 'city'],
+  7500: ['Holstebro', 56.34, 8.6, 56.38, 8.65, 'city'],
+  7800: ['Skive', 56.55, 9.01, 56.58, 9.06, 'city'],
+  8240: ['Risskov', 56.18, 10.22, 56.22, 10.27, 'premium'],
+  8260: ['Viby J', 56.1, 10.15, 56.14, 10.2, 'city'],
+  8270: ['Højbjerg', 56.07, 10.19, 56.11, 10.24, 'premium'],
+  9200: ['Aalborg SV', 57.0, 9.82, 57.04, 9.89, 'city'],
+  9400: ['Nørresundby', 57.05, 9.9, 57.08, 9.95, 'city'],
+  9800: ['Hjørring', 57.44, 9.97, 57.48, 10.02, 'city'],
+  4583: ['Sjællands Odde', 55.93, 11.3, 56.0, 11.42, 'holiday'],
+  6960: ['Hvide Sande', 56.0, 8.1, 56.03, 8.15, 'holiday'],
+  9480: ['Løkken', 57.35, 9.69, 57.39, 9.74, 'holiday'],
 }
+
+// The fixed homes' streets must stay unique substrings for the address search tests.
+const FIXED_STREETS = /testvej|flyttevej|lånevej|fribovej|ukendtvej/i
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms))
 
@@ -112,7 +152,8 @@ function pickAddresses(tags, rand) {
     .filter(
       (t) =>
         /^[1-9]\d{0,2}[A-Z]?$/.test(t['addr:housenumber']) &&
-        /^[\p{L}][\p{L} .'-]*$/u.test(t['addr:street']),
+        /^[\p{L}][\p{L} .'-]*$/u.test(t['addr:street']) &&
+        !FIXED_STREETS.test(t['addr:street']),
     )
     .map((t) => ({ street: t['addr:street'], no: t['addr:housenumber'], city: t['addr:city'] }))
     .filter((a) => !seen.has(`${a.street} ${a.no}`) && seen.add(`${a.street} ${a.no}`))
@@ -191,7 +232,14 @@ const AREA_RANGE = {
   building: [100, 400],
 }
 const SQM_PRICE = { central: [38000, 65000], premium: [35000, 60000], city: [20000, 38000] }
-const HOLIDAY_SQM = { 9990: [42000, 65000], 3100: [45000, 65000], 6857: [25000, 45000] }
+const HOLIDAY_SQM = {
+  9990: [42000, 65000],
+  3100: [45000, 65000],
+  6857: [25000, 45000],
+  4583: [25000, 42000],
+  6960: [25000, 40000],
+  9480: [28000, 45000],
+}
 
 const MORTGAGE_VARIANTS = {
   Fastforrentet: [1.0, 5.0],
@@ -211,23 +259,54 @@ const MORTGAGE_LENDERS = [
   ['DLR Kredit'],
   ['BRFkredit'],
 ]
-const BANK_LENDERS = [
-  ['DANSKE BANK A/S', 61126228],
-  ['Jyske Bank A/S', 17616617],
-  ['Nordea Danmark', 25992180],
-  ['Sydbank A/S'],
-  ['Spar Nord Bank A/S'],
-  ['Arbejdernes Landsbank A/S'],
+// [legal name, CVR, weight]; CVRs are the ones in hubspot_banks.sql, so the app suggests the bank.
+const LISTED_BANKS = [
+  ['DANSKE BANK A/S', 61126228, 24],
+  ['Jyske Bank A/S', 17616617, 14],
+  ['Nordea Bank Abp, filial af Nordea Bank Abp, Finland', 25992180, 14],
+  ['Nykredit Bank A/S', 10519608, 10],
+  ['Spar Nord Bank A/S', 13737584, 8],
+  ['AL Sydbank A/S', 12626509, 8],
+  ['Sparekassen Danmark', 64806815, 3],
+  ['Sparekassen Kronjylland', 17912828, 2],
+  ['Sparekassen Sjælland-Fyn A/S', 36532130, 3],
+  ['Ringkjøbing Landbobank A/S', 37536814, 3],
+  ['Lån & Spar Bank A/S', 13538530, 2],
+  ['Coop Bank A/S', 34887969, 2],
+  ['Fynske Bank A/S', 25802888, 1],
+  ['Sparekassen Thy', 24255816, 1],
+  ['Middelfart Sparekasse', 24744817, 1],
+  ['Skjern Bank A/S', 45801012, 1],
+  ['Djurslands Bank A/S', 40713816, 1],
+  ['Lollands Bank A/S', 36684828, 1],
+  ['Møns Bank A/S', 65746018, 1],
+  ['Danske Andelskassers Bank A/S', 31843219, 1],
 ]
-const SUBMITTER_VATS = [61126228, 17616617, 25992180]
+// Not in the list: the app has nothing to suggest.
+const UNLISTED_BANKS = [
+  ['Arbejdernes Landsbank A/S', 31467711],
+  ['Handelsbanken, filial af Svenska Handelsbanken AB', 31928078],
+  ['Basisbank A/S'],
+]
+const listedBank = (rand) => {
+  const [lender, vat] = weighted(
+    rand,
+    LISTED_BANKS.map((b) => [b, b[2]]),
+  )
+  return [lender, vat]
+}
 const FREE = ['normal_free_market', 'Almindelig fri handel', 'partial_normal_free_market']
 const NOT_FREE = ['family_transfer', 'Familieoverdragelse']
 
-function loan(rand, kind, principal, nearlyPaid) {
+function loan(rand, kind, principal, nearlyPaid, matches) {
   const mortgage = kind === 'mortgage'
   const variant = pick(rand, Object.keys(mortgage ? MORTGAGE_VARIANTS : BANK_VARIANTS))
   const [lo, hi] = (mortgage ? MORTGAGE_VARIANTS : BANK_VARIANTS)[variant]
-  const [lender, vat] = pick(rand, mortgage ? MORTGAGE_LENDERS : BANK_LENDERS)
+  const [lender, vat] = mortgage
+    ? pick(rand, MORTGAGE_LENDERS)
+    : matches
+      ? listedBank(rand)
+      : pick(rand, UNLISTED_BANKS)
   const out = {
     loan_type: mortgage ? 'Realkredit lån' : 'Bank lån',
     principal_balance: Math.max(roundTo(principal, 1000), 10000),
@@ -241,7 +320,7 @@ function loan(rand, kind, principal, nearlyPaid) {
     lender,
   }
   if (vat) out.lender_vat = vat
-  if (mortgage && rand() < 0.5) out.registration_submitter_vat = pick(rand, SUBMITTER_VATS)
+  if (mortgage && matches) out.registration_submitter_vat = listedBank(rand)[1]
   return out
 }
 
@@ -331,6 +410,8 @@ function makeHome(rand, a, postcode, [city, , , , , kind], n, stats) {
     return home
   }
   const nearlyPaid = rand() < 0.15
+  const matches = rand() >= 0.15 // ~15% of homes with loans match no listed bank
+  stats.bankMatch[matches ? 'listed' : 'unlisted']++
   const total = worth * (nearlyPaid ? between(rand, 0.02, 0.12) : between(rand, 0.15, 0.85))
   const kinds = pattern.split('+').map((k) => (k === 'bank' ? 'bank' : 'mortgage'))
   const bankPrincipal = kinds.includes('bank')
@@ -347,6 +428,7 @@ function makeHome(rand, a, postcode, [city, , , , , kind], n, stats) {
           : Math.min(total, 600000)
         : (total - bankPrincipal) * (i === 0 && mortgages > 1 ? 0.65 : mortgages > 1 ? 0.35 : 1),
       nearlyPaid,
+      matches,
     ),
   )
   return home
@@ -359,6 +441,7 @@ async function main() {
     postcode: {},
     type: {},
     source: { predicted: 0, 'free-market purchase': 0, 'non-free purchase': 0, nothing: 0 },
+    bankMatch: { listed: 0, unlisted: 0 },
     loan: Object.fromEntries(LOAN_PATTERNS.map(([p]) => [p, 0])),
   }
   const rand = mulberry32(SEED)

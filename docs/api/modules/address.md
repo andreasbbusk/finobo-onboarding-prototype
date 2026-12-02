@@ -45,7 +45,7 @@ letter or digit.
 
 `Raadtilbolig:Seeded=true` makes the prototype run with no provider credentials. `SeededRaadtilboligHandler`
 is the HTTP socket under both clients, and it answers three calls from the embedded
-`Raadtilbolig/Seed/homes.json`: five invented homes the tests use, then 312 real addresses from
+`Raadtilbolig/Seed/homes.json`: five invented homes the tests use, then 2520 real addresses from
 OpenStreetMap with invented facts and loans. `scripts/generate-seeded-homes.mjs` writes the file:
 
 | Call | The seeded answer |
