@@ -16,19 +16,6 @@ customer data and no connection to an external service.
 | The Postgres schema and the seed data the modules read | Every other module and screen of the platform |
 | The shared packages the screens use: components, design tokens, translations, API contracts | Real SMS, address, CRM and mail services (see [Stand-ins](#stand-ins-for-external-services)) |
 
-## Changes that are not in the platform yet
-
-Three pull requests against the platform's `staging` branch, applied here as one commit each:
-
-- **#1169** gives icon buttons, choice chips and loan rows a press state, and defines the easing
-  curves and the press scale once instead of in each component.
-- **#1170** shortens the step change from about 500 ms to 220 ms and makes it directional: back
-  moves the page the other way.
-- **#1171** shows the result page's booking button after about 1.1 s instead of 1.6 s, and keeps
-  the amount from jittering while it counts up.
-
-The sidebar part of #1169 is left out, because the copy has no sidebar.
-
 ## How the parts fit together
 
 ```mermaid
@@ -50,8 +37,9 @@ The one guard on the flow is that cookie. `POST /otp/verify` sets it, and `/onbo
 
 ```
 apps/
-  web/    TanStack Start app; the onboarding is in src/features/onboarding
-  api/    .NET 10 solution: the backend and the only database consumer
+  web/        TanStack Start app; the onboarding is in src/features/onboarding
+  api/        .NET 10 solution: the backend and the only database consumer
+  storybook/  the shared components the onboarding uses, one story each
 packages/
   api-contracts/   the client and Zod schemas generated from apps/api/openapi.json
   ui/              shared components (Base UI, CVA, Tailwind)
