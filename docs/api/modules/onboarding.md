@@ -139,7 +139,7 @@ attempts falls in the 60 minutes after a failure, so neither waits out a retry. 
 in the singleton's memory, which is enough while the API runs one replica. The route has its own `listBanks` limit, since a request can call
 HubSpot. The issue carries the exception type and, for a HubSpot failure, its kind and
 status. The 503 raises no issue of its own. A request's failed refresh has raised one already, and the
-daily run between attempts raises one only if its last attempt fails too. Without `HubSpot:AccessToken` every refresh fails, so the prototype serves the rows the seed put in `platform.bank` (`development_banks.sql`), and an empty table answers 503.
+daily run between attempts raises one only if its last attempt fails too. Without `HubSpot:AccessToken` every refresh fails, so the prototype serves the rows the seed put in `platform.bank` (`hubspot_banks.sql`, the 50 visible options of the HubSpot property), and an empty table answers 503.
 
 ## The bank on the calculation
 

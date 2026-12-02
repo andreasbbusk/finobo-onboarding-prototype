@@ -57,7 +57,7 @@ OpenStreetMap with invented facts and loans. `scripts/generate-seeded-homes.mjs`
 Everything above the socket runs as it does against the real provider: the token holder, the resilience
 pipeline, the transport, the mapper, the cache, the registered-loans rules and [the bank
 suggestion](#the-suggested-bank). A home is therefore found by typing part of its address, and its
-loans point at the seeded banks' CVRs where `development_banks.sql` lists them. The seeded Cognito
+loans point at the seeded banks' CVRs where `hubspot_banks.sql` lists them. The seeded Cognito
 settings replace the configured ones, so none is needed. `Seeded=false` with `Raadtilbolig:CognitoClientSecret`
 set calls the real provider; with neither, search answers 502.
 
