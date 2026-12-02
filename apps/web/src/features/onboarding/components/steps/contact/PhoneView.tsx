@@ -15,6 +15,7 @@ import {
   SMS_CODE_LENGTH,
 } from '../../../lib/contact'
 import { onboardingErrorMessage } from '../../../lib/errors'
+import { focusFirstInvalid } from '../../../lib/focus-invalid'
 import { trackOtpSent } from '../../../lib/tracking'
 import { sendCode } from '../../../onboarding.queries'
 import { useOnboardingStore } from '../../../onboarding.store'
@@ -45,7 +46,7 @@ export function PhoneView({ onBack, onSent }: { onBack: () => void; onSent: () =
   function submit(event: FormEvent) {
     event.preventDefault()
     setTried(true)
-    if (!isPhoneValid(phone)) return
+    if (!isPhoneValid(phone)) return focusFirstInvalid()
     // A live code or proof for this number is still valid, so a second SMS would only cost money.
     if (codeLive) return onSent()
     const e164 = normalizeDanishPhone(phone)

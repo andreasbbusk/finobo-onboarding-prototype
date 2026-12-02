@@ -5,6 +5,7 @@ import { TextField } from '~/components/form/TextField'
 import * as m from '~/paraglide/messages.js'
 
 import { nameGaps } from '../../../lib/contact'
+import { focusFirstInvalid } from '../../../lib/focus-invalid'
 import { trackContactGiven } from '../../../lib/tracking'
 import { initialLead, sendInitialLead } from '../../../onboarding.queries'
 import { useOnboardingStore } from '../../../onboarding.store'
@@ -48,7 +49,7 @@ export function NameView({ onContinue }: { onContinue: () => void }) {
   function submit(event: FormEvent) {
     event.preventDefault()
     setTried(true)
-    if (nameGaps(contact).length > 0) return
+    if (nameGaps(contact).length > 0) return focusFirstInvalid()
     // The view stays submittable while it fades out: a second submit must not count a second contact.
     if (!submitted.current) trackContactGiven(contact)
     submitted.current = true

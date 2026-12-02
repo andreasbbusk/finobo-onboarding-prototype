@@ -41,7 +41,7 @@ export function DebtStep() {
   const [advisor, advisorKey] = debtAdvisor(loans, openLoan, desktop)
   // Two columns while a loan is open; with none open the list has nothing beside it, so it is the centred column.
   useOnboardingAdvisor(advisor, advisorKey, { split: openLoan !== null })
-  // Beside the list a blocked continue still answers: it takes the user to what is missing.
+  // A blocked continue still answers: it takes the user to what is missing.
   function showWhatIsMissing() {
     const stored = openLoan && loans.find((loan) => loan.id === openLoan.id)
     const target =
@@ -60,7 +60,7 @@ export function DebtStep() {
       goNext={goNext}
       status={overviewStatus(loans, desktop)}
       canContinue={isDebtStepComplete(loans)}
-      onBlocked={desktop ? showWhatIsMissing : undefined}
+      onBlocked={showWhatIsMissing}
     />
   )
 
@@ -282,8 +282,8 @@ function DebtFooter({
   /** Why continue is or is not available, shown above the buttons. */
   status: string | null
   canContinue: boolean
-  /** Left out on a phone, where continue stays disabled. Given, a blocked continue runs it instead. */
-  onBlocked?: () => void
+  /** A blocked continue runs it, so it takes the user to what is missing. */
+  onBlocked: () => void
 }) {
   const canLeave = canContinue && goNext !== undefined
   return (
@@ -301,7 +301,7 @@ function DebtFooter({
           type="button"
           size="lg"
           className="w-full"
-          disabled={onBlocked ? goNext === undefined : !canLeave}
+          disabled={goNext === undefined}
           onClick={canLeave ? goNext : onBlocked}
         >
           {m.onboarding_debt_continue()}

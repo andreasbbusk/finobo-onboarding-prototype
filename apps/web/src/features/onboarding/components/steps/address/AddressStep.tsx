@@ -101,14 +101,10 @@ function FoundView({ address, step }: { address: AddressSuggestion; step: Addres
               property={step.property}
               typeFound={step.lookupResult?.propertyType != null}
               onChange={step.correct}
+              showMissing={step.tried}
             />
             <StepFooter>
-              <Button
-                size="lg"
-                disabled={!step.canContinue}
-                onClick={step.goNext}
-                className="w-full"
-              >
+              <Button size="lg" disabled={step.pending} onClick={step.next} className="w-full">
                 {m.onboarding_continue()}
               </Button>
             </StepFooter>

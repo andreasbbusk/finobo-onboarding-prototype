@@ -1,8 +1,10 @@
 import { Button, FormField, HelperText, Label, NumberInput } from '@finobo/ui'
+import { useState } from 'react'
 
 import * as m from '~/paraglide/messages.js'
 import { getLocale } from '~/paraglide/runtime.js'
 
+import { focusFirstInvalid } from '../../../lib/focus-invalid'
 import { BLANK_INCOME, INCOME_RANGE, type Income, isIncomeComplete } from '../../../lib/income'
 import { useOnboardingStore } from '../../../onboarding.store'
 import { useOnboardingAdvisor, useOnboardingShell } from '../../shell/onboarding-shell-context'
@@ -11,10 +13,12 @@ import { StepFooter } from '../../shell/StepFooter'
 function SalaryField({
   heading,
   value,
+  error,
   onChange,
 }: {
   heading?: string
   value: number | null
+  error?: string
   onChange: (value: number | null) => void
 }) {
   return (
@@ -36,6 +40,7 @@ function SalaryField({
             tooLow: (limit) => m.onboarding_debt_number_min({ limit }),
             tooHigh: (limit) => m.onboarding_debt_number_max({ limit }),
           }}
+          error={error}
           onChange={onChange}
         />
       </FormField>
@@ -50,6 +55,14 @@ export function IncomeStep() {
   const income = useOnboardingStore((state) => state.income)
   const patchIncome = useOnboardingStore((state) => state.patchIncome)
   const twoAdults = household.adults === 2
+  // Errors show from the first continue on, so typing never starts with a warning.
+  const [tried, setTried] = useState(false)
+
+  function next() {
+    if (isIncomeComplete(income, household)) return goNext?.()
+    setTried(true)
+    focusFirstInvalid()
+  }
 
   // Clears a half-filled page, so a skipped step never sends one salary as the household's.
   function skip() {
@@ -61,6 +74,7 @@ export function IncomeStep() {
     <SalaryField
       heading={heading}
       value={income[adult]}
+      error={tried && income[adult] === null ? m.onboarding_income_salary_required() : undefined}
       onChange={(value) => patchIncome({ [adult]: value })}
     />
   )
@@ -80,12 +94,7 @@ export function IncomeStep() {
       </section>
       <div className="mt-auto flex flex-col gap-3 lg:mt-2 lg:gap-7">
         <StepFooter>
-          <Button
-            size="lg"
-            disabled={!goNext || !isIncomeComplete(income, household)}
-            onClick={goNext}
-            className="w-full"
-          >
+          <Button size="lg" disabled={!goNext} onClick={next} className="w-full">
             {m.onboarding_continue()}
           </Button>
         </StepFooter>
