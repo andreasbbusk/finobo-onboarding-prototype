@@ -16,10 +16,12 @@ export interface StepProgressProps extends React.HTMLAttributes<HTMLDivElement> 
   total: number
   /** Visible count or completion text, localized by the caller, for example "3 af 7". */
   label: string
+  /** Puts this text above the bar on the left and the label on the right, instead of the label beside the bar. Decorative: a progressbar's children are not read, so the page names the step itself. */
+  title?: string
   'aria-label': string
 }
 
-function StepProgress({ className, current, total, label, ...props }: StepProgressProps) {
+function StepProgress({ className, current, total, label, title, ...props }: StepProgressProps) {
   if (total < 1) return null
   const isComplete = current > total
 
@@ -31,9 +33,32 @@ function StepProgress({ className, current, total, label, ...props }: StepProgre
       aria-valuemin={1}
       aria-valuemax={total}
       aria-valuetext={label}
-      className={cn('relative flex w-full items-center gap-3', className)}
+      className={cn(
+        'relative flex w-full items-center gap-3',
+        // Title and label share the first row; the bar spans the second.
+        title && 'grid grid-cols-[minmax(0,1fr)_auto] gap-x-3 gap-y-2.5',
+        className,
+      )}
     >
-      <div aria-hidden="true" className="flex min-w-0 flex-1 gap-1">
+      {title && (
+        <AnimatePresence mode="popLayout" initial={false}>
+          <motion.span
+            key={title}
+            aria-hidden="true"
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            transition={softExit}
+            className="col-start-1 row-start-1 min-w-0 text-sm font-semibold leading-5"
+          >
+            {title}
+          </motion.span>
+        </AnimatePresence>
+      )}
+      <div
+        aria-hidden="true"
+        className={cn('flex min-w-0 flex-1 gap-1', title && 'col-span-2 row-start-2')}
+      >
         {Array.from({ length: total }, (_, index) => {
           const step = index + 1
           const state = segmentState(step, current)
@@ -65,6 +90,7 @@ function StepProgress({ className, current, total, label, ...props }: StepProgre
           transition={softExit}
           className={cn(
             'shrink-0 whitespace-nowrap text-sm font-medium leading-5 tabular-nums',
+            title && 'col-start-2 row-start-1',
             isComplete ? 'text-success' : 'text-ink-muted',
           )}
         >

@@ -48,4 +48,11 @@ describe('StepProgress', () => {
     )
     expect(container).toBeEmptyDOMElement()
   })
+
+  it('shows the title above the bar when given one', () => {
+    render(<StepProgress aria-label="Trin" current={3} total={7} label="3 af 7" title="Gæld" />)
+
+    expect(screen.getByText('Gæld')).toHaveAttribute('aria-hidden', 'true')
+    expect(screen.getByRole('progressbar')).toHaveAttribute('aria-valuetext', '3 af 7')
+  })
 })
