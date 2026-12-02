@@ -6,6 +6,7 @@ import { Check } from 'lucide-react'
 import { type ReactNode, useId } from 'react'
 
 import { cn } from '../../utils/cn'
+import { Collapse } from '../Collapse/Collapse'
 
 interface SingleChoice<T extends string> {
   multiple?: false
@@ -29,7 +30,11 @@ export type ChoiceChipsProps<T extends string> = {
 } & (SingleChoice<T> | MultipleChoice<T>)
 
 const VARIANTS = {
-  chips: { group: 'grid grid-cols-2', option: 'h-12 justify-center gap-2' },
+  // From lg the chips share one row, whatever their number.
+  chips: {
+    group: 'grid grid-cols-2',
+    option: 'h-12 justify-center gap-2',
+  },
   list: { group: 'flex flex-col', option: 'min-h-14 gap-3 px-4 py-2' },
   tiles: { group: 'grid grid-cols-3', option: 'h-18 flex-col justify-center gap-1.5' },
 }
@@ -98,11 +103,12 @@ export function ChoiceChips<T extends string>(props: ChoiceChipsProps<T>) {
           ))}
         </RadioGroup>
       )}
-      {error ? (
-        <p id={errorId} className="text-destructive mt-2 text-xs text-pretty">
+      {/* The gap sits inside, so the message grows in from nothing and what is under it glides. */}
+      <Collapse show={Boolean(error)}>
+        <p id={errorId} className="text-destructive pt-2 text-xs text-pretty">
           {error}
         </p>
-      ) : null}
+      </Collapse>
     </fieldset>
   )
 }

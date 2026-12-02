@@ -62,7 +62,7 @@ export function TextField({
         onBlur={onBlur}
         onChange={(e) => onChange(e.target.value)}
       />
-      {hasError && errorMessage ? <ErrorText>{errorMessage}</ErrorText> : null}
+      <ErrorText>{hasError ? errorMessage : null}</ErrorText>
     </FormField>
   )
 }

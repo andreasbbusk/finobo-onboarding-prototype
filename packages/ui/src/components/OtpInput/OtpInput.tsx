@@ -49,6 +49,8 @@ export interface OtpInputProps {
   pending?: boolean
   pendingLabel?: string
   autoFocus?: boolean
+  /** From lg the label sits left and the boxes fill the width, as in a form, instead of a centred row of squares. */
+  fill?: boolean
 }
 
 // A clear the field reported keeps the caret, so Backspace does not close the iPhone keyboard.
@@ -103,15 +105,16 @@ interface OtpBoxProps {
   autoFocus: boolean
   isAccepted: boolean
   isChecking: boolean
+  fill: boolean
   inputRef: (box: HTMLInputElement | null) => void
 }
 
-function OtpBox({ index, label, autoFocus, isAccepted, isChecking, inputRef }: OtpBoxProps) {
+function OtpBox({ index, label, autoFocus, isAccepted, isChecking, fill, inputRef }: OtpBoxProps) {
   // One label would give every box the same name, so later boxes repeat it with their position.
   const accessibleName = index === 0 ? undefined : `${label} ${index + 1}`
 
   return (
-    <span className={boxFrameClassName}>
+    <span className={cn(boxFrameClassName, fill && 'lg:max-w-none')}>
       <OTPField.Input
         ref={inputRef}
         autoFocus={autoFocus}
@@ -120,6 +123,7 @@ function OtpBox({ index, label, autoFocus, isAccepted, isChecking, inputRef }: O
           boxClassName,
           isAccepted && acceptedBoxClassName,
           isChecking && checkingBoxClassName,
+          fill && 'lg:aspect-auto lg:h-14 lg:rounded-2xl',
         )}
         style={{
           transitionDuration: isAccepted ? `${SUCCESS_FADE_MS}ms` : undefined,
@@ -141,6 +145,7 @@ export function OtpInput({
   pending,
   pendingLabel,
   autoFocus,
+  fill = false,
 }: OtpInputProps) {
   const checking = useDelayed(pending === true, PENDING_DELAY_MS)
   const boxes = useRef<(HTMLInputElement | null)[]>([])
@@ -150,7 +155,7 @@ export function OtpInput({
 
   return (
     <FormField invalid={verdict?.kind === 'rejected'} disabled={disabled}>
-      <Label className="text-center">{label}</Label>
+      <Label className={cn('text-center', fill && 'lg:text-left')}>{label}</Label>
       <OTPField.Root
         ref={groupRef}
         length={length}
@@ -170,15 +175,16 @@ export function OtpInput({
             autoFocus={autoFocus === true && index === 0}
             isAccepted={verdict?.kind === 'accepted'}
             isChecking={checking}
+            fill={fill}
             inputRef={(box) => {
               boxes.current[index] = box
             }}
           />
         ))}
       </OTPField.Root>
-      {verdict?.kind === 'rejected' ? (
-        <ErrorText className="text-center">{verdict.message}</ErrorText>
-      ) : null}
+      <ErrorText className={cn('text-center', fill && 'lg:text-left')}>
+        {verdict?.kind === 'rejected' ? verdict.message : null}
+      </ErrorText>
       <span role="status" className="sr-only">
         {checking ? pendingLabel : ''}
       </span>

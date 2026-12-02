@@ -122,11 +122,9 @@ export function NumberInput({
         />
         <span className="text-small text-muted-foreground shrink-0 font-medium">{unit}</span>
       </NumberField.Group>
-      {error ? (
-        <ErrorText id={errorId} role={rangeText ? 'alert' : undefined} className="mt-2 text-pretty">
-          {error}
-        </ErrorText>
-      ) : null}
+      <ErrorText id={errorId} role={rangeText ? 'alert' : undefined} className="mt-2 text-pretty">
+        {error}
+      </ErrorText>
     </NumberField.Root>
   )
 }
