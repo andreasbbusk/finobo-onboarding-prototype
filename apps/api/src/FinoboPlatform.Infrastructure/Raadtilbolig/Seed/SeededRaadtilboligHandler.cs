@@ -20,6 +20,9 @@ internal sealed class SeededRaadtilboligHandler : HttpMessageHandler
 
     private const string HousingPrefix = "/" + RaadtilboligOptions.HousingPath + "/";
 
+    // An autocomplete shows a handful of rows, and a short query matches most of the seeded homes.
+    private const int MaxSuggestions = 10;
+
     private static readonly Lazy<JsonObject[]> Homes = new(Load);
 
     /// <inheritdoc/>
@@ -40,13 +43,13 @@ internal sealed class SeededRaadtilboligHandler : HttpMessageHandler
         return Task.FromResult(response);
     }
 
-    /// <summary>A row per home whose address contains the typed text; none is the provider's 404.</summary>
+    /// <summary>A row per home whose address contains the typed text, at most ten; none is the provider's 404.</summary>
     private static HttpResponseMessage Autocomplete(string query)
     {
         var typed = Normalised(query);
         var rows = new JsonArray();
 
-        foreach (var home in Homes.Value.Where(home => Normalised(Text(home, "address")).Contains(typed, StringComparison.Ordinal)))
+        foreach (var home in Homes.Value.Where(home => Normalised(Text(home, "address")).Contains(typed, StringComparison.Ordinal)).Take(MaxSuggestions))
         {
             rows.Add(new JsonObject
             {

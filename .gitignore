@@ -196,3 +196,6 @@ supabase/snippets/
 
 # Paraglide 3 writes its compile cache here and, unlike 2, no .gitignore beside it.
 packages/i18n/project.inlang/cache/
+
+# Overpass cache for scripts/generate-seeded-homes.mjs
+scripts/.cache/

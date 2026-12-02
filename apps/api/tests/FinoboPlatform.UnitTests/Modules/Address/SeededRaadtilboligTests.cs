@@ -50,6 +50,15 @@ public sealed class SeededRaadtilboligTests : IDisposable
     }
 
     [Fact]
+    public async Task A_broad_search_stops_at_ten_suggestions()
+    {
+        var result = await Provider().SearchAsync("vej", Cancellation);
+
+        Assert.True(result.IsComplete);
+        Assert.Equal(10, result.Value!.Count);
+    }
+
+    [Fact]
     public async Task A_slug_the_seed_lacks_is_a_miss()
     {
         var result = await Provider().FindPropertyAsync("findesikkevej-1-8000-aarhus-c", Cancellation);
