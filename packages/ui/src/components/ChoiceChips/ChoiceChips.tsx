@@ -41,9 +41,11 @@ const VARIANTS = {
 
 const optionClass = (variant: keyof typeof VARIANTS, invalid: boolean) =>
   cn(
-    'group text-small text-foreground border-input hover:bg-secondary/8 data-checked:border-secondary data-checked:bg-secondary data-checked:text-secondary-foreground has-focus-visible:ring-ring flex cursor-pointer items-center rounded-2xl border font-medium select-none text-pretty transition-[color,background-color,border-color,scale] duration-150 ease-out press data-checked:font-semibold has-focus-visible:ring-2 has-focus-visible:ring-offset-2 data-disabled:cursor-not-allowed data-disabled:opacity-50 data-disabled:hover:bg-transparent [&>svg]:shrink-0 [&>svg]:text-sage data-checked:[&>svg]:text-secondary-foreground',
+    'group text-small text-foreground border-input hover:bg-secondary/8 data-checked:border-secondary data-checked:bg-secondary data-checked:text-secondary-foreground flex cursor-pointer items-center rounded-2xl border font-medium select-none text-pretty transition-[color,background-color,border-color,scale] duration-150 ease-out press data-checked:font-semibold has-focus-visible:ring-2 has-focus-visible:ring-offset-2 data-disabled:cursor-not-allowed data-disabled:opacity-50 data-disabled:hover:bg-transparent [&>svg]:shrink-0 [&>svg]:text-sage data-checked:[&>svg]:text-secondary-foreground',
     VARIANTS[variant].option,
-    invalid && 'border-destructive',
+    invalid
+      ? 'border-destructive has-focus-visible:ring-destructive'
+      : 'has-focus-visible:ring-ring',
   )
 
 export function ChoiceChips<T extends string>(props: ChoiceChipsProps<T>) {

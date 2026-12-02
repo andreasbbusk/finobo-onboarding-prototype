@@ -1,6 +1,7 @@
 import { NumberField } from '@base-ui/react/number-field'
 import { useEffect, useEffectEvent, useId, useRef, useState } from 'react'
 
+import { cn } from '../../utils/cn'
 import { ErrorText } from '../FormField/FormField'
 import { groupOnChange, groupOnPaste } from '../../utils/number-grouping'
 
@@ -104,7 +105,13 @@ export function NumberInput({
     >
       <NumberField.Group
         onClick={() => inputRef.current?.focus()}
-        className="border-input bg-card has-[input:focus-visible]:ring-ring has-[input[aria-invalid=true]]:border-destructive flex h-12 cursor-text items-center gap-2 rounded-2xl border px-3.5 has-[input:focus-visible]:ring-2 has-[input:focus-visible]:ring-offset-2"
+        // The ring takes the error's colour, so a focused field with an error is one outline, not two.
+        className={cn(
+          'border-input bg-card has-[input[aria-invalid=true]]:border-destructive flex h-12 cursor-text items-center gap-2 rounded-2xl border px-3.5 has-[input:focus-visible]:ring-2 has-[input:focus-visible]:ring-offset-2',
+          error
+            ? 'has-[input:focus-visible]:ring-destructive'
+            : 'has-[input:focus-visible]:ring-ring',
+        )}
       >
         <NumberField.Input
           ref={inputRef}

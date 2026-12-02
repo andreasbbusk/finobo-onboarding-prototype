@@ -3,6 +3,7 @@ import { Minus, Plus } from 'lucide-react'
 import { useId, useState } from 'react'
 
 import { cn } from '../../utils/cn'
+import { Collapse } from '../Collapse/Collapse'
 import { IconButton } from '../IconButton/IconButton'
 import { groupOnChange, groupOnPaste, textAfterPaste } from '../../utils/number-grouping'
 
@@ -33,6 +34,8 @@ export interface NumberStepperProps {
   increaseLabel: string
   /** Number formatting, Danish by default. */
   locale?: string
+  /** Says what to enter. Marks the field and is read with it. */
+  error?: string
   /** Locks the field and both buttons, and drops the underline that invites typing. */
   disabled?: boolean
   /** Null when the field is cleared, so a form never keeps an amount the field no longer shows. */
@@ -51,10 +54,12 @@ export function NumberStepper({
   decreaseLabel,
   increaseLabel,
   locale = 'da',
+  error,
   disabled = false,
   onChange,
 }: NumberStepperProps) {
   const labelId = useId()
+  const errorId = useId()
   const unitId = useId()
   const descriptionId = useId()
   const clamp = (next: number) => Math.min(max, Math.max(min, next))
@@ -83,7 +88,12 @@ export function NumberStepper({
         locale={locale}
         allowOutOfRange
         disabled={disabled}
-        className="border-input mt-3 has-[input:focus-visible]:ring-ring flex h-12 items-center justify-between gap-2 rounded-2xl border px-1.5 has-[input:focus-visible]:ring-2 has-[input:focus-visible]:ring-offset-2"
+        className={cn(
+          'border-input mt-3 flex h-12 items-center justify-between gap-2 rounded-2xl border px-1.5 has-[input:focus-visible]:ring-2 has-[input:focus-visible]:ring-offset-2',
+          error
+            ? 'border-destructive has-[input:focus-visible]:ring-destructive'
+            : 'has-[input:focus-visible]:ring-ring',
+        )}
         onValueChange={(next, details) => {
           if (next === null) {
             if (details.reason === 'input-clear') onChange(null)
@@ -139,7 +149,11 @@ export function NumberStepper({
             </span>
             <NumberField.Input
               aria-labelledby={`${labelId} ${unitId}`}
-              aria-describedby={description ? descriptionId : undefined}
+              aria-describedby={
+                [description && descriptionId, error && errorId].filter(Boolean).join(' ') ||
+                undefined
+              }
+              aria-invalid={error ? true : undefined}
               inputMode="numeric"
               size={1}
               // Nothing longer than the formatted max can be valid, and it would overflow the field.
@@ -175,6 +189,11 @@ export function NumberStepper({
           <Plus size={18} strokeWidth={2} aria-hidden />
         </IconButton>
       </NumberField.Root>
+      <Collapse show={Boolean(error)}>
+        <p id={errorId} className="text-destructive pt-2 text-xs text-pretty">
+          {error}
+        </p>
+      </Collapse>
     </fieldset>
   )
 }
