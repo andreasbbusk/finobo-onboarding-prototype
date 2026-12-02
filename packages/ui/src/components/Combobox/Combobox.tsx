@@ -1,5 +1,5 @@
 import { X } from 'lucide-react'
-import { AnimatePresence, motion } from 'motion/react'
+import { AnimatePresence, motion, type Transition, type Variants } from 'motion/react'
 import {
   type KeyboardEvent,
   type MouseEvent as ReactMouseEvent,
@@ -9,8 +9,18 @@ import {
   useState,
 } from 'react'
 import { Input, type InputProps } from '../Input/Input'
-import { expand, settle, softExit } from '../../utils/motion'
+import { easeOutStrong, settle, softExit } from '../../utils/motion'
 import { PENDING_DELAY_MS, useDelayed } from '../../utils/use-delayed'
+
+const quick: Transition = { duration: 0.15, ease: easeOutStrong }
+
+// Opens in place, as the keyboard rises on a phone: a height animation then would relayout every
+// frame alongside it. Closing folds the height away, so what sits under the list follows it up.
+const listMotion: Variants = {
+  hidden: { opacity: 0, y: -4 },
+  visible: { opacity: 1, y: 0, transition: quick },
+  exit: { opacity: 0, height: 0, transition: softExit },
+}
 
 type ForwardedInputProps = Pick<
   InputProps,
@@ -156,9 +166,9 @@ export function Combobox<T>({
                 inputRef.current?.focus()
               }}
               className="absolute top-1/2 right-0.5 flex size-11 -translate-y-1/2 cursor-pointer items-center justify-center rounded-pill text-muted-foreground transition-colors duration-150 hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-              initial={{ opacity: 0, scale: 0.25, filter: 'blur(4px)' }}
-              animate={{ opacity: 1, scale: 1, filter: 'blur(0px)', transition: settle }}
-              exit={{ opacity: 0, scale: 0.25, filter: 'blur(4px)', transition: softExit }}
+              initial={{ opacity: 0, scale: 0.8 }}
+              animate={{ opacity: 1, scale: 1, transition: quick }}
+              exit={{ opacity: 0, scale: 0.8, transition: softExit }}
             >
               <X size={16} strokeWidth={1.5} aria-hidden />
             </motion.button>
@@ -174,7 +184,7 @@ export function Combobox<T>({
             initial="hidden"
             animate="visible"
             exit="exit"
-            variants={expand}
+            variants={listMotion}
           >
             <div className="pt-3.5">
               <div className="overflow-hidden rounded-2xl border border-input bg-card shadow-card">

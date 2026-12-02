@@ -1,17 +1,9 @@
-import { AnimatePresence, motion, type Transition } from 'motion/react'
+import { AnimatePresence, motion } from 'motion/react'
 import type * as React from 'react'
 import { cn } from '../../utils/cn'
 import { softExit } from '../../utils/motion'
 
-const spring: Transition = { type: 'spring', duration: 0.25, bounce: 0 }
-
 type SegmentState = 'done' | 'current' | 'upcoming'
-
-const segmentClass: Record<SegmentState, string> = {
-  done: 'bg-success',
-  current: 'bg-ink',
-  upcoming: 'bg-ink/12',
-}
 
 function segmentState(step: number, current: number): SegmentState {
   if (step < current) return 'done'
@@ -46,16 +38,20 @@ function StepProgress({ className, current, total, label, ...props }: StepProgre
           const step = index + 1
           const state = segmentState(step, current)
           return (
-            <motion.span
+            <span
               key={step}
-              layout="size"
-              transition={spring}
               data-state={state}
-              className={cn(
-                'h-1 flex-1 rounded-xs transition-colors duration-150 motion-reduce:transition-none',
-                segmentClass[state],
-              )}
-            />
+              className="bg-ink/12 relative h-1 flex-1 overflow-hidden rounded-xs"
+            >
+              {/* An upcoming segment's fill is scaled to nothing, so reaching it fills it from the left. */}
+              <span
+                className={cn(
+                  'absolute inset-0 origin-left scale-x-0 transition-[scale,background-color] duration-250 ease-out-strong motion-reduce:transition-none',
+                  state !== 'upcoming' && 'scale-x-100',
+                  state === 'done' ? 'bg-success' : 'bg-ink',
+                )}
+              />
+            </span>
           )
         })}
       </div>

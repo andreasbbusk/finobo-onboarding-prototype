@@ -48,6 +48,16 @@
   }
 }
 
+/* A pressable shrinks while pressed, so a tap on a phone shows it landed. The element's own
+   transition must list `scale` for the press to ease. */
+@utility press {
+  @media (prefers-reduced-motion: no-preference) {
+    &:active:not(:disabled, [data-disabled]) {
+      scale: 0.97;
+    }
+  }
+}
+
 /* Controls on a phone. Quick repeated taps, such as on a stepper, do not zoom the page (scrolling
    and pinch-zoom still work), and a long press does not select a button's label. Each element needs
    it: touch-action does not inherit. */

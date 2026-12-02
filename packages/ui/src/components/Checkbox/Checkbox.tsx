@@ -29,7 +29,7 @@ function Checkbox({ className, ...props }: StringClassName<CheckboxPrimitive.Roo
             pathLength={1}
             strokeDasharray={1}
             strokeDashoffset={1}
-            className="in-data-checked:transition-[stroke-dashoffset] in-data-checked:delay-75 in-data-checked:duration-250 in-data-checked:ease-[cubic-bezier(0.23,1,0.32,1)] in-data-checked:[stroke-dashoffset:0] in-data-indeterminate:[stroke-dashoffset:0] motion-reduce:transition-none"
+            className="in-data-checked:transition-[stroke-dashoffset] in-data-checked:delay-75 in-data-checked:duration-250 in-data-checked:ease-out-strong in-data-checked:[stroke-dashoffset:0] in-data-indeterminate:[stroke-dashoffset:0] motion-reduce:transition-none"
             stroke="currentColor"
             strokeWidth="2"
             strokeLinecap="round"

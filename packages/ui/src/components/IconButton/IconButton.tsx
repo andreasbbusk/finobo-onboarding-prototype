@@ -6,7 +6,8 @@ const iconButtonVariants = cva(
   [
     'inline-flex items-center justify-center rounded-pill cursor-pointer',
     'bg-transparent text-foreground hover:bg-secondary/8 active:bg-secondary/14',
-    'transition-colors duration-150',
+    // The same press as Button's shaped variants, so every pressable answers a tap alike.
+    'transition-[color,background-color,border-color,scale] duration-150 ease-out press',
     'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2',
     'disabled:pointer-events-none disabled:opacity-50',
     'aria-disabled:pointer-events-none aria-disabled:opacity-50',

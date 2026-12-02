@@ -38,7 +38,7 @@ const value = 'text-small text-foreground shrink-0 font-bold tabular-nums'
 const linkTrigger = buttonVariants({ variant: 'link' })
 
 const drawerPopup =
-  'mx-auto flex h-auto max-h-[90dvh] max-w-xl flex-col self-end overflow-hidden rounded-t-2xl p-0 ease-[cubic-bezier(0.32,0.72,0,1)] [transform:translateY(var(--drawer-swipe-movement-y))] motion-safe:data-ending-style:[transform:translateY(100%)] motion-safe:data-starting-style:[transform:translateY(100%)]'
+  'mx-auto flex h-auto max-h-[90dvh] max-w-xl flex-col self-end overflow-hidden rounded-t-2xl p-0 ease-drawer [transform:translateY(var(--drawer-swipe-movement-y))] motion-safe:data-ending-style:[transform:translateY(100%)] motion-safe:data-starting-style:[transform:translateY(100%)]'
 
 type BodyProps = { result: OnboardingResult; hero: ResultHero }
 
@@ -225,7 +225,7 @@ function CalculationDrawer(props: BodyProps) {
               </div>
               <DrawerClose
                 aria-label={m.onboarding_result_calc_close()}
-                className="text-foreground focus-visible:ring-ring -mt-2 -mr-2 flex size-11 shrink-0 cursor-pointer items-center justify-center rounded-full transition-transform duration-150 ease-out focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:outline-none active:scale-[0.97]"
+                className="text-foreground focus-visible:ring-ring -mt-2 -mr-2 flex size-11 shrink-0 cursor-pointer items-center justify-center rounded-full transition-transform duration-150 ease-out focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:outline-none press"
               >
                 <X aria-hidden className="size-4" strokeWidth={2.4} />
               </DrawerClose>

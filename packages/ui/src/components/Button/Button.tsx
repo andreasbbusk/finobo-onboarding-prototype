@@ -68,7 +68,7 @@ const buttonClasses = cva(
       // Press feedback for the shaped buttons; a text link only darkens. The transition lets a quick tap spring back.
       {
         variant: ['primary', 'destructive', 'secondary', 'outline'],
-        className: 'motion-safe:active:scale-[0.96]',
+        className: 'press',
       },
       // A link keeps the touch height on every screen but no side padding, so its text lines up with the content around it.
       // The centred ::after widens the hit area to the touch width under a short label ("Ret") without moving the text.

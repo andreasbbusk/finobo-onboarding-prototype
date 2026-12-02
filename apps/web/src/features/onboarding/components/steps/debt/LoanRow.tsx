@@ -18,7 +18,7 @@ export function LoanRow({ index, loan, onEdit }: LoanRowProps) {
       type="button"
       data-loan-row={loan.id}
       onClick={onEdit}
-      className="bg-card hover:outline-secondary/50 active:outline-secondary focus-visible:ring-ring group flex w-full cursor-pointer items-center gap-3 rounded-2xl px-4 py-3 text-left outline-1 -outline-offset-1 outline-transparent transition-colors duration-150 focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:outline-none"
+      className="bg-card hover:outline-secondary/50 active:outline-secondary focus-visible:ring-ring group flex w-full cursor-pointer items-center gap-3 rounded-2xl px-4 py-3 text-left outline-1 -outline-offset-1 outline-transparent transition-[outline-color,scale] duration-150 ease-out press focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:outline-none"
     >
       <span
         aria-hidden

@@ -80,7 +80,7 @@ type ResponsiveDialogParts<Payload> = {
 // Slides up from the bottom and swipes down to close, full width; the curve is iOS's sheet curve.
 // 90dvh leaves a strip of the page showing above the sheet, so it reads as on top of the page.
 const SHEET =
-  'flex h-auto max-h-[90dvh] w-full max-w-none flex-col self-end overflow-hidden rounded-t-2xl p-0 ease-[cubic-bezier(0.32,0.72,0,1)] [transform:translateY(var(--drawer-swipe-movement-y))] motion-safe:data-ending-style:[transform:translateY(100%)] motion-safe:data-starting-style:[transform:translateY(100%)]'
+  'flex h-auto max-h-[90dvh] w-full max-w-none flex-col self-end overflow-hidden rounded-t-2xl p-0 ease-drawer [transform:translateY(var(--drawer-swipe-movement-y))] motion-safe:data-ending-style:[transform:translateY(100%)] motion-safe:data-starting-style:[transform:translateY(100%)]'
 
 type ResponsiveDialogProps<Payload> = {
   handle: ResponsiveDialogHandle<Payload>

@@ -140,6 +140,11 @@
   /* A surface that travels far (the page sliding aside for the mobile menu). A plain ease-out
      crawls into place over that distance; this one arrives early. */
   --ease-panel: cubic-bezier(0.2, 0, 0, 1);
+  /* Entrances and state changes: moves at once, so the UI answers the tap. Motion keeps its copy
+     as easeOutStrong in @finobo/ui, since it cannot read a CSS variable; change both together. */
+  --ease-out-strong: cubic-bezier(0.23, 1, 0.32, 1);
+  /* A sheet rising from the bottom edge: iOS's drawer curve. */
+  --ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);
 
   /* ── Typography ── */
   --font-heading: var(--font-montserrat), 'Montserrat', sans-serif;
