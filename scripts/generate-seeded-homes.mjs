@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // Regenerates apps/api/src/FinoboPlatform.Infrastructure/Raadtilbolig/Seed/homes.json.
-// The first 5 homes of the current file stay as they are (tests use them); the rest are real Danish addresses
+// Top-up: homes already in the file stay untouched; only missing ones per postcode (count column in AREAS) are added.
 // from OpenStreetMap Overpass (cached in scripts/.cache/overpass/) with invented facts and loans, from a fixed seed.
 // Usage: node scripts/generate-seeded-homes.mjs
 import { mkdir, readFile, writeFile } from 'node:fs/promises'
@@ -14,74 +14,116 @@ const homesPath = join(
 )
 const cacheDir = join(root, 'scripts/.cache/overpass')
 const FIXED = 5
-const PER_POSTCODE = 40
 const SEED = 20260101
 
-// postcode: [city, south, west, north, east, kind]; kind: central | premium | city | holiday
+// postcode: [city, south, west, north, east, kind, homes]; kind: central | premium | city | holiday
 const AREAS = {
-  1360: ['København K', 55.675, 12.565, 55.695, 12.6, 'central'],
-  2000: ['Frederiksberg', 55.665, 12.49, 55.69, 12.54, 'central'],
-  2500: ['Valby', 55.65, 12.46, 55.68, 12.53, 'premium'],
-  2800: ['Kongens Lyngby', 55.75, 12.48, 55.8, 12.54, 'premium'],
-  2900: ['Hellerup', 55.72, 12.52, 55.75, 12.59, 'premium'],
-  8000: ['Aarhus C', 56.14, 10.19, 56.18, 10.23, 'central'],
-  8200: ['Aarhus N', 56.17, 10.15, 56.21, 10.22, 'premium'],
-  8210: ['Aarhus V', 56.12, 10.1, 56.17, 10.18, 'premium'],
-  5000: ['Odense C', 55.38, 10.36, 55.42, 10.42, 'central'],
-  9000: ['Aalborg', 57.02, 9.88, 57.07, 9.96, 'central'],
-  6700: ['Esbjerg', 55.45, 8.4, 55.5, 8.48, 'city'],
-  8900: ['Randers C', 56.44, 10.0, 56.48, 10.07, 'city'],
-  6000: ['Kolding', 55.47, 9.44, 55.52, 9.51, 'city'],
-  8700: ['Horsens', 55.84, 9.82, 55.88, 9.89, 'city'],
-  7100: ['Vejle', 55.68, 9.5, 55.74, 9.59, 'city'],
-  4000: ['Roskilde', 55.62, 12.05, 55.67, 12.11, 'city'],
-  7400: ['Herning', 56.11, 8.94, 56.17, 9.02, 'city'],
-  8600: ['Silkeborg', 56.14, 9.5, 56.2, 9.59, 'city'],
-  4700: ['Næstved', 55.2, 11.73, 55.26, 11.79, 'city'],
-  8800: ['Viborg', 56.42, 9.37, 56.48, 9.44, 'city'],
-  4600: ['Køge', 55.43, 12.16, 55.48, 12.22, 'city'],
-  3400: ['Hillerød', 55.9, 12.28, 55.95, 12.34, 'city'],
-  5700: ['Svendborg', 55.03, 10.58, 55.09, 10.65, 'city'],
-  9990: ['Skagen', 57.7, 10.56, 57.75, 10.62, 'holiday'],
-  3100: ['Hornbæk', 56.07, 12.43, 56.11, 12.49, 'holiday'],
-  6857: ['Blåvand', 55.53, 8.07, 55.58, 8.15, 'holiday'],
-  2100: ['København Ø', 55.69, 12.56, 55.72, 12.6, 'central'],
-  2200: ['København N', 55.69, 12.53, 55.71, 12.57, 'central'],
-  2300: ['København S', 55.63, 12.58, 55.67, 12.66, 'central'],
-  2600: ['Glostrup', 55.65, 12.37, 55.69, 12.42, 'city'],
-  2610: ['Rødovre', 55.67, 12.43, 55.7, 12.47, 'city'],
-  2620: ['Albertslund', 55.64, 12.33, 55.68, 12.38, 'city'],
-  2630: ['Taastrup', 55.63, 12.26, 55.67, 12.32, 'city'],
-  2650: ['Hvidovre', 55.62, 12.44, 55.66, 12.49, 'city'],
-  2730: ['Herlev', 55.71, 12.42, 55.74, 12.46, 'city'],
-  2750: ['Ballerup', 55.72, 12.34, 55.75, 12.4, 'city'],
-  2770: ['Kastrup', 55.62, 12.62, 55.66, 12.68, 'city'],
-  2820: ['Gentofte', 55.73, 12.52, 55.76, 12.56, 'premium'],
-  2840: ['Holte', 55.8, 12.44, 55.84, 12.5, 'premium'],
-  2970: ['Hørsholm', 55.86, 12.46, 55.9, 12.52, 'premium'],
-  3000: ['Helsingør', 56.02, 12.57, 56.06, 12.62, 'city'],
-  3460: ['Birkerød', 55.82, 12.4, 55.86, 12.46, 'premium'],
-  4100: ['Ringsted', 55.43, 11.77, 55.47, 11.83, 'city'],
-  4200: ['Slagelse', 55.39, 11.33, 55.42, 11.38, 'city'],
-  4300: ['Holbæk', 55.7, 11.69, 55.74, 11.75, 'city'],
-  4800: ['Nykøbing F', 54.75, 11.85, 54.79, 11.9, 'city'],
-  5200: ['Odense V', 55.37, 10.3, 55.41, 10.36, 'city'],
-  5230: ['Odense M', 55.35, 10.36, 55.39, 10.43, 'city'],
-  6100: ['Haderslev', 55.23, 9.46, 55.27, 9.51, 'city'],
-  6200: ['Aabenraa', 55.03, 9.4, 55.07, 9.45, 'city'],
-  6400: ['Sønderborg', 54.9, 9.77, 54.94, 9.82, 'city'],
-  7000: ['Fredericia', 55.55, 9.72, 55.59, 9.77, 'city'],
-  7500: ['Holstebro', 56.34, 8.6, 56.38, 8.65, 'city'],
-  7800: ['Skive', 56.55, 9.01, 56.58, 9.06, 'city'],
-  8240: ['Risskov', 56.18, 10.22, 56.22, 10.27, 'premium'],
-  8260: ['Viby J', 56.1, 10.15, 56.14, 10.2, 'city'],
-  8270: ['Højbjerg', 56.07, 10.19, 56.11, 10.24, 'premium'],
-  9200: ['Aalborg SV', 57.0, 9.82, 57.04, 9.89, 'city'],
-  9400: ['Nørresundby', 57.05, 9.9, 57.08, 9.95, 'city'],
-  9800: ['Hjørring', 57.44, 9.97, 57.48, 10.02, 'city'],
-  4583: ['Sjællands Odde', 55.93, 11.3, 56.0, 11.42, 'holiday'],
-  6960: ['Hvide Sande', 56.0, 8.1, 56.03, 8.15, 'holiday'],
-  9480: ['Løkken', 57.35, 9.69, 57.39, 9.74, 'holiday'],
+  1360: ['København K', 55.675, 12.565, 55.695, 12.6, 'central', 40],
+  2000: ['Frederiksberg', 55.665, 12.49, 55.69, 12.54, 'central', 40],
+  2500: ['Valby', 55.65, 12.46, 55.68, 12.53, 'premium', 40],
+  2800: ['Kongens Lyngby', 55.75, 12.48, 55.8, 12.54, 'premium', 40],
+  2900: ['Hellerup', 55.72, 12.52, 55.75, 12.59, 'premium', 40],
+  8000: ['Aarhus C', 56.13, 10.17, 56.19, 10.25, 'central', 120],
+  8200: ['Aarhus N', 56.17, 10.13, 56.22, 10.24, 'premium', 120],
+  8210: ['Aarhus V', 56.1, 10.05, 56.17, 10.18, 'premium', 120],
+  5000: ['Odense C', 55.38, 10.36, 55.42, 10.42, 'central', 40],
+  9000: ['Aalborg', 57.02, 9.88, 57.07, 9.96, 'central', 40],
+  6700: ['Esbjerg', 55.45, 8.4, 55.5, 8.48, 'city', 40],
+  8900: ['Randers C', 56.44, 10.0, 56.48, 10.07, 'city', 40],
+  6000: ['Kolding', 55.47, 9.44, 55.52, 9.51, 'city', 40],
+  8700: ['Horsens', 55.84, 9.82, 55.88, 9.89, 'city', 40],
+  7100: ['Vejle', 55.68, 9.5, 55.74, 9.59, 'city', 40],
+  4000: ['Roskilde', 55.62, 12.05, 55.67, 12.11, 'city', 40],
+  7400: ['Herning', 56.11, 8.94, 56.17, 9.02, 'city', 40],
+  8600: ['Silkeborg', 56.14, 9.5, 56.2, 9.59, 'city', 50],
+  4700: ['Næstved', 55.2, 11.73, 55.26, 11.79, 'city', 40],
+  8800: ['Viborg', 56.42, 9.37, 56.48, 9.44, 'city', 40],
+  4600: ['Køge', 55.43, 12.16, 55.48, 12.22, 'city', 40],
+  3400: ['Hillerød', 55.9, 12.28, 55.95, 12.34, 'city', 40],
+  5700: ['Svendborg', 55.03, 10.58, 55.09, 10.65, 'city', 40],
+  9990: ['Skagen', 57.7, 10.56, 57.75, 10.62, 'holiday', 40],
+  3100: ['Hornbæk', 56.07, 12.43, 56.11, 12.49, 'holiday', 40],
+  6857: ['Blåvand', 55.53, 8.07, 55.58, 8.15, 'holiday', 40],
+  2100: ['København Ø', 55.69, 12.56, 55.72, 12.6, 'central', 40],
+  2200: ['København N', 55.69, 12.53, 55.71, 12.57, 'central', 40],
+  2300: ['København S', 55.63, 12.58, 55.67, 12.66, 'central', 40],
+  2600: ['Glostrup', 55.65, 12.37, 55.69, 12.42, 'city', 40],
+  2610: ['Rødovre', 55.67, 12.43, 55.7, 12.47, 'city', 40],
+  2620: ['Albertslund', 55.64, 12.33, 55.68, 12.38, 'city', 40],
+  2630: ['Taastrup', 55.63, 12.26, 55.67, 12.32, 'city', 40],
+  2650: ['Hvidovre', 55.62, 12.44, 55.66, 12.49, 'city', 40],
+  2730: ['Herlev', 55.71, 12.42, 55.74, 12.46, 'city', 40],
+  2750: ['Ballerup', 55.72, 12.34, 55.75, 12.4, 'city', 40],
+  2770: ['Kastrup', 55.62, 12.62, 55.66, 12.68, 'city', 40],
+  2820: ['Gentofte', 55.73, 12.52, 55.76, 12.56, 'premium', 40],
+  2840: ['Holte', 55.8, 12.44, 55.84, 12.5, 'premium', 40],
+  2970: ['Hørsholm', 55.86, 12.46, 55.9, 12.52, 'premium', 40],
+  3000: ['Helsingør', 56.02, 12.57, 56.06, 12.62, 'city', 40],
+  3460: ['Birkerød', 55.82, 12.4, 55.86, 12.46, 'premium', 40],
+  4100: ['Ringsted', 55.43, 11.77, 55.47, 11.83, 'city', 40],
+  4200: ['Slagelse', 55.39, 11.33, 55.42, 11.38, 'city', 40],
+  4300: ['Holbæk', 55.7, 11.69, 55.74, 11.75, 'city', 40],
+  4800: ['Nykøbing F', 54.75, 11.85, 54.79, 11.9, 'city', 40],
+  5200: ['Odense V', 55.37, 10.3, 55.41, 10.36, 'city', 40],
+  5230: ['Odense M', 55.35, 10.36, 55.39, 10.43, 'city', 40],
+  6100: ['Haderslev', 55.23, 9.46, 55.27, 9.51, 'city', 40],
+  6200: ['Aabenraa', 55.03, 9.4, 55.07, 9.45, 'city', 40],
+  6400: ['Sønderborg', 54.9, 9.77, 54.94, 9.82, 'city', 40],
+  7000: ['Fredericia', 55.55, 9.72, 55.59, 9.77, 'city', 40],
+  7500: ['Holstebro', 56.34, 8.6, 56.38, 8.65, 'city', 40],
+  7800: ['Skive', 56.55, 9.01, 56.58, 9.06, 'city', 40],
+  8240: ['Risskov', 56.18, 10.2, 56.23, 10.28, 'premium', 120],
+  8260: ['Viby J', 56.08, 10.12, 56.14, 10.2, 'city', 120],
+  8270: ['Højbjerg', 56.05, 10.17, 56.12, 10.25, 'premium', 120],
+  9200: ['Aalborg SV', 57.0, 9.82, 57.04, 9.89, 'city', 40],
+  9400: ['Nørresundby', 57.05, 9.9, 57.08, 9.95, 'city', 40],
+  9800: ['Hjørring', 57.44, 9.97, 57.48, 10.02, 'city', 40],
+  4583: ['Sjællands Odde', 55.93, 11.3, 56.0, 11.42, 'holiday', 40],
+  6960: ['Hvide Sande', 56.0, 8.1, 56.03, 8.15, 'holiday', 40],
+  9480: ['Løkken', 57.35, 9.69, 57.39, 9.74, 'holiday', 40],
+  8220: ['Brabrand', 56.13, 10.08, 56.17, 10.15, 'city', 120],
+  8230: ['Åbyhøj', 56.13, 10.12, 56.17, 10.18, 'city', 120],
+  8250: ['Egå', 56.2, 10.23, 56.24, 10.29, 'city', 50],
+  8310: ['Tranbjerg J', 56.07, 10.09, 56.11, 10.15, 'city', 50],
+  8320: ['Mårslet', 56.04, 10.14, 56.08, 10.2, 'city', 50],
+  8330: ['Beder', 56.03, 10.19, 56.07, 10.25, 'city', 50],
+  8340: ['Malling', 55.99, 10.14, 56.04, 10.22, 'city', 50],
+  8355: ['Solbjerg', 56.02, 10.03, 56.07, 10.1, 'city', 50],
+  8361: ['Hasselager', 56.04, 10.05, 56.09, 10.12, 'city', 50],
+  8362: ['Hørning', 56.05, 9.95, 56.09, 10.01, 'city', 50],
+  8370: ['Hadsten', 56.31, 10.03, 56.35, 10.09, 'city', 50],
+  8380: ['Trige', 56.24, 10.09, 56.29, 10.16, 'city', 50],
+  8381: ['Tilst', 56.18, 10.08, 56.23, 10.14, 'city', 50],
+  8382: ['Hinnerup', 56.26, 10.03, 56.31, 10.09, 'city', 50],
+  8462: ['Harlev J', 56.11, 9.93, 56.18, 10.05, 'city', 50],
+  8464: ['Galten', 56.13, 9.88, 56.18, 9.96, 'city', 50],
+  8471: ['Sabro', 56.2, 9.98, 56.25, 10.06, 'city', 50],
+  8520: ['Lystrup', 56.22, 10.2, 56.27, 10.26, 'city', 50],
+  8530: ['Hjortshøj', 56.24, 10.23, 56.29, 10.29, 'city', 50],
+  8541: ['Skødstrup', 56.25, 10.27, 56.3, 10.34, 'city', 50],
+  8660: ['Skanderborg', 56.02, 9.89, 56.07, 9.96, 'city', 50],
+  8300: ['Odder', 55.95, 10.12, 56, 10.19, 'city', 50],
+  8680: ['Ry', 56.07, 9.74, 56.12, 9.81, 'city', 50],
+  8450: ['Hammel', 56.24, 9.84, 56.29, 9.91, 'city', 50],
+  8400: ['Ebeltoft', 56.17, 10.62, 56.23, 10.7, 'city', 40],
+  8410: ['Rønde', 56.27, 10.43, 56.32, 10.5, 'city', 40],
+  8500: ['Grenaa', 56.38, 10.85, 56.43, 10.93, 'city', 40],
+  8920: ['Randers NV', 56.45, 9.95, 56.5, 10.03, 'city', 40],
+  8930: ['Randers NØ', 56.46, 10.03, 56.52, 10.15, 'city', 40],
+  8960: ['Randers SØ', 56.38, 10.03, 56.45, 10.15, 'city', 40],
+  8850: ['Bjerringbro', 56.36, 9.63, 56.41, 9.7, 'city', 40],
+  7430: ['Ikast', 56.12, 9.12, 56.17, 9.19, 'city', 40],
+  7330: ['Brande', 55.92, 9.09, 55.97, 9.16, 'city', 40],
+  8722: ['Hedensted', 55.75, 9.67, 55.8, 9.74, 'city', 40],
+  8740: ['Brædstrup', 55.95, 9.59, 56, 9.66, 'city', 40],
+  7300: ['Jelling', 55.74, 9.39, 55.78, 9.46, 'city', 40],
+  6600: ['Vejen', 55.46, 9.12, 55.51, 9.19, 'city', 40],
+  6800: ['Varde', 55.6, 8.45, 55.65, 8.52, 'city', 40],
+  7600: ['Struer', 56.47, 8.56, 56.52, 8.63, 'city', 40],
+  7700: ['Thisted', 56.93, 8.66, 56.98, 8.73, 'city', 40],
+  9500: ['Hobro', 56.62, 9.76, 56.67, 9.83, 'city', 40],
+  9700: ['Brønderslev', 57.25, 9.91, 57.3, 9.98, 'city', 40],
+  9900: ['Frederikshavn', 57.42, 10.5, 57.47, 10.58, 'city', 40],
 }
 
 // The fixed homes' streets must stay unique substrings for the address search tests.
@@ -146,14 +188,15 @@ const slugify = (text) =>
     .replace(/[^a-z0-9]+/g, '-')
     .replace(/^-|-$/g, '')
 
-function pickAddresses(tags, rand) {
+function pickAddresses(tags, rand, count, taken) {
   const seen = new Set()
   const all = tags
     .filter(
       (t) =>
         /^[1-9]\d{0,2}[A-Z]?$/.test(t['addr:housenumber']) &&
         /^[\p{L}][\p{L} .'-]*$/u.test(t['addr:street']) &&
-        !FIXED_STREETS.test(t['addr:street']),
+        !FIXED_STREETS.test(t['addr:street']) &&
+        !taken.has(`${t['addr:street']} ${t['addr:housenumber']}`),
     )
     .map((t) => ({ street: t['addr:street'], no: t['addr:housenumber'], city: t['addr:city'] }))
     .filter((a) => !seen.has(`${a.street} ${a.no}`) && seen.add(`${a.street} ${a.no}`))
@@ -165,7 +208,7 @@ function pickAddresses(tags, rand) {
   }
   const streets = new Set()
   const firsts = all.filter((a) => !streets.has(a.street) && streets.add(a.street))
-  return [...firsts, ...all.filter((a) => !firsts.includes(a))].slice(0, PER_POSTCODE)
+  return [...firsts, ...all.filter((a) => !firsts.includes(a))].slice(0, count)
 }
 
 const weighted = (rand, entries) => {
@@ -206,7 +249,7 @@ const TYPE_WEIGHTS = {
     ['house', 8],
     ['owner_apartment', 62],
     ['terraced_house', 6],
-    ['housing_cooperative', 12],
+    ['housing_cooperative', 40],
     ['public_housing', 4],
     ['building', 4],
     ['building_on_leased_plot', 2],
@@ -435,8 +478,8 @@ function makeHome(rand, a, postcode, [city, , , , , kind], n, stats) {
 }
 
 async function main() {
-  const existing = JSON.parse(await readFile(homesPath, 'utf8')).slice(0, FIXED)
-  const homes = [...existing]
+  // Top-up, not rebuild: every home already in homes.json stays as it is; only the missing ones per postcode are added.
+  const homes = JSON.parse(await readFile(homesPath, 'utf8'))
   const stats = {
     postcode: {},
     type: {},
@@ -444,14 +487,20 @@ async function main() {
     bankMatch: { listed: 0, unlisted: 0 },
     loan: Object.fromEntries(LOAN_PATTERNS.map(([p]) => [p, 0])),
   }
-  const rand = mulberry32(SEED)
-  let n = 1
+  let n = Math.max(...homes.map((h) => h.property_id), 200000000) + 1
   for (const [code, area] of Object.entries(AREAS)) {
-    const tags = await overpass(code, area)
-    const picks = pickAddresses(tags, mulberry32(SEED ^ Number(code)))
-    if (picks.length < PER_POSTCODE) console.error(`${code}: only ${picks.length} usable addresses`)
-    stats.postcode[code] = picks.length
-    for (const a of picks) homes.push(makeHome(rand, a, code, area, n++, stats))
+    const mine = homes.slice(FIXED).filter((h) => h.postal_code === code)
+    const taken = new Set(homes.map((h) => `${h.address.split(',')[0]}`))
+    const need = area[6] - mine.length
+    if (need > 0) {
+      const tags = await overpass(code, area)
+      const picks = pickAddresses(tags, mulberry32(SEED ^ Number(code)), need, taken)
+      if (picks.length < need)
+        console.error(`${code}: only ${mine.length + picks.length} of ${area[6]} usable addresses`)
+      const rand = mulberry32(SEED ^ Number(code) ^ 0x5bd1e995)
+      for (const a of picks) homes.push(makeHome(rand, a, code, area, n++, stats))
+    }
+    stats.postcode[code] = homes.slice(FIXED).filter((h) => h.postal_code === code).length
   }
   for (const h of homes.slice(FIXED))
     stats.type[h.property_type ?? '(none)'] = (stats.type[h.property_type ?? '(none)'] ?? 0) + 1
