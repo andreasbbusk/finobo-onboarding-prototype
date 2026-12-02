@@ -131,7 +131,7 @@ export function NumberInput({
         />
         <span className="text-small text-muted-foreground shrink-0 font-medium">{unit}</span>
       </NumberField.Group>
-      <ErrorText id={errorId} role={rangeText ? 'alert' : undefined} className="text-pretty pt-1">
+      <ErrorText id={errorId} role={rangeText ? 'alert' : undefined} className="text-pretty">
         {error}
       </ErrorText>
     </NumberField.Root>

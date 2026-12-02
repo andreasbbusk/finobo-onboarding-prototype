@@ -107,7 +107,7 @@ export function ChoiceChips<T extends string>(props: ChoiceChipsProps<T>) {
       )}
       {/* The gap sits inside, so the message grows in from nothing and what is under it glides. */}
       <Collapse show={Boolean(error)}>
-        <p id={errorId} className="text-destructive pt-3 text-xs text-pretty">
+        <p id={errorId} className="text-destructive pt-2.5 text-xs text-pretty">
           {error}
         </p>
       </Collapse>
