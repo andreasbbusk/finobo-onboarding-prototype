@@ -1,0 +1,15 @@
+{
+  "detector": {
+    "ignoreRules": [],
+    "ignoreFiles": [],
+    "ignoreValues": [
+      {
+        "rule": "overused-font",
+        "value": "montserrat",
+        "files": ["apps/storybook/src/fonts/brand-fonts.css"],
+        "createdAt": "2026-12-02T07:47:36.081Z",
+        "reason": "Montserrat is Finobo's brand font from packages/brand; sync-brand generates this file. Not user confirmed."
+      }
+    ]
+  }
+}

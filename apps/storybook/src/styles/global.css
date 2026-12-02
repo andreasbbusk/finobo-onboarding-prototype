@@ -1,0 +1,14 @@
+/* Self-hosted brand fonts (synced from @finobo/brand) must be the first @import */
+@import '../fonts/brand-fonts.css';
+
+@import 'tailwindcss';
+@import '@finobo/tokens/css';
+@import '@finobo/ui/css';
+
+@source "../../src/**/*.{ts,tsx}";
+
+@layer base {
+  html {
+    @apply antialiased;
+  }
+}
