@@ -19,6 +19,11 @@ const line = {
   hidden: { opacity: 0, y: 8 },
   visible: { opacity: 1, y: 0, transition: { duration: 0.45, ease: easeOutStrong } },
 } as const
+// The ask answers the figure, so it follows the count quickly rather than at the lines' pace.
+const ask = {
+  hidden: line.hidden,
+  visible: { ...line.visible, transition: { duration: 0.25, ease: easeOutStrong } },
+} as const
 
 const headline =
   'font-heading text-h3 text-foreground lg:text-h2 text-balance font-semibold leading-8 tracking-tight lg:leading-10'
@@ -27,7 +32,8 @@ export function ResultHero({ hero, onBook }: { hero: Hero; onBook: () => void })
   const locale = getLocale()
   const reducedMotion = useReducedMotion()
   const [counted, setCounted] = useState(false)
-  // The ask waits for the count, so the number lands first. Nothing counts without a figure or with reduced motion.
+  // The ask waits for the count, so the number lands first: the figure is the page's peak, and the
+  // ask its consequence. Nothing counts without a figure or with reduced motion.
   const showCta = counted || reducedMotion || hero.kind !== 'figure'
   const heading = useRef<HTMLHeadingElement>(null)
   const booked = useOnboardingStore((state) => state.booking)
@@ -92,7 +98,7 @@ export function ResultHero({ hero, onBook }: { hero: Hero; onBook: () => void })
         )}
         {/* Space is kept while hidden, so the page does not jump when the button appears. */}
         <motion.div
-          variants={line}
+          variants={ask}
           initial="hidden"
           animate={showCta ? 'visible' : 'hidden'}
           inert={!showCta}
@@ -187,7 +193,7 @@ function CountUp({ amount, onCounted }: { amount: number; onCounted: (counted: b
     if (!node || reducedMotion) return
     const format = new Intl.NumberFormat(locale)
     const count = animate(0, amount, {
-      duration: 1,
+      duration: 0.7,
       delay: 0.15,
       ease: easeOutStrong,
       onUpdate: (value) => (node.textContent = format.format(Math.round(value))),
@@ -204,9 +210,13 @@ function CountUp({ amount, onCounted }: { amount: number; onCounted: (counted: b
       style={{ fontSize: amountFontSize(formatted) }}
       className="font-heading text-foreground flex min-w-0 items-baseline gap-2 tabular-nums font-extrabold leading-[1.1] tracking-tight"
     >
-      {/* Starts at 0 when it counts, so the full amount never flashes before the count begins. */}
-      <span ref={number} aria-hidden>
-        {new Intl.NumberFormat(locale).format(reducedMotion ? amount : 0)}
+      {/* The final amount, invisible, holds the width, so "kr." stays put while the digits count up. */}
+      <span aria-hidden className="inline-grid">
+        <span className="invisible col-start-1 row-start-1">{formatted}</span>
+        {/* Starts at 0 when it counts, so the full amount never flashes before the count begins. */}
+        <span ref={number} className="col-start-1 row-start-1 text-right">
+          {new Intl.NumberFormat(locale).format(reducedMotion ? amount : 0)}
+        </span>
       </span>
       {/* em, so "kr." keeps its proportion to the amount at every size. */}
       <span aria-hidden className="text-[0.4em] font-bold">
