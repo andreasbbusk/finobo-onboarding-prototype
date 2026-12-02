@@ -1,4 +1,4 @@
-import { Button, ErrorText, NumberStepper } from '@finobo/ui'
+import { Button, Collapse, ErrorText, NumberStepper } from '@finobo/ui'
 import { useQuery } from '@tanstack/react-query'
 import { Check } from 'lucide-react'
 import { useState } from 'react'
@@ -56,7 +56,7 @@ export function ExpensesStep() {
 
   return (
     <div className="flex flex-1 flex-col gap-6">
-      <section className="bg-card flex flex-col gap-4 rounded-2xl p-4">
+      <section className="bg-card flex flex-col gap-4 rounded-2xl p-4 lg:p-6">
         <h2 className="text-h5 text-foreground font-bold">{m.onboarding_expenses_title()}</h2>
         <NumberStepper
           label={m.onboarding_expenses_label()}
@@ -71,7 +71,7 @@ export function ExpensesStep() {
           disabled={pending}
           onChange={setEdited}
         />
-        {edited !== undefined ? null : value === null ? (
+        {edited === undefined && value === null ? (
           estimate.isError ? (
             <ErrorText role="alert">{onboardingErrorMessage(estimate.error)}</ErrorText>
           ) : pending ? (
@@ -79,13 +79,15 @@ export function ExpensesStep() {
               {m.onboarding_expenses_loading()}
             </p>
           ) : null
-        ) : (
-          // Only an unedited figure is ours to vouch for, and only once there is one.
-          <p className="text-caption text-sage flex items-center gap-1.5 font-medium">
+        ) : null}
+        {/* Only an unedited figure is ours to vouch for, and only once there is one.
+            -mt-4 cancels the card's gap while shut, pt-4 sets it once open, so the card folds without a jump. */}
+        <Collapse show={edited === undefined && value !== null} className="-mt-4">
+          <p className="text-caption text-sage flex items-center gap-1.5 pt-4 font-medium">
             <Check size={14} strokeWidth={2.5} aria-hidden />
             {m.onboarding_expenses_confirm()}
           </p>
-        )}
+        </Collapse>
       </section>
       <StepFooter>
         <Button size="lg" disabled={!goNext || value === null} onClick={next} className="w-full">

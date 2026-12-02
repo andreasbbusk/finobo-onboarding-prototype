@@ -83,13 +83,11 @@ export function BankSearchField({
       {empty && !other ? (
         <p className="text-small text-pretty text-muted-foreground">{noResults}</p>
       ) : null}
+      <ErrorText>{error}</ErrorText>
       {error ? (
-        <>
-          <ErrorText>{error}</ErrorText>
-          <Button variant="link" className="self-start" onClick={onRetry}>
-            {m.error_retry()}
-          </Button>
-        </>
+        <Button variant="link" className="self-start" onClick={onRetry}>
+          {m.error_retry()}
+        </Button>
       ) : null}
       {!empty && !error ? <HelperText>{m.onboarding_bank_helper()}</HelperText> : null}
     </FormField>

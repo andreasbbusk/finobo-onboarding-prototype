@@ -82,12 +82,14 @@ export function BankStep() {
           />
         )}
       </section>
-      <div className="mt-auto flex flex-col gap-3 lg:mt-2">
+      <div className="mt-auto flex flex-col gap-3 lg:mt-2 lg:gap-7">
         <StepFooter>
           <Button
             size="lg"
-            disabled={!goNext || shown === null}
+            disabled={!goNext}
+            // Nothing picked is the same as skipping: the step is optional, so there is nothing to ask for.
             onClick={() => {
+              if (shown === null) return skip()
               setBank(shown)
               goNext?.()
             }}

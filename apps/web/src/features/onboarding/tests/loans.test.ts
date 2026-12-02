@@ -18,7 +18,7 @@ import {
   toLoanInputs,
   missingFields,
   replaceRegisteredLoans,
-  hasDraftElsewhere,
+  isEmptyLoan,
   isOffRegister,
   isUnconfirmedRegistered,
   withKind,
@@ -288,7 +288,7 @@ describe('withKind', () => {
     ],
   )[0] as Loan
 
-  it('drops the register values when the loan becomes another kind', () => {
+  it('leaves the register values on the registered kind when the loan becomes another one', () => {
     const loan = withKind(registeredMortgage, 'banklaan')
     expect(loan).toMatchObject({
       kind: 'banklaan',
@@ -302,38 +302,46 @@ describe('withKind', () => {
     expect(input).not.toHaveProperty('refinancingDate')
   })
 
-  it('carries nothing the user picked on the registered loan either', () => {
+  it('carries what the user typed on the registered loan', () => {
     const loan = withKind(
       { ...registeredMortgage, interestRate: 4, repayment: 'afdrag' },
       'banklaan',
     )
-    expect(loan).toMatchObject({ interestRate: null, repayment: null })
+    expect(loan).toMatchObject({ interestRate: 4, repayment: 'afdrag', remainingDebt: null })
     expect(isEstimated({ ...loan, remainingDebt: 900_000 }, 'remainingDebt')).toBe(false)
   })
 
-  it('brings the register values back on the registered kind', () => {
+  it('brings the register values back on the registered kind, under what was typed since', () => {
     const away = withKind(registeredMortgage, 'banklaan')
     const back = withKind({ ...away, interestRate: 4 }, 'realkredit')
-    expect(withKind(back, 'banklaan').interestRate).toBe(4)
-    expect(back).toMatchObject({ rateType: 'variabel', remainingDebt: 900_000, interestRate: 3.5 })
+    expect(back).toMatchObject({ rateType: 'variabel', remainingDebt: 900_000, interestRate: 4 })
     expect(isEstimated(back, 'remainingDebt')).toBe(true)
+    expect(isEstimated(back, 'interestRate')).toBe(false)
     expect(toLoanInputs([back])[0]).toMatchObject({ refinancingDate: '2027-01-01' })
   })
 
-  it('starts a typed loan blank too', () => {
-    expect(withKind(mortgage, 'banklaan')).toMatchObject({ ...BLANK_LOAN, kind: 'banklaan' })
+  it('carries a typed loan to the other home kind with every figure', () => {
+    expect(withKind(mortgage, 'banklaan')).toMatchObject({ ...mortgage, kind: 'banklaan' })
   })
 
-  it('brings back what was picked on a kind the user returns to', () => {
-    const picked = { ...registeredMortgage, repayment: 'afdrag' as const, interestRate: 4 }
-    const back = withKind(withKind(picked, 'banklaan'), 'realkredit')
-    expect(back).toMatchObject({ repayment: 'afdrag', interestRate: 4, remainingDebt: 900_000 })
+  it('carries debt and rate to another loan and back, and keeps the rest for the way back', () => {
+    const other = withKind(mortgage, 'other')
+    expect(other).toMatchObject({ remainingDebt: 648_000, interestRate: 1.5, monthlyPayment: null })
+    expect(missingFields(other)).toEqual(['otherCategory', 'monthlyPayment'])
+    expect(withKind(other, 'realkredit')).toMatchObject({ ...mortgage, kind: 'realkredit' })
   })
 
-  it('keeps each kind to its own draft', () => {
-    const bank = { ...withKind(mortgage, 'banklaan'), repayment: 'afdragsfri' as const }
-    expect(withKind(bank, 'realkredit').repayment).toBe('afdrag')
-    expect(withKind(withKind(bank, 'realkredit'), 'banklaan').repayment).toBe('afdragsfri')
+  it("sends only the open kind's fields", () => {
+    const input = toLoanInputs([
+      { ...withKind(mortgage, 'other'), otherCategory: 'car', monthlyPayment: 2_000 },
+    ])[0]
+    expect(input).toEqual({
+      id: mortgage.id,
+      category: 'car',
+      remainingDebt: 648_000,
+      interestRate: 1.5,
+      monthlyPayment: 2_000,
+    })
   })
 
   it('asks to confirm a registered loan only on its registered kind', () => {
@@ -347,15 +355,13 @@ describe('withKind', () => {
     expect(isOffRegister(withKind(mortgage, 'banklaan'))).toBe(false)
   })
 
-  it('points at a draft elsewhere only while the open kind is empty', () => {
-    const bank = withKind(mortgage, 'banklaan')
-    expect(hasDraftElsewhere(bank)).toBe(true)
-    expect(hasDraftElsewhere({ ...bank, remainingDebt: 100_000 })).toBe(false)
-    expect(hasDraftElsewhere(withKind(withKind(blank, 'realkredit'), 'banklaan'))).toBe(false)
-    expect(hasDraftElsewhere(mortgage)).toBe(false)
+  it('calls a loan empty only when it has a kind and nothing typed, and no register entry', () => {
+    expect(isEmptyLoan({ ...blank, kind: 'banklaan' })).toBe(true)
+    expect(isEmptyLoan({ ...blank, kind: 'banklaan', remainingDebt: 100_000 })).toBe(false)
+    expect(isEmptyLoan(registeredMortgage)).toBe(false)
   })
 
-  it('stores drafts that parse on restore', () => {
+  it('stays a loan the store can restore after a switch', () => {
     expect(loanSchema.safeParse(withKind(registeredMortgage, 'other')).success).toBe(true)
   })
 })

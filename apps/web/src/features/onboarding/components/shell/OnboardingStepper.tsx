@@ -11,8 +11,13 @@ interface OnboardingProgress {
 /** Segmented progress bar with its count, or the completed state after the last counted page. */
 export function OnboardingStepper({
   progress: { current, total },
+  title,
+  className,
 }: {
   progress: OnboardingProgress
+  /** Shown above the bar, from lg. */
+  title?: string
+  className?: string
 }) {
   const label =
     current > total
@@ -24,6 +29,8 @@ export function OnboardingStepper({
       current={current}
       total={total}
       label={label}
+      title={title}
+      className={className}
       aria-label={m.onboarding_progress_label()}
     />
   )

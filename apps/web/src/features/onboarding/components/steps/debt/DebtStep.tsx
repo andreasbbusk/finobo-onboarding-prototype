@@ -1,42 +1,98 @@
 import { calculateRefinancingRequestLoansMax } from '@finobo/api-contracts/generated/zod'
-import { Button, cn, softExit } from '@finobo/ui'
-import { animate } from 'motion/react'
+import { Button, easeOutStrong, softExit } from '@finobo/ui'
+import { AnimatePresence, animate } from 'motion/react'
 import { useEffect, useRef, useState } from 'react'
-import { flushSync } from 'react-dom'
+import { createPortal, flushSync } from 'react-dom'
 
+import { useIsDesktop } from '~/hooks/use-is-desktop'
 import * as m from '~/paraglide/messages.js'
-import { getLocale } from '~/paraglide/runtime.js'
 
+import { useGlideHeight } from '../../../hooks/use-glide-height'
+import { fadeBack, fadeOut, glideFrom, placesOf, prefersReducedMotion } from '../../../lib/fade'
 import {
   BLANK_LOAN,
-  debtTotal,
-  hasDraftElsewhere,
   isDebtStepComplete,
+  isEmptyLoan,
   isLoanComplete,
-  isOffRegister,
   isUnconfirmedRegistered,
   type Loan,
 } from '../../../lib/loans'
-import { kroner } from '../../../lib/result-copy'
 import { useOnboardingStore } from '../../../onboarding.store'
 import { useOnboardingAdvisor, useOnboardingShell } from '../../shell/onboarding-shell-context'
 import { StepFooter } from '../../shell/StepFooter'
-import { loanName } from './loan-copy'
-import { focusLoanRow } from './loan-focus'
-import { LoanList } from './LoanList'
+import { DebtTotal } from './DebtTotal'
+import { DesktopLoans } from './DesktopLoans'
+import { debtAdvisor } from './debt-advisor'
+import { FLAG_MISSING, focusLoan, focusLoanRow } from './loan-focus'
+import { DebtLoanEditor, ListItem, LoanList } from './LoanList'
 
 export function DebtStep() {
   useKeyboardInset()
+  const desktop = useIsDesktop()
   const loans = useOnboardingStore((state) => state.loans)
-  const { editing, open } = useLoanEditor(loans)
+  const { editing, open } = useLoanEditor(loans, desktop)
+  const stage = useGlideHeight<HTMLDivElement>(editing)
   // A loan not stored yet has its id only here, until its first kind click stores it.
   const openLoan =
     editing === null
       ? null
       : (loans.find((loan) => loan.id === editing) ?? { ...BLANK_LOAN, id: editing })
-  const { goNext } = useOnboardingShell()
-  const [advisor, advisorKey] = advisorFor(loans, openLoan)
-  useOnboardingAdvisor(advisor, advisorKey)
+  const { goNext, asideSlot } = useOnboardingShell()
+  const [advisor, advisorKey] = debtAdvisor(loans, openLoan, desktop)
+  // Two columns while a loan is open; with none open the list has nothing beside it, so it is the centred column.
+  useOnboardingAdvisor(advisor, advisorKey, { split: openLoan !== null })
+  // A blocked continue still answers: it takes the user to what is missing.
+  function showWhatIsMissing() {
+    const stored = openLoan && loans.find((loan) => loan.id === openLoan.id)
+    const target =
+      (stored && !isLoanComplete(stored) ? stored : undefined) ??
+      loans.find((loan) => !isLoanComplete(loan))
+    if (target) {
+      const flag = () =>
+        requestAnimationFrame(() => document.dispatchEvent(new Event(FLAG_MISSING)))
+      if (editing === target.id) flag()
+      else void open(target.id).then(flag)
+    } else if (openLoan) focusLoan(openLoan.id)
+    else void open(crypto.randomUUID())
+  }
+  const footer = (
+    <DebtFooter
+      goNext={goNext}
+      status={overviewStatus(loans, desktop)}
+      canContinue={isDebtStepComplete(loans)}
+      onBlocked={showWhatIsMissing}
+    />
+  )
+
+  if (desktop) {
+    return (
+      <div className="relative flex flex-1 flex-col gap-3">
+        {asideSlot && loans.length > 0
+          ? createPortal(
+              <DesktopLoans
+                loans={loans}
+                selectedId={editing}
+                adding={openLoan !== null && !loans.some((loan) => loan.id === openLoan.id)}
+                open={open}
+              />,
+              asideSlot,
+            )
+          : null}
+        {/* The editor changes height with the loan, so the swap fades like the phone's and the box glides to the new height. */}
+        {/* Keyed, so closing drops the editor at once: it would fade out as a ghost over the new layout. */}
+        <div ref={stage}>
+          <AnimatePresence key={openLoan ? 'open' : 'closed'} mode="popLayout">
+            {openLoan && (
+              <ListItem key={openLoan.id}>
+                <DebtLoanEditor loan={openLoan} loans={loans} open={open} beside />
+              </ListItem>
+            )}
+          </AnimatePresence>
+        </div>
+        {footer}
+      </div>
+    )
+  }
 
   return (
     <div className="flex flex-1 flex-col gap-3 pb-[var(--keyboard-inset,0px)]">
@@ -48,19 +104,13 @@ export function DebtStep() {
         showAddLoan={editing === null && loans.length < calculateRefinancingRequestLoansMax}
       />
       <DebtTotal loans={loans} />
-      <DebtFooter
-        goNext={goNext}
-        status={overviewStatus(loans)}
-        canContinue={isDebtStepComplete(loans)}
-      />
+      {footer}
     </div>
   )
 }
 
-function useLoanEditor(loans: readonly Loan[]) {
-  const [editing, setEditing] = useState<string | null>(() =>
-    loans.length === 0 ? crypto.randomUUID() : (loans.find(isUnconfirmedRegistered)?.id ?? null),
-  )
+function useLoanEditor(loans: readonly Loan[], desktop: boolean) {
+  const [editing, setEditing] = useState<string | null>(() => initialEditing(loans, desktop))
 
   // Taps during the close fade open another loan; the stale close must not shut it.
   const latest = useRef(editing)
@@ -69,10 +119,39 @@ function useLoanEditor(loans: readonly Loan[]) {
 
   /** Resolves true when it leaves the list closed, false when a tap opened another loan first. */
   function open(id: string | null) {
+    // Beside the list nothing folds shut, so a pick only moves the editor. Saving moves on to the
+    // next loan that still needs filling in, and closes when none does.
+    if (desktop) return swapBeside(id)
     if (id === null && latest.current === null) return closing.current
     const swap = swapEditor(id)
     if (id === null) closing.current = swap
     return swap
+  }
+
+  /** Out, then in: the editor and Anne's message fade out, the swap commits, and the new ones fade in. */
+  async function swapBeside(id: string | null): Promise<boolean> {
+    const closed = latest.current
+    // Beside the list nothing closes: there is no save to close on, and the list on the left is the overview.
+    if (id === null || id === closed) return false
+    const target = id
+    latest.current = target
+    // Opening from the centred list commits at once, so a tap never waits: the layout glides itself.
+    const flips = (target === null) !== (closed === null)
+    const dimmed = closed ? await dim(messageChanges(loans, closed, target)) : []
+    // A later tap took over while this one faded out; it commits for itself.
+    if (latest.current !== target) return false
+    // Everything that changes place when the layout flips between split and column glides there.
+    const places = placesOf(footers())
+    const backBefore = backLink()?.getBoundingClientRect()
+    flushSync(() => setEditing(target))
+    // Back is a different element in each layout, so the new one starts where the old one stood.
+    const back = backLink()
+    glideFrom(flips && back && backBefore ? [...places, [back, backBefore]] : places)
+    // The old editor is still mounted until its exit ends; lighting it would show it beside the new one.
+    fadeBack(dimmed.filter((part) => !part.hasAttribute('data-open-loan')))
+    focusLoan(target)
+    if (closed) discardIfEmpty(closed)
+    return false
   }
 
   async function swapEditor(id: string | null): Promise<boolean> {
@@ -98,13 +177,53 @@ function useLoanEditor(loans: readonly Loan[]) {
   return { editing, open }
 }
 
-function prefersReducedMotion() {
-  return window.matchMedia('(prefers-reduced-motion: reduce)').matches
+/** The back link in view: the left column's in two columns, the footer's in one. */
+function backLink() {
+  return (
+    [...document.querySelectorAll('button')].find(
+      (button) =>
+        button.textContent?.trim() === m.onboarding_back() && button.offsetParent !== null,
+    ) ?? null
+  )
 }
 
+/** What changes place when the layout flips: the left column, the step's own buttons and the page footer. */
+function footers() {
+  return [
+    document.querySelector('[data-aside]'),
+    // Each by itself: the status line hugs the left edge and the button the right, and the column's width changes.
+    document.querySelector('[data-debt-footer] [role=status]'),
+    document.querySelector('[data-debt-footer] [data-continue]'),
+    document.querySelector('footer'),
+  ].filter((part) => part !== null)
+}
+
+/** Anne's message only leaves when the next state says something else; the same words stay put. */
+function messageChanges(loans: readonly Loan[], from: string, to: string | null) {
+  const openLoan = (id: string | null) =>
+    id === null ? null : (loans.find((loan) => loan.id === id) ?? { ...BLANK_LOAN, id })
+  return debtAdvisor(loans, openLoan(from), true)[0] !== debtAdvisor(loans, openLoan(to), true)[0]
+}
+
+/** The open editor and, when it changes, Anne's message fade out together, so a swap reads as out, then in. */
+async function dim(fadeMessage: boolean) {
+  const parts = [
+    document.querySelector('[data-open-loan]'),
+    fadeMessage ? document.querySelector('[data-advisor-message]') : null,
+  ].filter((part) => part !== null)
+  await fadeOut(parts)
+  return parts
+}
+
+// Fades and folds shut, so what sits under the editor slides up instead of jumping when it goes.
 async function fadeOutEditor(id: string) {
-  const editor = document.querySelector(`[data-open-loan="${id}"]`)
-  if (editor) await animate(editor, { opacity: 0 }, softExit)
+  const editor = document.querySelector<HTMLElement>(`[data-open-loan="${id}"]`)
+  if (!editor) return
+  // Reduced motion keeps the fade and drops the movement.
+  if (prefersReducedMotion()) return void (await animate(editor, { opacity: 0 }, softExit))
+  editor.style.overflow = 'hidden'
+  const shut = { opacity: 0, height: 0, paddingTop: 0, paddingBottom: 0 }
+  await animate(editor, shut, { duration: 0.2, ease: easeOutStrong })
 }
 
 /**
@@ -120,36 +239,35 @@ function jumpToList() {
   if (gap < 0) window.scrollBy({ top: gap, behavior: 'instant' })
 }
 
-function advisorFor(loans: readonly Loan[], openLoan: Loan | null) {
-  const editingLoan = openLoan !== null
-  if (openLoan && isLoanComplete(openLoan)) {
-    return [m.onboarding_advisor_debt_ready(), 'debt-ready'] as const
-  }
-  if (openLoan?.registerEntry && isOffRegister(openLoan)) {
-    const kind = loanName({ ...openLoan, kind: openLoan.registerEntry.kind })
-    return [m.onboarding_advisor_debt_off_register({ kind }), 'debt-off-register'] as const
-  }
-  if (openLoan && hasDraftElsewhere(openLoan)) {
-    return [m.onboarding_advisor_debt_draft_kept(), 'debt-draft-kept'] as const
-  }
-  const unfinished = loans.some((loan) => !isLoanComplete(loan))
-  if (loans.some(isUnconfirmedRegistered)) {
-    return [m.onboarding_advisor_debt_registered(), 'debt-registered'] as const
-  }
-  if (!editingLoan && unfinished) return [m.onboarding_advisor_debt_open(), 'debt-open'] as const
-  if (!editingLoan && loans.some(isLoanComplete)) {
-    return [m.onboarding_advisor_debt_saved(), 'debt-saved'] as const
-  }
-  if (editingLoan && loans.some(isLoanComplete)) {
-    return [m.onboarding_advisor_debt_next(), 'debt-next'] as const
-  }
-  return [m.onboarding_advisor_debt_start(), 'debt-start'] as const
+/**
+ * What is open on arrival. Beside the list a loan always is, so the layout does not depend on how the
+ * user got here: the one to fill in, or the first. A phone starts on the list unless a register loan needs checking.
+ */
+function initialEditing(loans: readonly Loan[], desktop: boolean) {
+  if (loans.length === 0) return crypto.randomUUID()
+  const unfinished = desktop ? loans.find((loan) => !isLoanComplete(loan)) : undefined
+  return (
+    (loans.find(isUnconfirmedRegistered) ?? unfinished ?? (desktop ? loans[0] : undefined))?.id ??
+    null
+  )
 }
 
-/** What keeps continue from opening. Nothing once the step can be left. */
-function overviewStatus(loans: readonly Loan[]) {
+/** A loan left with a kind picked and nothing typed was a mis-click: it goes, instead of blocking continue. */
+function discardIfEmpty(id: string) {
+  const { loans, removeLoan } = useOnboardingStore.getState()
+  const loan = loans.find((item) => item.id === id)
+  if (loan && isEmptyLoan(loan)) removeLoan(id)
+}
+
+/** What keeps continue from opening. Nothing once the step can be left. Beside the list it names the loan. */
+function overviewStatus(loans: readonly Loan[], beside: boolean) {
   if (isDebtStepComplete(loans)) return null
-  if (loans.some((loan) => !isLoanComplete(loan))) return m.onboarding_debt_finish_first()
+  const unfinished = loans.findIndex((loan) => !isLoanComplete(loan))
+  if (unfinished >= 0) {
+    return beside
+      ? m.onboarding_debt_finish_loan({ number: unfinished + 1 })
+      : m.onboarding_debt_finish_first()
+  }
   return loans.length > 0 ? m.onboarding_debt_home_first() : null
 }
 
@@ -158,21 +276,34 @@ function DebtFooter({
   goNext,
   status,
   canContinue,
+  onBlocked,
 }: {
   goNext?: () => void
   /** Why continue is or is not available, shown above the buttons. */
   status: string | null
   canContinue: boolean
+  /** A blocked continue runs it, so it takes the user to what is missing. */
+  onBlocked: () => void
 }) {
   const canLeave = canContinue && goNext !== undefined
   return (
-    <div className="mt-auto flex flex-col gap-3 pt-4">
+    <div
+      data-debt-footer
+      className="mt-auto flex flex-col gap-3 pt-4 lg:mt-2 lg:pt-2 lg:in-data-[layout=split]:mt-auto"
+    >
       {/* Always mounted: a live region added together with its text is often not read out. */}
       <p role="status" className="text-small text-foreground text-pretty empty:hidden">
         {status}
       </p>
       <StepFooter>
-        <Button type="button" size="lg" className="w-full" disabled={!canLeave} onClick={goNext}>
+        <Button
+          data-continue
+          type="button"
+          size="lg"
+          className="w-full"
+          disabled={goNext === undefined}
+          onClick={canLeave ? goNext : onBlocked}
+        >
           {m.onboarding_debt_continue()}
         </Button>
       </StepFooter>
@@ -207,25 +338,4 @@ function useKeyboardInset() {
       root.style.removeProperty('--keyboard-inset')
     }
   }, [])
-}
-
-function DebtTotal({ loans }: { loans: readonly Loan[] }) {
-  const { count, sum } = debtTotal(loans)
-  // Holds its place while empty, so the first debt typed fades the line in without moving the footer.
-  return (
-    <div
-      aria-hidden={count === 0}
-      className={cn(
-        'flex items-baseline justify-between gap-3 px-1 transition-opacity duration-200 ease-out',
-        count === 0 && 'opacity-0',
-      )}
-    >
-      <span className="text-small text-muted-foreground font-medium">
-        {m.onboarding_debt_total({ count })}
-      </span>
-      <span className="text-h5 text-foreground font-bold leading-7 tabular-nums">
-        {kroner(sum, getLocale())}
-      </span>
-    </div>
-  )
 }

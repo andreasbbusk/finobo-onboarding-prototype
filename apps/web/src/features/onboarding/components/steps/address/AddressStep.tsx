@@ -24,8 +24,8 @@ export function AddressStep() {
       lookupResult: step.lookupResult,
     }),
     foundShown ? 'address-found' : 'address-search',
+    { split: foundShown },
   )
-
   return (
     // The shell rises the step in, so only the swap between search and found animates here.
     <AnimatePresence
@@ -51,6 +51,9 @@ export function AddressStep() {
 }
 
 function FoundView({ address, step }: { address: AddressSuggestion; step: AddressStepState }) {
+  // The shell moves the step to the right column just after this mounts. Gliding then would carry
+  // the buttons across the screen, so the glide waits until the view has risen in.
+  const [risen, setRisen] = useState(false)
   return (
     <motion.div
       className="relative flex flex-col gap-6"
@@ -58,6 +61,7 @@ function FoundView({ address, step }: { address: AddressSuggestion; step: Addres
       animate="visible"
       exit="exit"
       variants={riseIn}
+      onAnimationComplete={() => setRisen(true)}
     >
       <AnimatePresence mode="popLayout" initial={false}>
         <motion.div
@@ -86,21 +90,21 @@ function FoundView({ address, step }: { address: AddressSuggestion; step: Addres
           )}
         </motion.div>
       </AnimatePresence>
-      <motion.div layout="position" transition={settle} className="flex flex-col gap-6">
+      <motion.div
+        layout={risen ? 'position' : false}
+        transition={settle}
+        className="flex flex-col gap-6"
+      >
         {step.property ? (
           <>
             <PropertyCard
               property={step.property}
               typeFound={step.lookupResult?.propertyType != null}
               onChange={step.correct}
+              showMissing={step.tried}
             />
             <StepFooter>
-              <Button
-                size="lg"
-                disabled={!step.canContinue}
-                onClick={step.goNext}
-                className="w-full"
-              >
+              <Button size="lg" disabled={step.pending} onClick={step.next} className="w-full">
                 {m.onboarding_continue()}
               </Button>
             </StepFooter>

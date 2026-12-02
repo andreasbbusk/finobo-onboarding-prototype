@@ -74,7 +74,7 @@ export function CodeView({
       {mode.kind === 'contact' && <ContactCodeAdvisor phone={phone} />}
       {/* shortcut: mirrors OtpInput's box caps (3.5rem, sm 4rem) and gaps (0.75rem, sm 1rem), so the links end where the boxes do; move into OtpInput if a second caller needs it. */}
       <div
-        className={`flex w-full max-w-[calc(var(--boxes)*3.5rem+(var(--boxes)-1)*0.75rem)] flex-col gap-3 sm:max-w-[calc(var(--boxes)*4rem+(var(--boxes)-1)*1rem)] ${mode.kind === 'contact' ? 'mx-auto' : ''}`}
+        className={`flex w-full max-w-[calc(var(--boxes)*3.5rem+(var(--boxes)-1)*0.75rem)] flex-col gap-3 sm:max-w-[calc(var(--boxes)*4rem+(var(--boxes)-1)*1rem)] ${mode.kind === 'contact' ? 'mx-auto lg:max-w-none' : ''}`}
         style={{ '--boxes': SMS_CODE_LENGTH } as CSSProperties}
       >
         <OtpInput
@@ -97,6 +97,7 @@ export function CodeView({
               : m.onboarding_contact_code_checking()
           }
           autoFocus
+          fill={mode.kind === 'contact'}
         />
         <CodeLinks
           busy={resend.isPending || verify.isPending || verify.isSuccess}

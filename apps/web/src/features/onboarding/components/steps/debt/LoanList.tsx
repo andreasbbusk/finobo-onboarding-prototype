@@ -6,7 +6,7 @@ import { type ReactNode, type Ref } from 'react'
 
 import * as m from '~/paraglide/messages.js'
 
-import { type Loan, type LoanKind, withKind } from '../../../lib/loans'
+import { isLoanComplete, type Loan, type LoanKind, withKind } from '../../../lib/loans'
 import { useOnboardingStore } from '../../../onboarding.store'
 import { focusLoanRow } from './loan-focus'
 import { LoanEditor } from './LoanEditor'
@@ -65,7 +65,7 @@ export function LoanList({
 }
 
 // AnimatePresence's popLayout measures its children through this ref.
-function ListItem({ children, ref }: { children: ReactNode; ref?: Ref<HTMLDivElement> }) {
+export function ListItem({ children, ref }: { children: ReactNode; ref?: Ref<HTMLDivElement> }) {
   return (
     <motion.div ref={ref} initial="hidden" animate="visible" exit="exit" variants={swapInPlace}>
       {children}
@@ -73,24 +73,33 @@ function ListItem({ children, ref }: { children: ReactNode; ref?: Ref<HTMLDivEle
   )
 }
 
-function AddLoanButton({ onClick }: { onClick: () => void }) {
+export function AddLoanButton({ onClick, disabled }: { onClick: () => void; disabled?: boolean }) {
   return (
-    <Button data-add-loan variant="outline" size="lg" className="w-full" onClick={onClick}>
+    <Button
+      data-add-loan
+      variant="outline"
+      size="lg"
+      className="w-full"
+      disabled={disabled}
+      onClick={onClick}
+    >
       <Plus size={18} strokeWidth={2} aria-hidden />
       {m.onboarding_debt_add()}
     </Button>
   )
 }
 
-/** The editor wired to the store. */
-function DebtLoanEditor({
+/** The editor wired to the store. Beside the list it never closes: a removed loan hands over to the next one, and "Næste lån" moves on. */
+export function DebtLoanEditor({
   loan,
   loans,
   open,
+  beside = false,
 }: {
   loan: Loan
   loans: Loan[]
   open: (id: string | null) => Promise<boolean>
+  beside?: boolean
 }) {
   const addLoan = useOnboardingStore((state) => state.addLoan)
   const patchLoan = useOnboardingStore((state) => state.patchLoan)
@@ -113,6 +122,14 @@ function DebtLoanEditor({
   function remove() {
     // canRemove keeps at least one other loan, so a neighbour is always there to take focus.
     const neighbour = loans[index + 1] ?? loans[index - 1]
+    if (beside) {
+      // Beside the list the editor never closes: it moves to the next loan that needs filling in, or to the
+      // neighbour. Removing only after the move keeps the editor from turning into a blank one mid-fade.
+      const next =
+        loans.find((other) => other.id !== loan.id && !isLoanComplete(other)) ?? neighbour
+      if (next) void open(next.id).then(() => removeLoan(loan.id))
+      return
+    }
     void open(null).then((closed) => {
       removeLoan(loan.id)
       // A tap during the fade opened another loan; focus stays with that one.
@@ -125,10 +142,11 @@ function DebtLoanEditor({
       index={index}
       loan={loan}
       loans={loans}
+      beside={beside}
       onKind={pickKind}
       onChange={(patch) => patchLoan(loan.id, patch)}
       // Nothing to close to while no loan is stored, so the first blank card stays open.
-      onCollapse={loans.length > 0 ? () => void open(null) : undefined}
+      onCollapse={loans.length > 0 && !beside ? () => void open(null) : undefined}
       onRemove={canRemove ? remove : undefined}
       onSave={() => void open(null)}
     />

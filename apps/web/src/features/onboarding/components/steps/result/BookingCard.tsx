@@ -89,6 +89,8 @@ export function BookingCard({ intro }: { intro: keyof typeof INTRO }) {
   const day = freeDays.find((free) => pickedDay && sameDay(free, pickedDay)) ?? freeDays[0]
   const [attempt, setAttempt] = useState<BookingAttempt>({ kind: 'picking' })
   const { startsAt } = attempt
+  // Asked for a day and time from the first press with none, not before.
+  const [tried, setTried] = useState(false)
   // The proof lives an hour and expires by the clock, so a press that finds it gone sends the code
   // instead of a booking; a booking the API refuses anyway (the cookie, not the clock) does the same.
   const send = useMutation({
@@ -259,11 +261,11 @@ export function BookingCard({ intro }: { intro: keyof typeof INTRO }) {
             <>
               <Button
                 size="lg"
-                disabled={!startsAt || unresolved}
+                disabled={unresolved}
                 pending={book.isPending || send.isPending}
                 pendingLabel={send.isPending ? m.onboarding_contact_sending() : m.loading()}
                 onClick={() => {
-                  if (!startsAt || !meetingSlots) return
+                  if (!startsAt || !meetingSlots) return setTried(true)
                   // Read at the press, not the render: the proof may have run out since.
                   if (!isPhoneVerified(contact, useOnboardingStore.getState().phoneProof)) {
                     send.mutate(phone)
@@ -280,6 +282,9 @@ export function BookingCard({ intro }: { intro: keyof typeof INTRO }) {
                     ? m.onboarding_result_booking_confirm()
                     : m.onboarding_result_booking_pick_day()}
               </Button>
+              <ErrorText>
+                {tried && !startsAt ? m.onboarding_result_booking_time_required() : undefined}
+              </ErrorText>
               {send.error && (
                 <ErrorText role="alert">{onboardingErrorMessage(send.error)}</ErrorText>
               )}

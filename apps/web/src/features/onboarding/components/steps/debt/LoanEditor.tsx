@@ -14,6 +14,8 @@ interface LoanEditorProps {
   index: number
   loan: Loan
   loans: readonly Loan[]
+  /** Beside the list, from lg: a loan has no save button of its own. */
+  beside?: boolean
   onKind: (kind: LoanKind) => void
   onChange: (patch: Partial<Loan>) => void
   /** Closes the editor and keeps the loan as it is. Left out while no loan is stored. */
@@ -28,6 +30,7 @@ export function LoanEditor({
   index,
   loan,
   loans,
+  beside,
   onKind,
   onChange,
   onCollapse,
@@ -47,6 +50,7 @@ export function LoanEditor({
             <LoanFields
               key={loan.kind}
               kind={loan.kind}
+              beside={beside}
               index={index}
               loan={loan}
               loans={loans}

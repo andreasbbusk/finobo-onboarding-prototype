@@ -1,5 +1,5 @@
 import { ChoiceChips, FormField, HelperText, Label, NumberInput } from '@finobo/ui'
-import { useState } from 'react'
+import { useEffect, useEffectEvent, useState } from 'react'
 
 import * as m from '~/paraglide/messages.js'
 import { getLocale } from '~/paraglide/runtime.js'
@@ -19,16 +19,19 @@ import {
 import {
   CHOICE_FIELDS,
   type ChoiceField,
+  fieldHint,
   fieldMissing,
   isChoiceField,
   NUMBER_FIELDS,
   type NumberField,
 } from './loan-copy'
-import { scrollToLoanField } from './loan-focus'
+import { FLAG_MISSING, goToField, scrollToLoanField } from './loan-focus'
 import { SaveLoan } from './SaveLoan'
 
 interface LoanFieldsProps {
   kind: LoanKind
+  /** Beside the list: no save button, as a loan is stored while it is typed and the footer moves on. */
+  beside?: boolean
   index: number
   loan: Loan
   loans: readonly Loan[]
@@ -36,7 +39,7 @@ interface LoanFieldsProps {
   onSave: () => void
 }
 
-export function LoanFields({ kind, onChange, onSave, ...part }: LoanFieldsProps) {
+export function LoanFields({ kind, beside = false, onChange, onSave, ...part }: LoanFieldsProps) {
   const fields = LOAN_FIELDS[kind]
   // What the last tap on save found empty. Only those are marked, so typing never adds a warning.
   const [flagged, setFlagged] = useState<readonly LoanField[]>([])
@@ -45,18 +48,32 @@ export function LoanFields({ kind, onChange, onSave, ...part }: LoanFieldsProps)
   const shown = flagged.filter((field) => empty.includes(field))
   const errorFor = (field: LoanField) => (shown.includes(field) ? fieldMissing(field) : undefined)
 
-  function save() {
+  /** Marks what is empty and goes to the first problem. True when there is none. */
+  function check(focus: boolean) {
     setFlagged(empty)
     const firstEmpty = fields.find((field) => empty.includes(field))
     if (firstEmpty) {
-      scrollToLoanField(firstEmpty)
-      return
+      if (focus) goToField(firstEmpty)
+      else scrollToLoanField(firstEmpty)
+      return false
     }
     const outOfRange = fields.find((field) => pastLimit.has(field))
-    if (outOfRange)
-      document.querySelector<HTMLElement>(`[data-loan-field="${outOfRange}"] input`)?.focus()
-    else onSave()
+    if (!outOfRange) return true
+    document.querySelector<HTMLElement>(`[data-loan-field="${outOfRange}"] input`)?.focus()
+    return false
   }
+
+  function save() {
+    if (check(false)) onSave()
+  }
+
+  // Continue, pressed while this loan is open and incomplete, asks for the same marks save does.
+  const flag = useEffectEvent(() => check(true))
+  useEffect(() => {
+    const onFlag = () => flag()
+    document.addEventListener(FLAG_MISSING, onFlag)
+    return () => document.removeEventListener(FLAG_MISSING, onFlag)
+  }, [])
 
   function markOutOfRange(field: LoanField, outOfRange: boolean) {
     setPastLimit((current) => {
@@ -69,16 +86,25 @@ export function LoanFields({ kind, onChange, onSave, ...part }: LoanFieldsProps)
   }
 
   // gap-5 between questions against the 12px inside one, so each label stays with its own answer.
+  // From lg the last two figures (rate and term, or payment and rate) share a row; every other field has its own.
+  const paired = fields.slice(-2)
   return (
-    <div className="flex flex-col gap-5">
+    <div className="flex flex-col gap-5 lg:grid lg:grid-cols-2 lg:gap-x-8 lg:gap-y-6">
       {fields.map((field) => (
-        <div key={field} data-loan-field={field}>
+        <div
+          key={field}
+          data-loan-field={field}
+          data-empty={missingFields(part.loan).includes(field) ? '' : undefined}
+          className={paired.includes(field) ? undefined : 'lg:col-span-2'}
+        >
           {isChoiceField(field) ? (
             <LoanChoice field={field} error={errorFor(field)} onChange={onChange} {...part} />
           ) : (
             <LoanNumber
               field={field}
               loan={part.loan}
+              kind={kind}
+              beside={beside}
               error={errorFor(field)}
               onChange={(value) => onChange({ [field]: value })}
               onOutOfRangeChange={(outOfRange) => markOutOfRange(field, outOfRange)}
@@ -86,10 +112,13 @@ export function LoanFields({ kind, onChange, onSave, ...part }: LoanFieldsProps)
           )}
         </div>
       ))}
-      <p className="text-caption text-muted-foreground text-pretty">
-        {m.onboarding_debt_estimate_note()}
-      </p>
-      <SaveLoan missing={shown} onSave={save} />
+      {/* Beside the list the estimate is said by the fields it concerns, where the doubt arises. */}
+      {!beside && (
+        <p className="text-caption text-muted-foreground text-pretty lg:col-span-2">
+          {m.onboarding_debt_estimate_note()}
+        </p>
+      )}
+      {!beside && <SaveLoan missing={shown} onSave={save} />}
     </div>
   )
 }
@@ -127,19 +156,23 @@ function LoanChoice({
 function LoanNumber({
   field,
   loan,
+  kind,
+  beside,
   error,
   onChange,
   onOutOfRangeChange,
 }: {
   field: NumberField
   loan: Loan
+  kind: LoanKind
+  beside: boolean
   error?: string
   onChange: (value: number | null) => void
   onOutOfRangeChange: (outOfRange: boolean) => void
 }) {
-  const { label, hint, unit } = NUMBER_FIELDS[field]
+  const { label, unit } = NUMBER_FIELDS[field]
   return (
-    <FormField className="gap-3">
+    <FormField className="[--field-gap:--spacing(3)]">
       <div className="flex flex-col gap-1">
         <div className="flex items-baseline justify-between gap-3">
           <Label className="text-body font-medium">{label()}</Label>
@@ -149,7 +182,9 @@ function LoanNumber({
             </span>
           )}
         </div>
-        <HelperText className="text-caption">{hint()}</HelperText>
+        <HelperText className="text-caption text-pretty">
+          {fieldHint(field, kind, beside)}
+        </HelperText>
       </div>
       <NumberInput
         value={loan[field]}

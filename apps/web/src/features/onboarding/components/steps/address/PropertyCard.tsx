@@ -23,16 +23,18 @@ interface PropertyCardProps {
   property: EnrichedProperty
   typeFound: boolean
   onChange: (patch: Partial<EnrichedProperty>) => void
+  /** After a continue with gaps: says what is missing on each empty field. */
+  showMissing: boolean
 }
 
-export function PropertyCard({ property, typeFound, onChange }: PropertyCardProps) {
+export function PropertyCard({ property, typeFound, onChange, showMissing }: PropertyCardProps) {
   const typeOptions = PROPERTY_TYPES.map((value) => {
     const { label, Icon } = TYPE_CHIPS[value]
     return { value, label: label(), icon: <Icon size={20} strokeWidth={1.75} aria-hidden /> }
   })
 
   return (
-    <section className="bg-card flex flex-col gap-3 rounded-2xl p-6">
+    <section className="bg-card flex flex-col gap-3 rounded-2xl p-6 lg:gap-6">
       <h3 className="font-heading text-h5 text-foreground font-bold">
         {m.onboarding_property_title()}
       </h3>
@@ -43,30 +45,47 @@ export function PropertyCard({ property, typeFound, onChange }: PropertyCardProp
         }
         options={typeOptions}
         value={property.propertyType}
+        error={
+          showMissing && property.propertyType === null
+            ? m.onboarding_property_type_required()
+            : undefined
+        }
         onChange={(propertyType) => onChange({ propertyType })}
       />
-      <NumberStepper
-        label={m.onboarding_property_size_label()}
-        value={property.squareMeters}
-        unit={m.onboarding_property_size_unit()}
-        {...SIZE}
-        placeholder={m.onboarding_property_missing()}
-        decreaseLabel={m.onboarding_property_size_decrease()}
-        increaseLabel={m.onboarding_property_size_increase()}
-        locale={getLocale()}
-        onChange={(squareMeters) => onChange({ squareMeters })}
-      />
-      <NumberStepper
-        label={m.onboarding_property_value_label()}
-        value={property.estimatedValue}
-        unit={m.onboarding_property_value_unit()}
-        {...VALUE}
-        placeholder={m.onboarding_property_missing()}
-        decreaseLabel={m.onboarding_property_value_decrease()}
-        increaseLabel={m.onboarding_property_value_increase()}
-        locale={getLocale()}
-        onChange={(estimatedValue) => onChange({ estimatedValue })}
-      />
+      <div className="flex flex-col gap-3">
+        <NumberStepper
+          label={m.onboarding_property_size_label()}
+          value={property.squareMeters}
+          error={
+            showMissing && property.squareMeters === null
+              ? m.onboarding_property_size_required()
+              : undefined
+          }
+          unit={m.onboarding_property_size_unit()}
+          {...SIZE}
+          placeholder={m.onboarding_property_missing()}
+          decreaseLabel={m.onboarding_property_size_decrease()}
+          increaseLabel={m.onboarding_property_size_increase()}
+          locale={getLocale()}
+          onChange={(squareMeters) => onChange({ squareMeters })}
+        />
+        <NumberStepper
+          label={m.onboarding_property_value_label()}
+          value={property.estimatedValue}
+          error={
+            showMissing && property.estimatedValue === null
+              ? m.onboarding_property_value_required()
+              : undefined
+          }
+          unit={m.onboarding_property_value_unit()}
+          {...VALUE}
+          placeholder={m.onboarding_property_missing()}
+          decreaseLabel={m.onboarding_property_value_decrease()}
+          increaseLabel={m.onboarding_property_value_increase()}
+          locale={getLocale()}
+          onChange={(estimatedValue) => onChange({ estimatedValue })}
+        />
+      </div>
     </section>
   )
 }

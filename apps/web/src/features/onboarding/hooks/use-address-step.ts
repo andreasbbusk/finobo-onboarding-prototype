@@ -4,6 +4,7 @@ import { useState } from 'react'
 
 import { useOnboardingShell } from '../components/shell/onboarding-shell-context'
 import { onboardingErrorMessage } from '../lib/errors'
+import { focusFirstInvalid } from '../lib/focus-invalid'
 import { glideToTop } from '../lib/glide-to-top'
 import { trackAddressFound } from '../lib/tracking'
 import { isPropertyComplete } from '../lib/property'
@@ -21,6 +22,8 @@ export function useAddressStep() {
   const [editing, setEditing] = useState(false)
   const [busy, setBusy] = useState(false)
   const [focusChange, setFocusChange] = useState(false)
+  // The gaps in the property are marked from the first continue on.
+  const [tried, setTried] = useState(false)
   const enrich = useMutation({ mutationFn: fetchProperty })
 
   // The suggestion whose lookup failed. It reopens the field with its text.
@@ -30,6 +33,12 @@ export function useAddressStep() {
   const address = home?.address ?? null
   const property = home?.property ?? null
   const canContinue = !busy && isPropertyComplete(property)
+
+  function next() {
+    if (canContinue) return goNext?.()
+    setTried(true)
+    focusFirstInvalid()
+  }
 
   async function select(suggestion: AddressSuggestion) {
     if (suggestion.id === address?.id) return cancel()
@@ -80,11 +89,11 @@ export function useAddressStep() {
     // The search view never remounts and its list is closed after a pick, so the error needs its own way back.
     retry: failed ? () => void select(failed) : undefined,
     focusChange,
-    canContinue,
+    tried,
     select,
     edit,
     cancel,
-    goNext,
+    next,
     correct: patchHomeProperty,
   }
 }

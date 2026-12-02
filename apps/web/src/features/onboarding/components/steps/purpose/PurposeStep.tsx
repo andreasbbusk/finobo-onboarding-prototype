@@ -19,7 +19,9 @@ const PURPOSE_CHIPS: Record<PurposeOption, { label: () => string; Icon: LucideIc
 }
 
 export function PurposeStep() {
-  useOnboardingAdvisor(m.onboarding_advisor_purpose(), 'purpose')
+  useOnboardingAdvisor(m.onboarding_advisor_purpose(), 'purpose', {
+    split: true,
+  })
   const { goNext } = useOnboardingShell()
   const purpose = useOnboardingStore((state) => state.purpose)
   const setPurposeOptions = useOnboardingStore((state) => state.setPurposeOptions)
@@ -40,7 +42,7 @@ export function PurposeStep() {
           value={purpose.options}
           onChange={setPurposeOptions}
         />
-        <FormField className="gap-1.5">
+        <FormField className="[--field-gap:--spacing(1.5)]">
           <Label className="font-medium">{m.onboarding_purpose_note_label()}</Label>
           <Textarea
             className="min-h-18 p-3"

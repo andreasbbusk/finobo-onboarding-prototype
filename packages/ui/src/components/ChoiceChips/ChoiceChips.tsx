@@ -6,6 +6,7 @@ import { Check } from 'lucide-react'
 import { type ReactNode, useId } from 'react'
 
 import { cn } from '../../utils/cn'
+import { Collapse } from '../Collapse/Collapse'
 
 interface SingleChoice<T extends string> {
   multiple?: false
@@ -29,16 +30,22 @@ export type ChoiceChipsProps<T extends string> = {
 } & (SingleChoice<T> | MultipleChoice<T>)
 
 const VARIANTS = {
-  chips: { group: 'grid grid-cols-2', option: 'h-12 justify-center gap-2' },
+  // From lg the chips share one row, whatever their number.
+  chips: {
+    group: 'grid grid-cols-2',
+    option: 'h-12 justify-center gap-2',
+  },
   list: { group: 'flex flex-col', option: 'min-h-14 gap-3 px-4 py-2' },
   tiles: { group: 'grid grid-cols-3', option: 'h-18 flex-col justify-center gap-1.5' },
 }
 
 const optionClass = (variant: keyof typeof VARIANTS, invalid: boolean) =>
   cn(
-    'group text-small text-foreground border-input hover:bg-secondary/8 data-checked:border-secondary data-checked:bg-secondary data-checked:text-secondary-foreground has-focus-visible:ring-ring flex cursor-pointer items-center rounded-2xl border font-medium select-none text-pretty transition-[color,background-color,border-color,scale] duration-150 ease-out press data-checked:font-semibold has-focus-visible:ring-2 has-focus-visible:ring-offset-2 data-disabled:cursor-not-allowed data-disabled:opacity-50 data-disabled:hover:bg-transparent [&>svg]:shrink-0 [&>svg]:text-sage data-checked:[&>svg]:text-secondary-foreground',
+    'group text-small text-foreground border-input hover:bg-secondary/8 data-checked:border-secondary data-checked:bg-secondary data-checked:text-secondary-foreground flex cursor-pointer items-center rounded-2xl border font-medium select-none text-pretty transition-[color,background-color,border-color,scale] duration-150 ease-out press data-checked:font-semibold has-focus-visible:ring-2 has-focus-visible:ring-offset-2 data-disabled:cursor-not-allowed data-disabled:opacity-50 data-disabled:hover:bg-transparent [&>svg]:shrink-0 [&>svg]:text-sage data-checked:[&>svg]:text-secondary-foreground',
     VARIANTS[variant].option,
-    invalid && 'border-destructive',
+    invalid
+      ? 'border-destructive has-focus-visible:ring-destructive'
+      : 'has-focus-visible:ring-ring',
   )
 
 export function ChoiceChips<T extends string>(props: ChoiceChipsProps<T>) {
@@ -98,11 +105,12 @@ export function ChoiceChips<T extends string>(props: ChoiceChipsProps<T>) {
           ))}
         </RadioGroup>
       )}
-      {error ? (
-        <p id={errorId} className="text-destructive mt-2 text-xs text-pretty">
+      {/* The gap sits inside, so the message grows in from nothing and what is under it glides. */}
+      <Collapse show={Boolean(error)}>
+        <p id={errorId} className="text-destructive pt-2.5 text-xs text-pretty">
           {error}
         </p>
-      ) : null}
+      </Collapse>
     </fieldset>
   )
 }

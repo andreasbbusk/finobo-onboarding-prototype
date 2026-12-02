@@ -1,6 +1,7 @@
 import { NumberField } from '@base-ui/react/number-field'
 import { useEffect, useEffectEvent, useId, useRef, useState } from 'react'
 
+import { cn } from '../../utils/cn'
 import { ErrorText } from '../FormField/FormField'
 import { groupOnChange, groupOnPaste } from '../../utils/number-grouping'
 
@@ -98,13 +99,21 @@ export function NumberInput({
       min={min}
       max={max}
       allowOutOfRange={rangeError !== undefined}
+      // The error's margin cancels this gap while it is shut, as in a FormField.
+      className="flex flex-col gap-[var(--field-gap,0.625rem)]"
       locale={locale}
       format={{ maximumFractionDigits: maxFractionDigits }}
       onValueChange={(next) => change(next)}
     >
       <NumberField.Group
         onClick={() => inputRef.current?.focus()}
-        className="border-input bg-card has-[input:focus-visible]:ring-ring has-[input[aria-invalid=true]]:border-destructive flex h-12 cursor-text items-center gap-2 rounded-2xl border px-3.5 has-[input:focus-visible]:ring-2 has-[input:focus-visible]:ring-offset-2"
+        // The ring takes the error's colour, so a focused field with an error is one outline, not two.
+        className={cn(
+          'border-input bg-card has-[input[aria-invalid=true]]:border-destructive flex h-12 cursor-text items-center gap-2 rounded-2xl border px-3.5 has-[input:focus-visible]:ring-2 has-[input:focus-visible]:ring-offset-2',
+          error
+            ? 'has-[input:focus-visible]:ring-destructive'
+            : 'has-[input:focus-visible]:ring-ring',
+        )}
       >
         <NumberField.Input
           ref={inputRef}
@@ -122,11 +131,9 @@ export function NumberInput({
         />
         <span className="text-small text-muted-foreground shrink-0 font-medium">{unit}</span>
       </NumberField.Group>
-      {error ? (
-        <ErrorText id={errorId} role={rangeText ? 'alert' : undefined} className="mt-2 text-pretty">
-          {error}
-        </ErrorText>
-      ) : null}
+      <ErrorText id={errorId} role={rangeText ? 'alert' : undefined} className="text-pretty">
+        {error}
+      </ErrorText>
     </NumberField.Root>
   )
 }

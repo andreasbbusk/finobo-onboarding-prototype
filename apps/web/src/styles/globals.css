@@ -31,18 +31,23 @@
   }
 }
 
-.scroll-lift {
-  animation: scroll-lift linear both;
-  animation-timeline: scroll(root);
-  animation-range: 0 1.5rem;
+/* From lg the header is only the logo and scrolls away with the page, so there is nothing to lift. */
+@media (width < 64rem) {
+  .scroll-lift {
+    animation: scroll-lift linear both;
+    animation-timeline: scroll(root);
+    animation-range: 0 1.5rem;
+  }
 }
 
 /*
  * Keeps a field that receives focus from landing under a sticky header.
  * 8rem is the onboarding header's height plus some breathing room.
  */
-html:has(.sticky-header-offset) {
-  scroll-padding-top: 8rem;
+@media (width < 64rem) {
+  html:has(.sticky-header-offset) {
+    scroll-padding-top: 8rem;
+  }
 }
 
 /* Kept under reduced motion, which removes movement only. */
@@ -53,5 +58,5 @@ html:has(.sticky-header-offset) {
 }
 
 .page-enter {
-  animation: page-enter 150ms ease-out backwards;
+  animation: page-enter 150ms var(--ease-out-strong) backwards;
 }

@@ -124,7 +124,7 @@ export function AddressSearchField({
           {m.onboarding_address_no_results()}
         </p>
       ) : null}
-      {errorText ? <ErrorText>{errorText}</ErrorText> : null}
+      <ErrorText>{errorText}</ErrorText>
       {error && onRetry ? (
         <Button variant="link" className="self-start" onClick={onRetry}>
           {m.error_retry()}
