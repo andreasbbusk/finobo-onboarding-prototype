@@ -1,12 +1,14 @@
 import { riseIn, softExit } from '@finobo/ui'
-import { AnimatePresence, motion, type Variants } from 'motion/react'
+import { animate, AnimatePresence, motion, type Variants } from 'motion/react'
 import { type ReactNode, useLayoutEffect, useMemo, useRef, useState } from 'react'
 
 import { BrandLogo } from '~/components/BrandLogo'
 
+import { prefersReducedMotion } from '../../lib/fade'
 import type { ResolvedOnboardingStep } from '../../lib/steps'
 import { stepViewTracking } from '../../lib/tracking'
 import { AdvisorChat } from './AdvisorChat'
+import { BackLink } from './BackLink'
 import { OnboardingFooter } from './OnboardingFooter'
 import { type OnboardingAdvisor, OnboardingShellContext } from './onboarding-shell-context'
 import { OnboardingStepper } from './OnboardingStepper'
@@ -24,6 +26,7 @@ interface OnboardingShellProps {
 }
 
 export function OnboardingShell({ resolved, children }: OnboardingShellProps) {
+  const [asideSlot, setAsideSlot] = useState<HTMLElement | null>(null)
   const [advisor, setAdvisor] = useState<(OnboardingAdvisor & { step: string }) | null>(null)
   const stepArea = useRef<HTMLDivElement>(null)
   const { goNext, goBack, entry } = useStepChange(resolved, stepArea)
@@ -39,8 +42,9 @@ export function OnboardingShell({ resolved, children }: OnboardingShellProps) {
       showAdvisor: (next: OnboardingAdvisor) => setAdvisor({ ...next, step }),
       goNext,
       goBack,
+      asideSlot,
     }),
-    [step, goNext, goBack],
+    [step, goNext, goBack, asideSlot],
   )
 
   // The header leaves before a wide page and the wide logo before a stepped one, so the arriving
@@ -51,6 +55,24 @@ export function OnboardingShell({ resolved, children }: OnboardingShellProps) {
 
   // An 880px column plus its padding. Matches the footer's edges, with room under the logo and above the footer in proportion to the 80px between sections.
   const wide = resolved.wide ? 'lg:max-w-236 lg:px-8' : ''
+  // From lg a step is one 640px column, or two columns when it says so (Anne and the list on the left).
+  // A message left over from another step has no say in the layout.
+  const split = advisor?.step === step && advisor.split === true
+  // Anne and the progress change column when the layout flips. The step glides them across (glideFrom),
+  // and the text reflows on the way, so it dips in opacity until it has landed.
+  const aside = useRef<HTMLDivElement>(null)
+  const wasSplit = useRef(split)
+  useLayoutEffect(() => {
+    if (wasSplit.current === split) return
+    wasSplit.current = split
+    if (aside.current && !prefersReducedMotion())
+      void animate(aside.current, { opacity: [0.4, 1] }, softExit)
+  }, [split])
+  const columns = resolved.wide
+    ? ''
+    : split
+      ? 'lg:grid lg:max-w-296 lg:content-start lg:grid-cols-[minmax(0,19fr)_minmax(0,25fr)] lg:gap-x-12 lg:px-8 lg:pt-16 lg:pb-20'
+      : 'lg:max-w-160 lg:gap-8 lg:px-0 lg:pt-16 lg:pb-20'
 
   return (
     <div className="bg-background flex min-h-dvh flex-col">
@@ -67,17 +89,18 @@ export function OnboardingShell({ resolved, children }: OnboardingShellProps) {
         ) : (
           <header
             data-step-header
-            className="scroll-lift sticky-header-offset bg-background/85 sticky top-0 z-10 backdrop-blur-md"
+            className="scroll-lift sticky-header-offset bg-background/85 sticky top-0 z-10 backdrop-blur-md lg:static lg:bg-transparent lg:backdrop-blur-none"
           >
             {/* The fade sits on the content, not the header, whose own animation is the scroll lift. */}
             <div
-              className={`${chromeEnter} mx-auto flex w-full max-w-2xl flex-col gap-3 px-4 pb-3 pt-5 sm:px-6 sm:pb-4 sm:pt-8`}
+              className={`${chromeEnter} mx-auto flex w-full max-w-2xl flex-col gap-3 px-4 pb-3 pt-5 sm:px-6 sm:pb-4 sm:pt-8 lg:max-w-none lg:px-20 lg:pb-0 lg:grid lg:grid-cols-[1fr_40rem_1fr] lg:items-center`}
             >
-              <div className="flex items-end justify-between gap-4">
-                <BrandLogo variant="lockup" className="h-7 w-auto shrink-0" />
+              <div className="flex items-end justify-between gap-4 lg:contents">
+                <BrandLogo variant="lockup" className="h-7 w-auto shrink-0 lg:col-start-1" />
                 {/* A plain cross-fade: the header stays put on every step, so it should not move.
                     relative: popLayout pins the leaving title in place while the next one fades in. */}
-                <h1 className="font-heading text-h4 text-foreground relative min-w-0 flex-1 text-balance text-right font-bold tracking-tight">
+                {/* From lg the title sits above the progress bar in the column; this one stays for screen readers. */}
+                <h1 className="font-heading text-h4 text-foreground relative min-w-0 flex-1 text-balance text-right font-bold tracking-tight lg:sr-only">
                   <AnimatePresence mode="popLayout" initial={false}>
                     <motion.span
                       key={step}
@@ -92,26 +115,53 @@ export function OnboardingShell({ resolved, children }: OnboardingShellProps) {
                   </AnimatePresence>
                 </h1>
               </div>
-              <OnboardingStepper progress={resolved.progress} />
+              <OnboardingStepper progress={resolved.progress} className="lg:hidden" />
+              {/* From lg the progress sits in the header beside the logo, fixed in place whatever the step's layout does. */}
+              <OnboardingStepper
+                progress={resolved.progress}
+                title={resolved.step.title()}
+                className="max-lg:hidden lg:col-start-2"
+              />
             </div>
           </header>
         )}
 
         <div
-          className={`mx-auto flex w-full max-w-2xl flex-1 flex-col gap-6 px-4 pb-16 pt-2 sm:gap-7 sm:px-6 ${resolved.wide ? 'lg:pb-24' : 'lg:pb-8'} ${wide}`}
+          data-layout={split ? 'split' : 'column'}
+          className={`mx-auto flex w-full max-w-2xl flex-1 flex-col gap-6 px-4 pb-16 pt-2 sm:gap-7 sm:px-6 ${resolved.wide ? 'lg:pb-24' : ''} ${wide} ${columns}`}
         >
-          {/* Mounts with the step's first message, so the first key never counts as a step change.
-              Hidden, not unmounted, on a step with no message of its own: a remount would forget the
-              last key, and the next step's heading would never take focus. */}
-          {advisor && (
-            <AdvisorChat
-              message={advisor.message}
-              focusKey={advisor.focusKey}
-              emphasis={advisor.emphasis}
-              masked={advisor.masked}
-              className={advisor.step === step ? undefined : 'hidden'}
-            />
-          )}
+          {/* Below lg this wrapper dissolves, so the advisor stacks over the step as it always did. */}
+          <div
+            ref={aside}
+            data-aside
+            className={resolved.wide ? 'contents' : 'max-lg:contents lg:flex lg:flex-col lg:gap-10'}
+          >
+            <div
+              className={
+                resolved.wide ? 'contents' : 'max-lg:contents lg:flex lg:flex-col lg:gap-6'
+              }
+            >
+              {/* Mounts with the step's first message, so the first key never counts as a step change.
+                  Hidden, not unmounted, on a step with no message of its own: a remount would forget the
+                  last key, and the next step's heading would never take focus. */}
+              {advisor && (
+                <AdvisorChat
+                  message={advisor.message}
+                  focusKey={advisor.focusKey}
+                  emphasis={advisor.emphasis}
+                  masked={advisor.masked}
+                  longSubline={advisor.longSubline}
+                  className={advisor.step === step ? undefined : 'hidden'}
+                />
+              )}
+              <div ref={setAsideSlot} className="empty:hidden" />
+            </div>
+            {split && goBack && (
+              <div data-aside-back className="max-lg:hidden lg:mt-auto lg:self-start">
+                <BackLink onClick={goBack} />
+              </div>
+            )}
+          </div>
           <motion.div
             key={resolved.step.to}
             ref={stepArea}

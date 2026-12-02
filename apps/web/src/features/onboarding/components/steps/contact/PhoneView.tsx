@@ -114,7 +114,7 @@ function PhoneField({
           onChange={(event) => onChange(event.target.value)}
         />
       </div>
-      {error && <ErrorText>{error}</ErrorText>}
+      <ErrorText>{error}</ErrorText>
       <HelperText className="text-caption text-pretty">
         {m.onboarding_contact_phone_helper({ length: SMS_CODE_LENGTH })}
       </HelperText>

@@ -22,7 +22,7 @@ function SalaryField({
       {heading ? (
         <legend className="text-body text-foreground mb-1 font-semibold">{heading}</legend>
       ) : null}
-      <FormField className="gap-3">
+      <FormField className="[--field-gap:--spacing(3)]">
         <div className="flex flex-col gap-1">
           <Label className="text-body font-medium">{m.onboarding_income_salary_label()}</Label>
           <HelperText className="text-caption">{m.onboarding_income_salary_hint()}</HelperText>
@@ -67,18 +67,18 @@ export function IncomeStep() {
 
   return (
     <div className="flex flex-1 flex-col gap-6">
-      <section className="bg-card flex flex-col gap-4 rounded-2xl p-4">
+      <section className="bg-card flex flex-col gap-4 rounded-2xl p-4 lg:p-6">
         <h2 className="text-h5 text-foreground font-bold">{m.onboarding_income_title()}</h2>
         {twoAdults ? (
-          <>
+          <div className="flex flex-col gap-4 lg:gap-8">
             {field('adult1', m.onboarding_income_adult({ number: 1 }))}
             {field('adult2', m.onboarding_income_adult({ number: 2 }))}
-          </>
+          </div>
         ) : (
           field('adult1')
         )}
       </section>
-      <div className="mt-auto flex flex-col gap-3 lg:mt-2">
+      <div className="mt-auto flex flex-col gap-3 lg:mt-2 lg:gap-7">
         <StepFooter>
           <Button
             size="lg"

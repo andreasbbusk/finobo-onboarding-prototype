@@ -4,6 +4,7 @@ import { animate } from 'motion/react'
 import { type RefObject, useEffect, useMemo, useRef, useState } from 'react'
 
 import { useOnboardingStore } from '../onboarding.store'
+import { fadeBack, fadeOut, prefersReducedMotion } from '../lib/fade'
 import { popBack } from '../lib/pop-back'
 import {
   ONBOARDING_STEPS,
@@ -73,21 +74,29 @@ export function useStepChange(
       if (!area || changing.current) return
       changing.current = true
       const from = router.state.location.pathname
-      const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+      const reducedMotion = prefersReducedMotion()
       // The advisor and, between a wide page and a stepped one, the header or logo leave with the step instead of cutting over.
       const advisor = document.querySelector('[data-advisor-message]')
       const header =
         resolveOnboardingStep(to)?.wide === wide
           ? null
           : document.querySelector('[data-step-header]')
-      const leaving = [advisor, header].filter((element) => element !== null)
+      // The debt list sits in the aside, outside the step area, so it leaves on its own.
+      const loanList = document.querySelector('[data-loan-list]')
+      // Outside the step area too, and it moves with the page height, so it leaves with the step.
+      const asideBack = document.querySelector('[data-aside-back]')
+      // The page footer rides on the step's height, so its top edge at the screen's foot would jump with the swap.
+      const pageFooter = document.querySelector('footer')
+      const leaving = [advisor, header, loanList, asideBack, pageFooter].filter(
+        (element) => element !== null,
+      )
       try {
         // A slow connection may still be fetching the step's code: the old step stays until it is in, not an empty page.
         await router.loadRouteChunk(router.routesByPath[to])
         const y = reducedMotion ? 0 : direction === 'forward' ? -4 : 4
         // Not awaited: the tap that continues can also change the advisor's message, which removes
         // its element mid-fade, and an animation on a removed element never finishes.
-        for (const element of leaving) void animate(element, { opacity: 0 }, softExit)
+        void fadeOut(leaving)
         await animate(area, { opacity: 0, y }, softExit)
         setEntry({ to, direction, arrived: false })
         await change()
@@ -99,8 +108,7 @@ export function useStepChange(
           void animate(area, { opacity: 1, y: 0 }, softExit)
         }
         // A message the next step repeats keeps its element, so it fades back here; a new one fades itself in.
-        for (const element of leaving)
-          if (element.isConnected) void animate(element, { opacity: 1 }, softExit)
+        fadeBack(leaving)
       }
     }
 

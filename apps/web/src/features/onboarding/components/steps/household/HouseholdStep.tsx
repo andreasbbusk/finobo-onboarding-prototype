@@ -69,24 +69,26 @@ export function HouseholdStep() {
 
   return (
     <div className="flex flex-1 flex-col gap-6">
-      <section className="bg-card flex flex-col gap-4 rounded-2xl p-4">
+      <section className="bg-card flex flex-col gap-4 rounded-2xl p-4 lg:p-6">
         <h2 className="text-h5 text-foreground font-bold">{m.onboarding_household_title()}</h2>
-        <Counter
-          label={m.onboarding_household_adults()}
-          value={household.adults}
-          {...adults}
-          decreaseLabel={m.onboarding_household_adults_decrease()}
-          increaseLabel={m.onboarding_household_adults_increase()}
-          onChange={(value) => patchHousehold({ adults: value })}
-        />
-        <Counter
-          label={m.onboarding_household_children()}
-          value={household.children}
-          {...children}
-          decreaseLabel={m.onboarding_household_children_decrease()}
-          increaseLabel={m.onboarding_household_children_increase()}
-          onChange={(value) => patchHousehold({ children: value })}
-        />
+        <div className="flex flex-col gap-4 lg:gap-0 lg:divide-y lg:divide-rule lg:*:py-4">
+          <Counter
+            label={m.onboarding_household_adults()}
+            value={household.adults}
+            {...adults}
+            decreaseLabel={m.onboarding_household_adults_decrease()}
+            increaseLabel={m.onboarding_household_adults_increase()}
+            onChange={(value) => patchHousehold({ adults: value })}
+          />
+          <Counter
+            label={m.onboarding_household_children()}
+            value={household.children}
+            {...children}
+            decreaseLabel={m.onboarding_household_children_decrease()}
+            increaseLabel={m.onboarding_household_children_increase()}
+            onChange={(value) => patchHousehold({ children: value })}
+          />
+        </div>
       </section>
       <StepFooter>
         <Button size="lg" disabled={!goNext} onClick={goNext} className="w-full">

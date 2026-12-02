@@ -106,7 +106,7 @@ function ConsentField({
   // Field.Label names only the hidden input, so the visible checkbox points at the label itself.
   const labelId = useId()
   return (
-    <FormField invalid={invalid} className="gap-2 lg:col-span-2">
+    <FormField invalid={invalid} className="[--field-gap:--spacing(2)] lg:col-span-2">
       <div className="flex items-start gap-3">
         <Checkbox
           checked={checked}
@@ -118,7 +118,7 @@ function ConsentField({
           {m.onboarding_contact_consent()}
         </Label>
       </div>
-      {invalid && <ErrorText>{m.onboarding_contact_consent_missing()}</ErrorText>}
+      <ErrorText>{invalid ? m.onboarding_contact_consent_missing() : null}</ErrorText>
     </FormField>
   )
 }

@@ -82,7 +82,7 @@ export function BankStep() {
           />
         )}
       </section>
-      <div className="mt-auto flex flex-col gap-3 lg:mt-2">
+      <div className="mt-auto flex flex-col gap-3 lg:mt-2 lg:gap-7">
         <StepFooter>
           <Button
             size="lg"

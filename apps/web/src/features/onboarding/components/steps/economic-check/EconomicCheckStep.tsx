@@ -18,7 +18,10 @@ export function EconomicCheckStep() {
   const events = useEconomicCheckEvents()
   const answered = useOnboardingStore((state) => state.economicCheck !== null)
   const advisor = economicCheckAdvisor({ firstName, savings: result?.savings })
-  useOnboardingAdvisor(advisor.message, 'economic-check', { emphasis: advisor.emphasis })
+  useOnboardingAdvisor(advisor.message, 'economic-check', {
+    emphasis: advisor.emphasis,
+    longSubline: true,
+  })
 
   // Not awaited: the result never waits on the answer's call. The step stays mounted through the fade out, so `answered` disables both buttons against a second, contradicting answer.
   function answer(answer: NonNullable<EconomicCheck>) {
@@ -31,15 +34,16 @@ export function EconomicCheckStep() {
 
   return (
     <div className="flex flex-1 flex-col gap-6">
-      <section className="bg-card flex flex-col gap-6 rounded-2xl p-4">
-        <p className="text-small text-muted-foreground text-center">
+      {/* From lg there is no card: the headline and subline above are the whole message. */}
+      <section className="bg-card flex flex-col gap-6 rounded-2xl p-4 lg:bg-transparent lg:p-0">
+        <p className="text-small text-muted-foreground text-center lg:hidden">
           {m.onboarding_economic_check_body()}
         </p>
-        <div className="flex flex-col gap-3">
+        <div className="flex flex-col gap-3 lg:flex-row-reverse lg:justify-between">
           <Button
             variant="secondary"
             size="lg"
-            className="w-full"
+            className="w-full lg:w-auto lg:bg-primary lg:text-primary-foreground lg:hover:bg-primary-hover lg:active:bg-primary-active"
             disabled={answered}
             onClick={() => answer('accepted')}
           >
@@ -49,7 +53,7 @@ export function EconomicCheckStep() {
           <Button
             variant="outline"
             size="lg"
-            className="w-full"
+            className="w-full lg:w-auto"
             disabled={answered}
             onClick={() => answer('declined')}
           >

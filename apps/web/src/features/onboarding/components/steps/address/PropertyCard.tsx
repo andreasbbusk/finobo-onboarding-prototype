@@ -32,7 +32,7 @@ export function PropertyCard({ property, typeFound, onChange }: PropertyCardProp
   })
 
   return (
-    <section className="bg-card flex flex-col gap-3 rounded-2xl p-6">
+    <section className="bg-card flex flex-col gap-3 rounded-2xl p-6 lg:gap-6">
       <h3 className="font-heading text-h5 text-foreground font-bold">
         {m.onboarding_property_title()}
       </h3>
@@ -45,28 +45,30 @@ export function PropertyCard({ property, typeFound, onChange }: PropertyCardProp
         value={property.propertyType}
         onChange={(propertyType) => onChange({ propertyType })}
       />
-      <NumberStepper
-        label={m.onboarding_property_size_label()}
-        value={property.squareMeters}
-        unit={m.onboarding_property_size_unit()}
-        {...SIZE}
-        placeholder={m.onboarding_property_missing()}
-        decreaseLabel={m.onboarding_property_size_decrease()}
-        increaseLabel={m.onboarding_property_size_increase()}
-        locale={getLocale()}
-        onChange={(squareMeters) => onChange({ squareMeters })}
-      />
-      <NumberStepper
-        label={m.onboarding_property_value_label()}
-        value={property.estimatedValue}
-        unit={m.onboarding_property_value_unit()}
-        {...VALUE}
-        placeholder={m.onboarding_property_missing()}
-        decreaseLabel={m.onboarding_property_value_decrease()}
-        increaseLabel={m.onboarding_property_value_increase()}
-        locale={getLocale()}
-        onChange={(estimatedValue) => onChange({ estimatedValue })}
-      />
+      <div className="flex flex-col gap-3">
+        <NumberStepper
+          label={m.onboarding_property_size_label()}
+          value={property.squareMeters}
+          unit={m.onboarding_property_size_unit()}
+          {...SIZE}
+          placeholder={m.onboarding_property_missing()}
+          decreaseLabel={m.onboarding_property_size_decrease()}
+          increaseLabel={m.onboarding_property_size_increase()}
+          locale={getLocale()}
+          onChange={(squareMeters) => onChange({ squareMeters })}
+        />
+        <NumberStepper
+          label={m.onboarding_property_value_label()}
+          value={property.estimatedValue}
+          unit={m.onboarding_property_value_unit()}
+          {...VALUE}
+          placeholder={m.onboarding_property_missing()}
+          decreaseLabel={m.onboarding_property_value_decrease()}
+          increaseLabel={m.onboarding_property_value_increase()}
+          locale={getLocale()}
+          onChange={(estimatedValue) => onChange({ estimatedValue })}
+        />
+      </div>
     </section>
   )
 }
