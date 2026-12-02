@@ -99,6 +99,8 @@ export function NumberInput({
       min={min}
       max={max}
       allowOutOfRange={rangeError !== undefined}
+      // The error's margin cancels this gap while it is shut, as in a FormField.
+      className="flex flex-col gap-[var(--field-gap,0.625rem)]"
       locale={locale}
       format={{ maximumFractionDigits: maxFractionDigits }}
       onValueChange={(next) => change(next)}
@@ -129,7 +131,7 @@ export function NumberInput({
         />
         <span className="text-small text-muted-foreground shrink-0 font-medium">{unit}</span>
       </NumberField.Group>
-      <ErrorText id={errorId} role={rangeText ? 'alert' : undefined} className="mt-2 text-pretty">
+      <ErrorText id={errorId} role={rangeText ? 'alert' : undefined} className="text-pretty pt-1">
         {error}
       </ErrorText>
     </NumberField.Root>

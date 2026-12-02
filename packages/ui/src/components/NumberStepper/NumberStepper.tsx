@@ -190,7 +190,7 @@ export function NumberStepper({
         </IconButton>
       </NumberField.Root>
       <Collapse show={Boolean(error)}>
-        <p id={errorId} className="text-destructive pt-2 text-xs text-pretty">
+        <p id={errorId} className="text-destructive pt-3 text-xs text-pretty">
           {error}
         </p>
       </Collapse>
