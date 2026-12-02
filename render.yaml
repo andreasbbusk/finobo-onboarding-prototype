@@ -1,0 +1,55 @@
+# Render Blueprint: the API and the web app on Render's free plan, the database on Neon.
+# Values marked `sync: false` are asked for once when the Blueprint is created.
+services:
+  - type: web
+    name: finobo-onboarding-api
+    runtime: docker
+    plan: free
+    region: frankfurt
+    dockerContext: ./apps/api
+    dockerfilePath: ./apps/api/Dockerfile
+    healthCheckPath: /health
+    envVars:
+      - key: PORT
+        value: 8080
+      - key: ASPNETCORE_ENVIRONMENT
+        value: Prototype
+      - key: ConnectionStrings__Platform
+        sync: false
+      - key: OnboardingProof__Secret
+        generateValue: true
+      - key: TrustedProxy__Secret
+        generateValue: true
+      - key: Meetings__EmailKeySecret
+        generateValue: true
+      - key: Otp__FixedCode
+        value: '1234'
+      - key: Raadtilbolig__Seeded
+        value: 'true'
+
+  - type: web
+    name: finobo-onboarding-web
+    runtime: docker
+    plan: free
+    region: frankfurt
+    dockerContext: .
+    dockerfilePath: ./apps/web/Dockerfile
+    envVars:
+      - key: PORT
+        value: 8080
+      # The public https URL of each service, e.g. https://finobo-onboarding-api.onrender.com
+      - key: API_URL
+        sync: false
+      - key: WEB_APP_URL
+        sync: false
+      # Each must equal the API's value, so it is read from there.
+      - key: ONBOARDING_PROOF_SECRET
+        fromService:
+          type: web
+          name: finobo-onboarding-api
+          envVarKey: OnboardingProof__Secret
+      - key: TRUSTED_PROXY_SECRET
+        fromService:
+          type: web
+          name: finobo-onboarding-api
+          envVarKey: TrustedProxy__Secret
