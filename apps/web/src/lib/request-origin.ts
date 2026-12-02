@@ -14,13 +14,3 @@ export function getRedirectOrigin(): string {
 export const getPublicOrigin = createIsomorphicFn()
   .server(getRedirectOrigin)
   .client(() => window.location.origin)
-
-export function sanitizeInternalPath(raw: string | null, fallback = '/dashboard'): string {
-  if (!raw || !raw.startsWith('/') || raw.startsWith('//')) {
-    return fallback
-  }
-  if (raw.includes('\\') || raw.includes('://')) {
-    return fallback
-  }
-  return raw
-}

@@ -164,7 +164,7 @@ flowchart LR
     High --> F9["newLoanCount<br/>not stored"]
 ```
 
-The amounts are rounded once, in the summary, each to the nearest whole krone after the raw value is cut to 10 decimals. Yearly savings are then the monthly saving shown times 12, rounded up to the next 1,000, so the two always agree and 0 a month is 0 a year (C24). The loan-to-value is a fraction rounded by the same rule to 4 decimals, so `0.5735` means 57.35 % (C31). It is not the dashboard's `ltv`, which divides all debt by the latest valuation (D88). One result row stores the figures per run (C11), all but the loan counts: only the calculator responses carry those, so the onboarding result and `accept-economic-check` have none (C32).
+The amounts are rounded once, in the summary, each to the nearest whole krone after the raw value is cut to 10 decimals. Yearly savings are then the monthly saving shown times 12, rounded up to the next 1,000, so the two always agree and 0 a month is 0 a year (C24). The loan-to-value is a fraction rounded by the same rule to 4 decimals, so `0.5735` means 57.35 % (C31). One result row stores the figures per run (C11), all but the loan counts: only the calculator responses carry those, so the onboarding result and `accept-economic-check` have none (C32).
 
 | Figure | Meaning |
 | --- | --- |
