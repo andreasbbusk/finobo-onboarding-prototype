@@ -85,15 +85,17 @@ export function OnboardingShell({ resolved, children }: OnboardingShellProps) {
   const columns = resolved.wide
     ? 'lg:pb-24'
     : split
-      ? 'lg:grid lg:content-start lg:grid-cols-[minmax(0,19fr)_minmax(0,25fr)] lg:gap-x-12 lg:pt-16 lg:pb-20'
-      : 'lg:gap-8 lg:pt-16 lg:pb-20'
+      ? 'lg:grid lg:content-start lg:grid-cols-[minmax(0,19fr)_minmax(0,25fr)] lg:gap-x-12 lg:pt-16 lg:pb-0'
+      : 'lg:gap-8 lg:pt-16 lg:pb-0'
   const asideLayout = resolved.wide ? 'contents' : 'max-lg:contents lg:flex lg:flex-col'
   const advisorBlock = useAdvisorGlide(step, advisor?.step === step, split)
 
   return (
     <div className={`bg-background flex min-h-dvh flex-col ${stepBounds}`}>
-      {/* 95%, so the footer's top edge shows there is more below. svh, not dvh: dvh tracks the mobile
-          toolbar as it collapses, so the footer would move during a scroll. On desktop the two are equal. */}
+      {/* 95% below lg, so the footer's top edge shows there is more below. svh, not dvh: dvh tracks
+          the mobile toolbar as it collapses, so the footer would move during a scroll. From lg, with
+          actions, the column fills the screen so the site footer stays below the fold. A tall form
+          still pushes the buttons down; it does not add a second gap under the card. */}
       <div className="flex min-h-[95svh] flex-1 flex-col lg:has-[[data-step-actions]:not(:empty)]:min-h-svh">
         {resolved.wide ? (
           <div
@@ -191,7 +193,7 @@ export function OnboardingShell({ resolved, children }: OnboardingShellProps) {
         <div
           ref={setActionsSlot}
           data-step-actions
-          className="bg-background sticky bottom-0 z-10 hidden shrink-0 empty:hidden lg:block"
+          className="bg-background hidden shrink-0 empty:hidden lg:block"
         />
       </div>
       <OnboardingFooter wide={resolved.wide} />

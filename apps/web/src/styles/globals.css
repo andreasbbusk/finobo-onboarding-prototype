@@ -50,12 +50,6 @@
   }
 }
 
-@media (width >= 64rem) {
-  html:has([data-step-actions]:not(:empty)) {
-    scroll-padding-bottom: 7rem;
-  }
-}
-
 /* Kept under reduced motion, which removes movement only. */
 @keyframes page-enter {
   from {

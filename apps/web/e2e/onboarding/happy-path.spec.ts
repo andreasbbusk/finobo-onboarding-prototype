@@ -58,8 +58,8 @@ test('a homeowner with a fully registered home books a call from their result', 
   await expect(page.getByText(bookedLineAt(time))).toBeVisible()
 })
 
-test('desktop step actions stay anchored with room above and below', async ({ page }, info) => {
-  test.skip(info.project.name !== 'desktop', 'The pinned actions are desktop-only')
+test('desktop step actions sit under the form instead of covering it', async ({ page }, info) => {
+  test.skip(info.project.name !== 'desktop', 'The step actions are desktop-only')
   await page.setViewportSize({ width: 1440, height: 600 })
   await page.goto('/onboarding')
   await pickAddress(page, HOMES.complete.address)
@@ -67,25 +67,22 @@ test('desktop step actions stay anchored with room above and below', async ({ pa
   const next = actions.getByRole('button', { name: m.onboarding_continue() })
   const back = page.getByRole('button', { name: m.onboarding_back(), exact: true })
   const formEdge = page.locator('[data-step-area]')
+  await next.scrollIntoViewIfNeeded()
   await expect(next).toBeInViewport()
   await expect(back).toHaveCount(0)
-  await expect
-    .poll(async () => {
-      const form = await formEdge.boundingBox()
-      const button = await next.boundingBox()
-      // A lone primary sits centred under the step's column.
-      return form && button
-        ? Math.abs(form.x + form.width / 2 - (button.x + button.width / 2))
-        : Infinity
-    })
-    .toBeLessThan(1)
+  const form = await formEdge.boundingBox()
+  const button = await next.boundingBox()
+  // The form ends before the buttons, and a lone primary sits centred under the column.
+  expect(form && button && form.y + form.height).toBeLessThanOrEqual((button?.y ?? 0) + 1)
+  expect(
+    form && button ? Math.abs(form.x + form.width / 2 - (button.x + button.width / 2)) : Infinity,
+  ).toBeLessThan(1)
   expect(
     await actions.evaluate(
       (bar) =>
         getComputedStyle(bar).backgroundColor === getComputedStyle(document.body).backgroundColor,
     ),
   ).toBe(true)
-  const position = await next.boundingBox()
 
   const insets = await next.evaluate((button) => {
     const bounds = button.getBoundingClientRect()
@@ -96,13 +93,13 @@ test('desktop step actions stay anchored with room above and below', async ({ pa
   expect(insets[0]).toBeGreaterThanOrEqual(20)
   expect(insets[1]).toBeGreaterThanOrEqual(32)
 
+  const position = await next.boundingBox()
   await page.evaluate(() => window.scrollBy(0, 40))
   await expect.poll(() => page.evaluate(() => window.scrollY)).toBeGreaterThan(0)
-  await expect.poll(() => next.boundingBox()).toEqual(position)
+  await expect.poll(async () => (await next.boundingBox())?.y ?? 0).toBeLessThan(position?.y ?? 0)
   await next.click()
   await expect(page).toHaveURL('/onboarding/purpose')
   await expect(back).toBeInViewport()
-  await expect.poll(() => next.boundingBox()).toEqual(position)
   await back.click()
   await expect(page).toHaveURL('/onboarding/address')
 })

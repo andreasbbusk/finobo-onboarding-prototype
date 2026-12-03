@@ -40,7 +40,7 @@ export function StepFooter({
           createPortal(<BackLink onClick={back} className="min-h-12" />, backSlot)}
         {actionsSlot &&
           createPortal(
-            <div className="mx-auto flex w-full max-w-160 justify-center gap-4 pt-5 pb-8">
+            <div className="mx-auto flex w-full max-w-160 justify-center gap-4 pt-6 pb-8">
               {/* Each step mounts its own footer, so the secondary fades in as the step does, and the
                   primary glides over from where the step before left it. */}
               <AnimatePresence mode="popLayout">
