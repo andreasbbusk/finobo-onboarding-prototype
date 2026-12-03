@@ -256,6 +256,7 @@
   "onboarding_debt_missing_list": "Mangler: {fields}.",
   "onboarding_debt_missing_title": "Før du kan gemme, mangler",
   "onboarding_debt_other_category_label": "Kategori",
+  "onboarding_debt_missing_kind": "Vælg en lånetype.",
   "onboarding_debt_missing_rate_type": "Vælg en rentetype.",
   "onboarding_debt_missing_repayment": "Vælg, om lånet har afdrag.",
   "onboarding_debt_missing_other_category": "Vælg, hvad det er for et lån.",

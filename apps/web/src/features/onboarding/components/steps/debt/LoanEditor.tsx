@@ -1,12 +1,13 @@
 import { Button, ChoiceChips, expand } from '@finobo/ui'
 import { ChevronUp } from 'lucide-react'
 import { AnimatePresence, motion } from 'motion/react'
-import { type ReactNode } from 'react'
+import { type ReactNode, useLayoutEffect, useState } from 'react'
 
 import * as m from '~/paraglide/messages.js'
 
 import { isKindFull, type Loan, LOAN_KINDS, type LoanKind } from '../../../lib/loans'
 import { KIND_TILES } from './loan-copy'
+import { FLAG_MISSING } from './loan-focus'
 import { LoanFields } from './LoanFields'
 import { RemoveLoan } from './RemoveLoan'
 
@@ -109,6 +110,13 @@ function EditorHeading({ number, onCollapse }: { number: number; onCollapse?: ()
 type PartProps = Pick<LoanEditorProps, 'index' | 'loan' | 'loans'>
 
 function KindTiles({ index, loan, loans, onKind }: PartProps & Pick<LoanEditorProps, 'onKind'>) {
+  const [missingKind, setMissingKind] = useState(false)
+  // Layout, not passive: continue flags in the same commit the card opens, before a passive effect runs.
+  useLayoutEffect(() => {
+    const onFlag = () => setMissingKind(loan.kind === null)
+    document.addEventListener(FLAG_MISSING, onFlag)
+    return () => document.removeEventListener(FLAG_MISSING, onFlag)
+  }, [loan.kind])
   const options = LOAN_KINDS.map((value) => {
     const { label, Icon } = KIND_TILES[value]
     const icon = <Icon size={22} strokeWidth={1.75} aria-hidden />
@@ -123,6 +131,7 @@ function KindTiles({ index, loan, loans, onKind }: PartProps & Pick<LoanEditorPr
   return (
     <ChoiceChips
       label={m.onboarding_debt_kind_label()}
+      error={missingKind && loan.kind === null ? m.onboarding_debt_missing_kind() : undefined}
       variant="tiles"
       options={options}
       value={loan.kind}

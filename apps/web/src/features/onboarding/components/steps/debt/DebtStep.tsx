@@ -1,5 +1,5 @@
 import { calculateRefinancingRequestLoansMax } from '@finobo/api-contracts/generated/zod'
-import { Button, easeOutStrong, softExit } from '@finobo/ui'
+import { Button, softExit } from '@finobo/ui'
 import { animate } from 'motion/react'
 import { useEffect, useRef, useState } from 'react'
 import { flushSync } from 'react-dom'
@@ -46,12 +46,17 @@ export function DebtStep() {
       (stored && !isLoanComplete(stored) ? stored : undefined) ??
       loans.find((loan) => !isLoanComplete(loan))
     if (target) {
-      const flag = () =>
-        requestAnimationFrame(() => document.dispatchEvent(new Event(FLAG_MISSING)))
-      if (editing === target.id) flag()
-      else void open(target.id).then(flag)
-    } else if (openLoan) focusLoan(openLoan.id)
-    else void open(crypto.randomUUID())
+      if (editing === target.id) flagMissing()
+      else void open(target.id).then(flagMissing)
+      return
+    }
+    // No loan is stored yet. The open card asks for a type; with no card, one opens and asks.
+    if (!openLoan) {
+      void open(crypto.randomUUID()).then(flagMissing)
+      return
+    }
+    flagMissing()
+    focusLoan(openLoan.id)
   }
   const nextLoan =
     desktop && openLoan && isLoanComplete(openLoan)
@@ -135,8 +140,9 @@ function useLoanEditor(loans: readonly Loan[], desktop: boolean) {
     }
     // Commit before scroll or delete, so this click paints the loan it just chose.
     flushSync(() => setEditing(id))
-    // On desktop, moving on drops a loan left with a kind picked and nothing typed, as it always has.
-    if (desktop && closed && closed !== id) discardIfEmpty(closed)
+    // Moving on to another loan drops one left with a kind and nothing typed.
+    // Closing keeps it: the only loan would otherwise vanish, and continue would have nothing to point at.
+    if (desktop && id !== null && closed && closed !== id) discardIfEmpty(closed)
     if (id === null) {
       if (closed) focusLoanRow(closed)
       return true
@@ -173,8 +179,7 @@ async function fadeOutEditor(id: string) {
   // Reduced motion keeps the fade and drops the movement.
   if (prefersReducedMotion()) return void (await animate(editor, { opacity: 0 }, softExit))
   editor.style.overflow = 'hidden'
-  const shut = { opacity: 0, height: 0, paddingTop: 0, paddingBottom: 0 }
-  await animate(editor, shut, { duration: 0.2, ease: easeOutStrong })
+  await animate(editor, { opacity: 0, height: 0 }, softExit)
 }
 
 /**
@@ -200,11 +205,15 @@ function initialEditing(loans: readonly Loan[], desktop: boolean) {
   return loans.find(isUnconfirmedRegistered)?.id ?? null
 }
 
-/** A loan left with a kind picked and nothing typed was a mis-click: it goes, instead of blocking continue. */
+/** A loan left with a kind picked and nothing typed, while another is opened, was a mis-click. */
 function discardIfEmpty(id: string) {
   const { loans, removeLoan } = useOnboardingStore.getState()
   const loan = loans.find((item) => item.id === id)
   if (loan && isEmptyLoan(loan)) removeLoan(id)
+}
+
+function flagMissing() {
+  requestAnimationFrame(() => document.dispatchEvent(new Event(FLAG_MISSING)))
 }
 
 /** The keypad covers the bottom of the page. The toolbar changes the same viewport, so pad only while a field is focused. */

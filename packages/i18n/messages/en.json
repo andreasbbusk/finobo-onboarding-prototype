@@ -256,6 +256,7 @@
   "onboarding_debt_missing_list": "Still needed: {fields}.",
   "onboarding_debt_missing_title": "Before you can save, add",
   "onboarding_debt_other_category_label": "Category",
+  "onboarding_debt_missing_kind": "Pick a loan type.",
   "onboarding_debt_missing_rate_type": "Pick a rate type.",
   "onboarding_debt_missing_repayment": "Pick whether the loan has repayments.",
   "onboarding_debt_missing_other_category": "Pick what kind of loan it is.",
