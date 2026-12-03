@@ -65,7 +65,7 @@ test('desktop step actions stay anchored with room above and below', async ({ pa
   await pickAddress(page, HOMES.complete.address)
   const actions = page.locator('[data-step-actions]')
   const next = actions.getByRole('button', { name: m.onboarding_continue() })
-  const back = actions.getByRole('button', { name: m.onboarding_back(), exact: true })
+  const back = page.getByRole('button', { name: m.onboarding_back(), exact: true })
   const formEdge = page.locator('[data-step-area]')
   await expect(next).toBeInViewport()
   await expect(back).toHaveCount(0)
@@ -73,7 +73,10 @@ test('desktop step actions stay anchored with room above and below', async ({ pa
     .poll(async () => {
       const form = await formEdge.boundingBox()
       const button = await next.boundingBox()
-      return form && button ? Math.abs(form.x + form.width - button.x - button.width) : Infinity
+      // A lone primary sits centred under the step's column.
+      return form && button
+        ? Math.abs(form.x + form.width / 2 - (button.x + button.width / 2))
+        : Infinity
     })
     .toBeLessThan(1)
   expect(

@@ -296,6 +296,7 @@
   "onboarding_bank_no_results_other": "We can't find that bank. Check the spelling, or pick {other}.",
   "onboarding_bank_skip_prompt": "Pick your bank, or",
   "onboarding_skip": "skip",
+  "onboarding_skip_action": "Skip",
   "onboarding_bank_clear": "Clear search",
   "onboarding_error_list_banks": "We could not fetch the banks. Try again in a moment.",
   "onboarding_advisor_income": "What does your household earn each month? We use it to judge what refinancing means for your finances.",

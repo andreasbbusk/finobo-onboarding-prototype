@@ -17,6 +17,8 @@ interface OnboardingShellContextValue {
   /** The left column under Anne, from lg up, for content that belongs beside the step's own. Null until it mounts. */
   asideSlot: HTMLElement | null
   actionsSlot: HTMLElement | null
+  /** From lg, the header's left column, where the back sits in place of the logo. */
+  backSlot: HTMLElement | null
   showAdvisor: (advisor: OnboardingAdvisor) => void
   /** Undefined on the last step. */
   goNext: (() => void) | undefined

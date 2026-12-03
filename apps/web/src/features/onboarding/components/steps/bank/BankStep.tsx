@@ -83,7 +83,15 @@ export function BankStep() {
         )}
       </section>
       <div className="mt-auto flex flex-col gap-3 lg:mt-2 lg:gap-7">
-        <StepFooter>
+        <StepFooter
+          secondary={
+            goNext ? (
+              <Button type="button" variant="outline" size="lg" onClick={skip}>
+                {m.onboarding_skip_action()}
+              </Button>
+            ) : null
+          }
+        >
           <Button
             size="lg"
             disabled={!goNext}
@@ -99,7 +107,7 @@ export function BankStep() {
           </Button>
         </StepFooter>
         {goNext ? (
-          <p className="text-small text-muted-foreground text-center text-pretty">
+          <p className="text-small text-muted-foreground text-center text-pretty lg:hidden">
             {m.onboarding_bank_skip_prompt()}{' '}
             {/* The ::after is a touch-high hit area, so the inline link keeps the paragraph's line height. */}
             <button

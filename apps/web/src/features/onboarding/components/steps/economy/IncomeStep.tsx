@@ -95,13 +95,21 @@ export function IncomeStep() {
         )}
       </section>
       <div className="mt-auto flex flex-col gap-3 lg:mt-2 lg:gap-7">
-        <StepFooter>
+        <StepFooter
+          secondary={
+            goNext ? (
+              <Button type="button" variant="outline" size="lg" onClick={skip}>
+                {m.onboarding_skip_action()}
+              </Button>
+            ) : null
+          }
+        >
           <Button size="lg" disabled={!goNext} onClick={next} className="w-full">
             {m.onboarding_continue()}
           </Button>
         </StepFooter>
         {goNext ? (
-          <p className="text-small text-muted-foreground text-center text-pretty">
+          <p className="text-small text-muted-foreground text-center text-pretty lg:hidden">
             {m.onboarding_income_skip_prompt()}{' '}
             <button
               type="button"

@@ -296,6 +296,7 @@
   "onboarding_bank_no_results_other": "Vi kan ikke finde den bank. Tjek stavningen, eller vælg {other}.",
   "onboarding_bank_skip_prompt": "Vælg din bank, eller",
   "onboarding_skip": "spring over",
+  "onboarding_skip_action": "Spring over",
   "onboarding_bank_clear": "Ryd søgning",
   "onboarding_error_list_banks": "Vi kunne ikke hente bankerne. Prøv igen om lidt.",
   "onboarding_advisor_income": "Hvad tjener husstanden om måneden? Vi bruger det til at vurdere, hvad en omlægning betyder for din økonomi.",

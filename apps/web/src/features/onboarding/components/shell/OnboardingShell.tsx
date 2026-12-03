@@ -28,6 +28,7 @@ interface OnboardingShellProps {
 export function OnboardingShell({ resolved, children }: OnboardingShellProps) {
   const [asideSlot, setAsideSlot] = useState<HTMLElement | null>(null)
   const [actionsSlot, setActionsSlot] = useState<HTMLDivElement | null>(null)
+  const [backSlot, setBackSlot] = useState<HTMLDivElement | null>(null)
   const [advisor, setAdvisor] = useState<(OnboardingAdvisor & { step: string }) | null>(null)
   const stepArea = useRef<HTMLDivElement>(null)
   const { goNext, goBack, entry } = useStepChange(resolved, stepArea)
@@ -45,8 +46,9 @@ export function OnboardingShell({ resolved, children }: OnboardingShellProps) {
       goBack,
       asideSlot,
       actionsSlot,
+      backSlot,
     }),
-    [step, goNext, goBack, asideSlot, actionsSlot],
+    [step, goNext, goBack, asideSlot, actionsSlot, backSlot],
   )
 
   // The header leaves before a wide page and the wide logo before a stepped one, so the arriving
@@ -104,7 +106,14 @@ export function OnboardingShell({ resolved, children }: OnboardingShellProps) {
               className={`${chromeEnter} mx-auto flex w-full max-w-2xl flex-col gap-3 px-4 pb-3 pt-5 sm:px-6 sm:pb-4 sm:pt-8 lg:max-w-none lg:px-20 lg:pb-0 lg:grid lg:grid-cols-[1fr_40rem_1fr] lg:items-center`}
             >
               <div className="flex items-end justify-between gap-4 lg:contents">
-                <BrandLogo variant="lockup" className="h-7 w-auto shrink-0 lg:col-start-1" />
+                {/* From lg a step with a back shows it here, in the logo's place. */}
+                <div className="group/back shrink-0 lg:col-start-1">
+                  <div ref={setBackSlot} data-step-back className="max-lg:hidden empty:hidden" />
+                  <BrandLogo
+                    variant="lockup"
+                    className="h-7 w-auto lg:group-has-[[data-step-back]:not(:empty)]/back:hidden"
+                  />
+                </div>
                 {/* A plain cross-fade: the header stays put on every step, so it should not move.
                     relative: popLayout pins the leaving title in place while the next one fades in. */}
                 {/* From lg the title sits above the progress bar in the column; this one stays for screen readers. */}
@@ -187,7 +196,7 @@ export function OnboardingShell({ resolved, children }: OnboardingShellProps) {
         <div
           ref={setActionsSlot}
           data-step-actions
-          className="bg-background border-rule sticky bottom-0 z-10 hidden shrink-0 border-t empty:hidden lg:block"
+          className="bg-background sticky bottom-0 z-10 hidden shrink-0 empty:hidden lg:block"
         />
       </div>
       <OnboardingFooter wide={resolved.wide} />
