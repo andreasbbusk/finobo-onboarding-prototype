@@ -47,7 +47,6 @@ test('a home with no registered loans opens the debt step empty', async ({ page,
     page.getByRole('heading', { name: m.onboarding_debt_loan_title({ number: 1 }), exact: true }),
   ).toBeVisible()
   await expect(page.getByRole('radio', { checked: true }), 'no loan kind is chosen').toHaveCount(0)
-  await expect(page.getByText(m.onboarding_debt_estimated(), { exact: true })).toHaveCount(0)
 })
 
 test('switching address after the debt step swaps the registered loans and keeps the typed ones', async ({

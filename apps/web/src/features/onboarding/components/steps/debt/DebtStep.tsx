@@ -136,17 +136,13 @@ function useLoanEditor(loans: readonly Loan[], desktop: boolean) {
     const target = id
     latest.current = target
     // Opening from the centred list commits at once, so a tap never waits: the layout glides itself.
-    const flips = (target === null) !== (closed === null)
     const dimmed = closed ? await dim(messageChanges(loans, closed, target)) : []
     // A later tap took over while this one faded out; it commits for itself.
     if (latest.current !== target) return false
     // Everything that changes place when the layout flips between split and column glides there.
     const places = placesOf(footers())
-    const backBefore = backLink()?.getBoundingClientRect()
     flushSync(() => setEditing(target))
-    // Back is a different element in each layout, so the new one starts where the old one stood.
-    const back = backLink()
-    glideFrom(flips && back && backBefore ? [...places, [back, backBefore]] : places)
+    glideFrom(places)
     // The old editor is still mounted until its exit ends; lighting it would show it beside the new one.
     fadeBack(dimmed.filter((part) => !part.hasAttribute('data-open-loan')))
     focusLoan(target)
@@ -177,23 +173,11 @@ function useLoanEditor(loans: readonly Loan[], desktop: boolean) {
   return { editing, open }
 }
 
-/** The back link in view: the left column's in two columns, the footer's in one. */
-function backLink() {
-  return (
-    [...document.querySelectorAll('button')].find(
-      (button) =>
-        button.textContent?.trim() === m.onboarding_back() && button.offsetParent !== null,
-    ) ?? null
-  )
-}
-
-/** What changes place when the layout flips: the left column, the step's own buttons and the page footer. */
+/** What changes place when the desktop editor opens. */
 function footers() {
   return [
     document.querySelector('[data-aside]'),
-    // Each by itself: the status line hugs the left edge and the button the right, and the column's width changes.
     document.querySelector('[data-debt-footer] [role=status]'),
-    document.querySelector('[data-debt-footer] [data-continue]'),
     document.querySelector('footer'),
   ].filter((part) => part !== null)
 }
@@ -297,7 +281,6 @@ function DebtFooter({
       </p>
       <StepFooter>
         <Button
-          data-continue
           type="button"
           size="lg"
           className="w-full"

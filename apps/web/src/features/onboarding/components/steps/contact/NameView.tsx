@@ -58,7 +58,12 @@ export function NameView({ onContinue }: { onContinue: () => void }) {
   }
 
   return (
-    <form noValidate onSubmit={submit} className="flex flex-1 flex-col gap-6">
+    <form
+      id="contact-name-form"
+      noValidate
+      onSubmit={submit}
+      className="flex flex-1 flex-col gap-6"
+    >
       {/* Desktop: first and last name share a row, as they do on most forms. */}
       <section className="bg-card flex flex-col gap-4 rounded-2xl p-6 lg:grid lg:grid-cols-2">
         <h2 className="text-h5 text-foreground font-bold lg:col-span-2">
@@ -87,7 +92,7 @@ export function NameView({ onContinue }: { onContinue: () => void }) {
         />
       </section>
       <StepFooter>
-        <Button type="submit" size="lg" className="w-full">
+        <Button type="submit" form="contact-name-form" size="lg" className="w-full">
           {m.onboarding_continue()}
         </Button>
       </StepFooter>

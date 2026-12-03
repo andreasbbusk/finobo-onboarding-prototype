@@ -54,7 +54,12 @@ export function PhoneView({ onBack, onSent }: { onBack: () => void; onSent: () =
   }
 
   return (
-    <form noValidate onSubmit={submit} className="flex flex-1 flex-col gap-6">
+    <form
+      id="contact-phone-form"
+      noValidate
+      onSubmit={submit}
+      className="flex flex-1 flex-col gap-6"
+    >
       <PhoneField
         value={phone}
         error={error}
@@ -66,6 +71,7 @@ export function PhoneView({ onBack, onSent }: { onBack: () => void; onSent: () =
       <StepFooter onBack={onBack}>
         <Button
           type="submit"
+          form="contact-phone-form"
           size="lg"
           className="w-full"
           pending={send.isPending}

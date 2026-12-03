@@ -2,7 +2,9 @@ import type { Page } from '@playwright/test'
 
 import * as m from '~/paraglide/messages.js'
 
+import { HOMES } from '../fakes/homes/index.ts'
 import { expect, test } from '../fixtures/test.ts'
+import { pickAddress } from './fillers.ts'
 import { walkOnboarding } from './walk.ts'
 
 // The booked line with any weekday and date (the paragraph goes on after it), since the card offers the stub calendar's first free day after today.
@@ -54,4 +56,50 @@ test('a homeowner with a fully registered home books a call from their result', 
     page.getByRole('heading', { name: m.onboarding_result_booked_title() }),
   ).toBeVisible()
   await expect(page.getByText(bookedLineAt(time))).toBeVisible()
+})
+
+test('desktop step actions stay anchored with room above and below', async ({ page }, info) => {
+  test.skip(info.project.name !== 'desktop', 'The pinned actions are desktop-only')
+  await page.setViewportSize({ width: 1440, height: 600 })
+  await page.goto('/onboarding')
+  await pickAddress(page, HOMES.complete.address)
+  const actions = page.locator('[data-step-actions]')
+  const next = actions.getByRole('button', { name: m.onboarding_continue() })
+  const back = actions.getByRole('button', { name: m.onboarding_back(), exact: true })
+  const formEdge = page.locator('[data-step-area]')
+  await expect(next).toBeInViewport()
+  await expect(back).toHaveCount(0)
+  await expect
+    .poll(async () => {
+      const form = await formEdge.boundingBox()
+      const button = await next.boundingBox()
+      return form && button ? Math.abs(form.x + form.width - button.x - button.width) : Infinity
+    })
+    .toBeLessThan(1)
+  expect(
+    await actions.evaluate(
+      (bar) =>
+        getComputedStyle(bar).backgroundColor === getComputedStyle(document.body).backgroundColor,
+    ),
+  ).toBe(true)
+  const position = await next.boundingBox()
+
+  const insets = await next.evaluate((button) => {
+    const bounds = button.getBoundingClientRect()
+    const bar = button.closest('[data-step-actions]')?.getBoundingClientRect()
+    return bar ? [bounds.top - bar.top, bar.bottom - bounds.bottom] : []
+  })
+  expect(insets).toHaveLength(2)
+  expect(insets[0]).toBeGreaterThanOrEqual(20)
+  expect(insets[1]).toBeGreaterThanOrEqual(32)
+
+  await page.evaluate(() => window.scrollBy(0, 40))
+  await expect.poll(() => page.evaluate(() => window.scrollY)).toBeGreaterThan(0)
+  await expect.poll(() => next.boundingBox()).toEqual(position)
+  await next.click()
+  await expect(page).toHaveURL('/onboarding/purpose')
+  await expect(back).toBeInViewport()
+  await expect.poll(() => next.boundingBox()).toEqual(position)
+  await back.click()
+  await expect(page).toHaveURL('/onboarding/address')
 })

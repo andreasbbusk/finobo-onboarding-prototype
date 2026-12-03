@@ -243,7 +243,6 @@
   "onboarding_debt_other_family": "Familie",
   "onboarding_debt_estimate_note": "Kender du ikke det præcise tal, er et skøn fint. Din rådgiver tjekker det bagefter.",
   "onboarding_debt_register_gap": "Ikke fundet i tinglysningen. Vælg selv.",
-  "onboarding_debt_estimated": "Estimeret",
   "onboarding_debt_remaining_debt_label": "Restgæld",
   "onboarding_debt_remaining_debt_hint": "Det, du skylder i dag",
   "onboarding_debt_interest_rate_label": "Rente",

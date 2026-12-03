@@ -83,13 +83,9 @@ export function useStepChange(
           : document.querySelector('[data-step-header]')
       // The debt list sits in the aside, outside the step area, so it leaves on its own.
       const loanList = document.querySelector('[data-loan-list]')
-      // Outside the step area too, and it moves with the page height, so it leaves with the step.
-      const asideBack = document.querySelector('[data-aside-back]')
       // The page footer rides on the step's height, so its top edge at the screen's foot would jump with the swap.
       const pageFooter = document.querySelector('footer')
-      const leaving = [advisor, header, loanList, asideBack, pageFooter].filter(
-        (element) => element !== null,
-      )
+      const leaving = [advisor, header, loanList, pageFooter].filter((element) => element !== null)
       try {
         // A slow connection may still be fetching the step's code: the old step stays until it is in, not an empty page.
         await router.loadRouteChunk(router.routesByPath[to])

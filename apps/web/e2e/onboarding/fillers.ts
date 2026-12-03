@@ -25,11 +25,10 @@ function balanceOf(loan: HousingLoanPayload): number {
 }
 
 async function confirmLoan(page: Page, loan: HousingLoanPayload): Promise<void> {
-  // The register's debt, rate and term arrive filled in and marked as estimates for the customer to check.
+  // The register's debt arrives filled in for the customer to check.
   await expect(
     page.getByRole('textbox', { name: m.onboarding_debt_remaining_debt_label() }),
   ).toHaveValue(new Intl.NumberFormat(getLocale()).format(balanceOf(loan)))
-  await expect(page.getByText(m.onboarding_debt_estimated(), { exact: true })).toHaveCount(3)
   await page.getByRole('radio', { name: m.onboarding_debt_repayment_afdrag() }).check()
   const saveButton = page.getByRole('button', { name: m.onboarding_debt_save() })
   await saveButton.click()

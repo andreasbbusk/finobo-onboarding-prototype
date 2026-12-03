@@ -6,7 +6,6 @@ import { getLocale } from '~/paraglide/runtime.js'
 
 import {
   isCategoryFull,
-  isEstimated,
   isRegisterGap,
   type Loan,
   LOAN_FIELDS,
@@ -174,14 +173,7 @@ function LoanNumber({
   return (
     <FormField className="[--field-gap:--spacing(3)]">
       <div className="flex flex-col gap-1">
-        <div className="flex items-baseline justify-between gap-3">
-          <Label className="text-body font-medium">{label()}</Label>
-          {isEstimated(loan, field) && (
-            <span className="text-caption text-muted-foreground font-medium">
-              {m.onboarding_debt_estimated()}
-            </span>
-          )}
-        </div>
+        <Label className="text-body font-medium">{label()}</Label>
         <HelperText className="text-caption text-pretty">
           {fieldHint(field, kind, beside)}
         </HelperText>

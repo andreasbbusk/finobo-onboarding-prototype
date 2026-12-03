@@ -1,14 +1,14 @@
-import { riseIn, softExit } from '@finobo/ui'
+import { riseIn, settle, softExit } from '@finobo/ui'
 import { animate, AnimatePresence, motion, type Variants } from 'motion/react'
 import { type ReactNode, useLayoutEffect, useMemo, useRef, useState } from 'react'
 
 import { BrandLogo } from '~/components/BrandLogo'
+import { useIsDesktop } from '~/hooks/use-is-desktop'
 
 import { prefersReducedMotion } from '../../lib/fade'
 import type { ResolvedOnboardingStep } from '../../lib/steps'
 import { stepViewTracking } from '../../lib/tracking'
 import { AdvisorChat } from './AdvisorChat'
-import { BackLink } from './BackLink'
 import { OnboardingFooter } from './OnboardingFooter'
 import { type OnboardingAdvisor, OnboardingShellContext } from './onboarding-shell-context'
 import { OnboardingStepper } from './OnboardingStepper'
@@ -27,6 +27,7 @@ interface OnboardingShellProps {
 
 export function OnboardingShell({ resolved, children }: OnboardingShellProps) {
   const [asideSlot, setAsideSlot] = useState<HTMLElement | null>(null)
+  const [actionsSlot, setActionsSlot] = useState<HTMLDivElement | null>(null)
   const [advisor, setAdvisor] = useState<(OnboardingAdvisor & { step: string }) | null>(null)
   const stepArea = useRef<HTMLDivElement>(null)
   const { goNext, goBack, entry } = useStepChange(resolved, stepArea)
@@ -43,8 +44,9 @@ export function OnboardingShell({ resolved, children }: OnboardingShellProps) {
       goNext,
       goBack,
       asideSlot,
+      actionsSlot,
     }),
-    [step, goNext, goBack, asideSlot],
+    [step, goNext, goBack, asideSlot, actionsSlot],
   )
 
   // The header leaves before a wide page and the wide logo before a stepped one, so the arriving
@@ -55,11 +57,12 @@ export function OnboardingShell({ resolved, children }: OnboardingShellProps) {
 
   // An 880px column plus its padding. Matches the footer's edges, with room under the logo and above the footer in proportion to the 80px between sections.
   const wide = resolved.wide ? 'lg:max-w-236 lg:px-8' : ''
-  // From lg a step is one 640px column, or two columns when it says so (Anne and the list on the left).
-  // A message left over from another step has no say in the layout.
+  // The split layout belongs to the current step's advisor message.
   const split = advisor?.step === step && advisor.split === true
-  // Anne and the progress change column when the layout flips. The step glides them across (glideFrom),
-  // and the text reflows on the way, so it dips in opacity until it has landed.
+  const desktop = useIsDesktop()
+  const glideAddress =
+    desktop && step === '/onboarding/address' && advisor?.step === step && !prefersReducedMotion()
+  // The advisor text reflows when the layout flips, so it dips in opacity as it changes.
   const aside = useRef<HTMLDivElement>(null)
   const wasSplit = useRef(split)
   useLayoutEffect(() => {
@@ -68,17 +71,22 @@ export function OnboardingShell({ resolved, children }: OnboardingShellProps) {
     if (aside.current && !prefersReducedMotion())
       void animate(aside.current, { opacity: [0.4, 1] }, softExit)
   }, [split])
-  const columns = resolved.wide
-    ? ''
+  const stepBounds = resolved.wide
+    ? 'lg:[--step-width:59rem] lg:[--step-gutter:2rem]'
     : split
-      ? 'lg:grid lg:max-w-296 lg:content-start lg:grid-cols-[minmax(0,19fr)_minmax(0,25fr)] lg:gap-x-12 lg:px-8 lg:pt-16 lg:pb-20'
-      : 'lg:max-w-160 lg:gap-8 lg:px-0 lg:pt-16 lg:pb-20'
+      ? 'lg:[--step-width:74rem] lg:[--step-gutter:2rem]'
+      : 'lg:[--step-width:40rem] lg:[--step-gutter:0px]'
+  const columns = resolved.wide
+    ? 'lg:pb-24'
+    : split
+      ? 'lg:grid lg:content-start lg:grid-cols-[minmax(0,19fr)_minmax(0,25fr)] lg:gap-x-12 lg:pt-16 lg:pb-20'
+      : 'lg:gap-8 lg:pt-16 lg:pb-20'
 
   return (
-    <div className="bg-background flex min-h-dvh flex-col">
+    <div className={`bg-background flex min-h-dvh flex-col ${stepBounds}`}>
       {/* 95%, so the footer's top edge shows there is more below. svh, not dvh: dvh tracks the mobile
           toolbar as it collapses, so the footer would move during a scroll. On desktop the two are equal. */}
-      <div className="flex min-h-[95svh] flex-1 flex-col">
+      <div className="flex min-h-[95svh] flex-1 flex-col lg:has-[[data-step-actions]:not(:empty)]:min-h-svh">
         {resolved.wide ? (
           <div
             data-step-header
@@ -128,12 +136,15 @@ export function OnboardingShell({ resolved, children }: OnboardingShellProps) {
 
         <div
           data-layout={split ? 'split' : 'column'}
-          className={`mx-auto flex w-full max-w-2xl flex-1 flex-col gap-6 px-4 pb-16 pt-2 sm:gap-7 sm:px-6 ${resolved.wide ? 'lg:pb-24' : ''} ${wide} ${columns}`}
+          className={`mx-auto flex w-full max-w-2xl flex-1 flex-col gap-6 px-4 pb-16 pt-2 sm:gap-7 sm:px-6 lg:max-w-(--step-width) lg:px-(--step-gutter) ${columns}`}
         >
           {/* Below lg this wrapper dissolves, so the advisor stacks over the step as it always did. */}
-          <div
+          <motion.div
             ref={aside}
             data-aside
+            layout={glideAddress ? 'position' : false}
+            layoutDependency={split}
+            transition={{ layout: settle }}
             className={resolved.wide ? 'contents' : 'max-lg:contents lg:flex lg:flex-col lg:gap-10'}
           >
             <div
@@ -156,15 +167,14 @@ export function OnboardingShell({ resolved, children }: OnboardingShellProps) {
               )}
               <div ref={setAsideSlot} className="empty:hidden" />
             </div>
-            {split && goBack && (
-              <div data-aside-back className="max-lg:hidden lg:mt-auto lg:self-start">
-                <BackLink onClick={goBack} />
-              </div>
-            )}
-          </div>
+          </motion.div>
           <motion.div
             key={resolved.step.to}
             ref={stepArea}
+            data-step-area
+            layout={glideAddress ? 'position' : false}
+            layoutDependency={split}
+            transition={{ layout: settle }}
             className="flex min-h-0 flex-1 flex-col"
             custom={entry}
             initial={entry ? 'hidden' : false}
@@ -174,6 +184,11 @@ export function OnboardingShell({ resolved, children }: OnboardingShellProps) {
             <OnboardingShellContext value={shell}>{children}</OnboardingShellContext>
           </motion.div>
         </div>
+        <div
+          ref={setActionsSlot}
+          data-step-actions
+          className="bg-background border-rule sticky bottom-0 z-10 hidden shrink-0 border-t empty:hidden lg:block"
+        />
       </div>
       <OnboardingFooter wide={resolved.wide} />
     </div>
