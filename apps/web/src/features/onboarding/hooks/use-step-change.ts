@@ -75,8 +75,10 @@ export function useStepChange(
       changing.current = true
       const from = router.state.location.pathname
       const reducedMotion = prefersReducedMotion()
-      // The advisor and, between a wide page and a stepped one, the header or logo leave with the step instead of cutting over.
+      // The advisor's words and portrait, and between a wide page and a stepped one the header or
+      // logo, leave with the step instead of cutting over.
       const advisor = document.querySelector('[data-advisor-message]')
+      const portrait = document.querySelector('[data-advisor-portrait]')
       const header =
         resolveOnboardingStep(to)?.wide === wide
           ? null
@@ -87,7 +89,7 @@ export function useStepChange(
       const pageFooter = document.querySelector('footer')
       // The footer's second action belongs to this step; the primary stays and glides to the next step's place.
       const secondary = document.querySelector('[data-step-secondary]')
-      const leaving = [advisor, header, loanList, pageFooter, secondary].filter(
+      const leaving = [advisor, portrait, header, loanList, pageFooter, secondary].filter(
         (element) => element !== null,
       )
       try {

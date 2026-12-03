@@ -65,7 +65,13 @@ export function AdvisorChat({
   return (
     <div className={cn(className, masked && 'ph-no-capture')}>
       <p ref={liveRef} className="sr-only" aria-live="polite" />
-      <div className="flex items-center gap-2 lg:gap-4">
+      <motion.div
+        key={focusKey}
+        data-advisor-portrait
+        className="flex items-center gap-2 lg:gap-4"
+        initial={{ opacity: 0 }}
+        animate={{ opacity: 1, transition: enter }}
+      >
         <img
           src="/images/advisor.webp"
           alt={m.onboarding_advisor_name()}
@@ -76,7 +82,7 @@ export function AdvisorChat({
         <p className="text-small text-muted-foreground lg:text-small lg:text-foreground font-medium lg:font-semibold">
           {m.onboarding_advisor_writes({ name: m.onboarding_advisor_name() })}
         </p>
-      </div>
+      </motion.div>
       {/* No layout animation: the bubble resizes in the same frame the step remounts, so they move as one.
           From lg the bubble is gone and the message is a headline, with its remaining sentences below it. */}
       <h2
