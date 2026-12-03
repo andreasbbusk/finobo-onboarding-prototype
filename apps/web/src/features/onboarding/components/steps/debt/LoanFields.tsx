@@ -84,22 +84,22 @@ export function LoanFields({ kind, beside = false, onChange, onSave, ...part }: 
     })
   }
 
-  // gap-5 between questions against the 12px inside one, so each label stays with its own answer.
-  // From lg the last two figures (rate and term, or payment and rate) share a row; every other field has its own.
+  // gap-6 between questions against the 12px inside one, so each label stays with its own answer.
+  // From lg the last two figures (rate and term, or payment and rate) share a row.
+  // On desktop the two yes/no questions share one too, so those figures clear the action bar.
   const paired = fields.slice(-2)
+  const sharesRow = (field: (typeof fields)[number]) =>
+    paired.includes(field) || (beside && (field === 'rateType' || field === 'repayment'))
   return (
     <div
-      className={`flex flex-col gap-5 lg:grid lg:grid-cols-2 lg:gap-x-8 ${beside ? 'lg:gap-y-4' : 'lg:gap-y-6'}`}
+      className={`flex flex-col gap-6 lg:grid lg:grid-cols-2 lg:gap-x-12 ${beside ? 'lg:gap-y-6' : 'lg:gap-y-8'}`}
     >
       {fields.map((field) => (
         <div
           key={field}
           data-loan-field={field}
           data-empty={missingFields(part.loan).includes(field) ? '' : undefined}
-          className={cn(
-            !paired.includes(field) && 'lg:col-span-2',
-            beside && field === 'remainingDebt' && 'lg:pt-3',
-          )}
+          className={cn(!sharesRow(field) && 'lg:col-span-2')}
         >
           {isChoiceField(field) ? (
             <LoanChoice field={field} error={errorFor(field)} onChange={onChange} {...part} />

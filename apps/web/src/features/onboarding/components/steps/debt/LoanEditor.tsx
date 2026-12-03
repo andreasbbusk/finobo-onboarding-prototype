@@ -39,7 +39,7 @@ export function LoanEditor({
   onSave,
 }: LoanEditorProps) {
   return (
-    <section data-open-loan={loan.id} className="bg-card flex flex-col gap-3 rounded-2xl p-6">
+    <section data-open-loan={loan.id} className="bg-card flex flex-col gap-5 rounded-2xl p-6">
       <EditorHeading number={index + 1} onCollapse={onCollapse} />
       <KindTiles index={index} loan={loan} loans={loans} onKind={onKind} />
       <AnimatePresence initial={false}>
@@ -67,20 +67,20 @@ export function LoanEditor({
 }
 
 /**
- * Grows open inside the card. The negative top margin cancels the card's gap-3 while closed,
- * pt-5 sets the gap to the tiles once open, and the 4px side and bottom bleed leaves room
+ * Grows open inside the card. The negative top margin cancels the card's gap-5 while closed,
+ * pt-6 sets the gap to the tiles once open, and the 4px side and bottom bleed leaves room
  * for focus rings that overflow-hidden would clip.
  */
 function Reveal({ children }: { children: ReactNode }) {
   return (
     <motion.div
-      className="-mx-1 -mt-3 -mb-1 overflow-hidden"
+      className="-mx-1 -mt-5 -mb-1 overflow-hidden"
       initial="hidden"
       animate="visible"
       exit="exit"
       variants={expand}
     >
-      <div className="flex flex-col gap-3 px-1 pt-5 pb-1">{children}</div>
+      <div className="flex flex-col gap-5 px-1 pt-6 pb-1">{children}</div>
     </motion.div>
   )
 }
