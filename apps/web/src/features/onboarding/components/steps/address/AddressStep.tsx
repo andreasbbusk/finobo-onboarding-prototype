@@ -1,8 +1,9 @@
 import type { AddressSuggestion } from '@finobo/api-contracts/generated/client'
-import { Button, settle, swapInPlace } from '@finobo/ui'
+import { Button, riseIn, settle, swapInPlace } from '@finobo/ui'
 import { AnimatePresence, motion } from 'motion/react'
 import { useState } from 'react'
 
+import { useIsDesktop } from '~/hooks/use-is-desktop'
 import * as m from '~/paraglide/messages.js'
 
 import { useOnboardingAdvisor } from '../../shell/onboarding-shell-context'
@@ -15,33 +16,39 @@ import { type AddressStepState, useAddressStep } from '../../../hooks/use-addres
 
 export function AddressStep() {
   const step = useAddressStep()
+  const desktop = useIsDesktop()
   // A home restored from storage opens on the found view, with no search to exit first.
   const [foundShown, setFoundShown] = useState(step.address !== null)
+  // On a phone the swap matches the original flow. On desktop the advisor waits until the
+  // search has faded, which is what starts the column glide.
+  const found = desktop ? foundShown : step.address !== null
   useOnboardingAdvisor(
     addressAdvisor({
-      foundShown,
+      foundShown: found,
       property: step.pending ? null : step.property,
       lookupResult: step.lookupResult,
     }),
-    foundShown ? 'address-found' : 'address-search',
-    { split: foundShown },
+    found ? 'address-found' : 'address-search',
+    { split: found },
   )
+
   return (
-    // The column glides between these two, so the views only fade. The shell already rose the step in.
+    // The shell rises the step in. Desktop fades in place while the column glides.
+    // Phone rises between search and found, and nothing squashes the height.
     <AnimatePresence
       mode="wait"
       initial={false}
       onExitComplete={() => setFoundShown(step.address !== null)}
     >
       {step.address ? (
-        <FoundView key="found" address={step.address} step={step} />
+        <FoundView key="found" address={step.address} step={step} glideLayout={desktop} />
       ) : (
         <motion.div
           key="search"
           initial="hidden"
           animate="visible"
           exit="exit"
-          variants={swapInPlace}
+          variants={desktop ? swapInPlace : riseIn}
         >
           <AddressSearchField
             initialTerm={step.draft}
@@ -56,7 +63,16 @@ export function AddressStep() {
   )
 }
 
-function FoundView({ address, step }: { address: AddressSuggestion; step: AddressStepState }) {
+function FoundView({
+  address,
+  step,
+  glideLayout,
+}: {
+  address: AddressSuggestion
+  step: AddressStepState
+  /** Desktop only: the column is moving, so this block waits and then glides with it. */
+  glideLayout: boolean
+}) {
   // The column is gliding when this mounts. The buttons wait out that fade, so their own move
   // does not start while the column is still on its way.
   const [settled, setSettled] = useState(false)
@@ -66,8 +82,8 @@ function FoundView({ address, step }: { address: AddressSuggestion; step: Addres
       initial="hidden"
       animate="visible"
       exit="exit"
-      variants={swapInPlace}
-      onAnimationComplete={() => setSettled(true)}
+      variants={glideLayout ? swapInPlace : riseIn}
+      onAnimationComplete={glideLayout ? () => setSettled(true) : undefined}
     >
       <AnimatePresence mode="popLayout" initial={false}>
         <motion.div
@@ -97,7 +113,7 @@ function FoundView({ address, step }: { address: AddressSuggestion; step: Addres
         </motion.div>
       </AnimatePresence>
       <motion.div
-        layout={settled ? 'position' : false}
+        layout={!glideLayout || settled ? 'position' : false}
         transition={settle}
         className="flex flex-col gap-6"
       >

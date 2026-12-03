@@ -172,14 +172,10 @@ async function glideUpUnderFooter() {
   column.style.minHeight = ''
 }
 
-// Fades and folds shut, so what sits under the editor slides up instead of jumping when it goes.
+// Opacity only, as on the original phone flow. Folding the height squashes the card.
 async function fadeOutEditor(id: string) {
   const editor = document.querySelector<HTMLElement>(`[data-open-loan="${id}"]`)
-  if (!editor) return
-  // Reduced motion keeps the fade and drops the movement.
-  if (prefersReducedMotion()) return void (await animate(editor, { opacity: 0 }, softExit))
-  editor.style.overflow = 'hidden'
-  await animate(editor, { opacity: 0, height: 0 }, softExit)
+  if (editor) await animate(editor, { opacity: 0 }, softExit)
 }
 
 /**

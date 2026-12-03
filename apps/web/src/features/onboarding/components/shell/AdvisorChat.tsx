@@ -5,8 +5,6 @@ import { useEffect, useRef } from 'react'
 import * as m from '~/paraglide/messages.js'
 import { getLocale } from '~/paraglide/runtime.js'
 
-import { useGlideHeight } from '../../hooks/use-glide-height'
-
 const KEEPS_FOCUS = 'input, textarea, select, [contenteditable], [role="radio"], [role="checkbox"]'
 
 interface AdvisorChatProps {
@@ -38,11 +36,7 @@ export function AdvisorChat({
   longSubline,
   className,
 }: AdvisorChatProps) {
-  // The bubble grows or shrinks to fit the next message while it fades in. From lg there is no bubble,
-  // only a headline, and text does not change height there: it fades.
-  const headingRef = useGlideHeight<HTMLHeadingElement>(
-    window.matchMedia('(width >= 64rem)').matches ? null : message,
-  )
+  const headingRef = useRef<HTMLHeadingElement>(null)
   const previousFocusKey = useRef(focusKey)
   // Written straight to the DOM: what it says depends on focus at effect time, not on render.
   const liveRef = useRef<HTMLParagraphElement>(null)

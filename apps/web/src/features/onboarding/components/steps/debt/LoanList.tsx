@@ -41,7 +41,7 @@ export function LoanList({
           (loan, index) => (
             // Keyed by the loan alone, so a new loan keeps its card once it is stored.
             <ListItem key={loan.id}>
-              <LoanSlot open={loan.id === editingId}>
+              <LoanSlot open={loan.id === editingId} desktop={desktop}>
                 {loan.id === editingId ? (
                   <ListItem key="editor">
                     <DebtLoanEditor loan={loan} loans={loans} open={open} beside={desktop} />
@@ -81,8 +81,17 @@ export function LoanList({
  * One loan's place in the list. Row and editor cross-fade while the slot glides between their
  * heights, so opening and closing is one movement and what sits below follows it.
  */
-function LoanSlot({ open, children }: { open: boolean; children: ReactNode }) {
-  const ref = useGlideHeight<HTMLDivElement>(open ? 'editor' : 'row')
+function LoanSlot({
+  open,
+  desktop,
+  children,
+}: {
+  open: boolean
+  desktop: boolean
+  children: ReactNode
+}) {
+  // Phone matches the original list: the row and editor cross-fade, and the card does not squash.
+  const ref = useGlideHeight<HTMLDivElement>(desktop ? (open ? 'editor' : 'row') : null)
   return (
     <div ref={ref} className="relative">
       <AnimatePresence mode="popLayout" initial={false}>

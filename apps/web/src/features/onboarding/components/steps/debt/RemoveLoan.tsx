@@ -2,6 +2,7 @@ import { Button, swapInPlace } from '@finobo/ui'
 import { AnimatePresence, motion } from 'motion/react'
 import { useEffect, useId, useRef, useState } from 'react'
 
+import { useIsDesktop } from '~/hooks/use-is-desktop'
 import * as m from '~/paraglide/messages.js'
 
 import { useGlideHeight } from '../../../hooks/use-glide-height'
@@ -14,7 +15,8 @@ export function RemoveLoan({ number, onRemove }: { number: number; onRemove: () 
   const removeButton = useRef<HTMLButtonElement>(null)
   // Set once the question is backed out of, so focus returns to remove then and never on opening the card.
   const backedOut = useRef(false)
-  const frame = useGlideHeight<HTMLDivElement>(asking ? 'ask' : 'link')
+  const desktop = useIsDesktop()
+  const frame = useGlideHeight<HTMLDivElement>(desktop ? (asking ? 'ask' : 'link') : null)
 
   useEffect(() => {
     if (asking) question.current?.focus({ preventScroll: true })
