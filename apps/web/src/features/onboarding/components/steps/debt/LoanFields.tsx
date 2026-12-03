@@ -1,4 +1,4 @@
-import { ChoiceChips, FormField, HelperText, Label, NumberInput } from '@finobo/ui'
+import { ChoiceChips, cn, FormField, HelperText, Label, NumberInput } from '@finobo/ui'
 import { useEffect, useEffectEvent, useState } from 'react'
 
 import * as m from '~/paraglide/messages.js'
@@ -88,13 +88,18 @@ export function LoanFields({ kind, beside = false, onChange, onSave, ...part }: 
   // From lg the last two figures (rate and term, or payment and rate) share a row; every other field has its own.
   const paired = fields.slice(-2)
   return (
-    <div className="flex flex-col gap-5 lg:grid lg:grid-cols-2 lg:gap-x-8 lg:gap-y-6">
+    <div
+      className={`flex flex-col gap-5 lg:grid lg:grid-cols-2 lg:gap-x-8 ${beside ? 'lg:gap-y-4' : 'lg:gap-y-6'}`}
+    >
       {fields.map((field) => (
         <div
           key={field}
           data-loan-field={field}
           data-empty={missingFields(part.loan).includes(field) ? '' : undefined}
-          className={paired.includes(field) ? undefined : 'lg:col-span-2'}
+          className={cn(
+            !paired.includes(field) && 'lg:col-span-2',
+            beside && field === 'remainingDebt' && 'lg:pt-3',
+          )}
         >
           {isChoiceField(field) ? (
             <LoanChoice field={field} error={errorFor(field)} onChange={onChange} {...part} />

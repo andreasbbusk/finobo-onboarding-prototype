@@ -90,7 +90,6 @@ export const onboarding_advisor_debt_filling = message('onboarding_advisor_debt_
 export const onboarding_advisor_debt_ready_next = message('onboarding_advisor_debt_ready_next')
 export const onboarding_advisor_debt_ready_home = message('onboarding_advisor_debt_ready_home')
 export const onboarding_advisor_debt_ready_more = message('onboarding_advisor_debt_ready_more')
-export const onboarding_debt_finish_loan = message('onboarding_debt_finish_loan')
 export const onboarding_debt_interest_rate_hint_estimate = message(
   'onboarding_debt_interest_rate_hint_estimate',
 )

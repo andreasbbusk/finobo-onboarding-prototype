@@ -6,24 +6,30 @@ import { type ReactNode, type Ref } from 'react'
 
 import * as m from '~/paraglide/messages.js'
 
-import { isLoanComplete, type Loan, type LoanKind, withKind } from '../../../lib/loans'
+import { type Loan, type LoanKind, withKind } from '../../../lib/loans'
+import { useGlideHeight } from '../../../hooks/use-glide-height'
 import { useOnboardingStore } from '../../../onboarding.store'
 import { focusLoanRow } from './loan-focus'
 import { LoanEditor } from './LoanEditor'
 import { LoanRow } from './LoanRow'
 
 export function LoanList({
+  desktop = false,
   loans,
   editingId,
   openLoan,
   open,
   showAddLoan,
+  limitReached,
 }: {
+  /** From lg: a loan saves as it is typed, and a finished row shows only its balance. */
+  desktop?: boolean
   loans: Loan[]
   editingId: string | null
   openLoan: Loan | null
   open: (id: string | null) => Promise<boolean>
   showAddLoan: boolean
+  limitReached: boolean
 }) {
   // popLayout lifts a leaving row or editor out of the flow, so the one taking its place
   // fades in where it stood. Nothing glides: a layout animation measures in page space, so
@@ -31,34 +37,56 @@ export function LoanList({
   return (
     <div data-loan-list className="relative flex flex-col gap-3">
       <AnimatePresence mode="popLayout" initial={false}>
-        {loans.map((loan, index) =>
-          loan.id === editingId ? (
-            <ListItem key={`editor-${loan.id}`}>
-              <DebtLoanEditor loan={loan} loans={loans} open={open} />
-            </ListItem>
-          ) : (
-            <ListItem key={`row-${loan.id}`}>
-              <LoanRow index={index} loan={loan} onEdit={() => void open(loan.id)} />
+        {[...loans, ...(openLoan && !loans.includes(openLoan) ? [openLoan] : [])].map(
+          (loan, index) => (
+            // Keyed by the loan alone, so a new loan keeps its card once it is stored.
+            <ListItem key={loan.id}>
+              <LoanSlot open={loan.id === editingId}>
+                {loan.id === editingId ? (
+                  <ListItem key="editor">
+                    <DebtLoanEditor loan={loan} loans={loans} open={open} beside={desktop} />
+                  </ListItem>
+                ) : (
+                  <ListItem key="row">
+                    <LoanRow
+                      index={index}
+                      loan={loan}
+                      detailed={desktop}
+                      onEdit={() => void open(loan.id)}
+                    />
+                  </ListItem>
+                )}
+              </LoanSlot>
             </ListItem>
           ),
-        )}
-        {openLoan && !loans.includes(openLoan) && (
-          <ListItem key={`editor-${openLoan.id}`}>
-            <DebtLoanEditor loan={openLoan} loans={loans} open={open} />
-          </ListItem>
         )}
         {showAddLoan && (
           <ListItem key="add">
             <AddLoanButton onClick={() => void open(crypto.randomUUID())} />
           </ListItem>
         )}
-        {editingId === null && !showAddLoan && (
+        {limitReached && (
           <ListItem key="limit">
             <p className="text-small text-muted-foreground px-1 text-pretty">
               {m.onboarding_debt_limit_reached({ count: calculateRefinancingRequestLoansMax })}
             </p>
           </ListItem>
         )}
+      </AnimatePresence>
+    </div>
+  )
+}
+
+/**
+ * One loan's place in the list. Row and editor cross-fade while the slot glides between their
+ * heights, so opening and closing is one movement and what sits below follows it.
+ */
+function LoanSlot({ open, children }: { open: boolean; children: ReactNode }) {
+  const ref = useGlideHeight<HTMLDivElement>(open ? 'editor' : 'row')
+  return (
+    <div ref={ref} className="relative">
+      <AnimatePresence mode="popLayout" initial={false}>
+        {children}
       </AnimatePresence>
     </div>
   )
@@ -89,7 +117,7 @@ export function AddLoanButton({ onClick, disabled }: { onClick: () => void; disa
   )
 }
 
-/** The editor wired to the store. Beside the list it never closes: a removed loan hands over to the next one, and "Næste lån" moves on. */
+/** The editor wired to the store. With `beside` (desktop) it saves as it is typed: "Luk" or "Næste lån" moves on. */
 export function DebtLoanEditor({
   loan,
   loans,
@@ -122,14 +150,6 @@ export function DebtLoanEditor({
   function remove() {
     // canRemove keeps at least one other loan, so a neighbour is always there to take focus.
     const neighbour = loans[index + 1] ?? loans[index - 1]
-    if (beside) {
-      // Beside the list the editor never closes: it moves to the next loan that needs filling in, or to the
-      // neighbour. Removing only after the move keeps the editor from turning into a blank one mid-fade.
-      const next =
-        loans.find((other) => other.id !== loan.id && !isLoanComplete(other)) ?? neighbour
-      if (next) void open(next.id).then(() => removeLoan(loan.id))
-      return
-    }
     void open(null).then((closed) => {
       removeLoan(loan.id)
       // A tap during the fade opened another loan; focus stays with that one.
@@ -146,7 +166,7 @@ export function DebtLoanEditor({
       onKind={pickKind}
       onChange={(patch) => patchLoan(loan.id, patch)}
       // Nothing to close to while no loan is stored, so the first blank card stays open.
-      onCollapse={loans.length > 0 && !beside ? () => void open(null) : undefined}
+      onCollapse={loans.length > 0 ? () => void open(null) : undefined}
       onRemove={canRemove ? remove : undefined}
       onSave={() => void open(null)}
     />

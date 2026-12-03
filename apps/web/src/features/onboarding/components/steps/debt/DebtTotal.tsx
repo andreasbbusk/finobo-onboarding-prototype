@@ -8,13 +8,15 @@ import { kroner } from '../../../lib/result-copy'
 
 export function DebtTotal({ loans }: { loans: readonly Loan[] }) {
   const { count, sum } = debtTotal(loans)
-  // Holds its place while empty, so the first debt typed fades the line in without moving the footer.
+  // One loan's total is that loan's own balance, so it shows from the second loan on.
+  // Holds its place while hidden, so the line fades in without moving the footer.
+  const shown = count > 1
   return (
     <div
-      aria-hidden={count === 0}
+      aria-hidden={!shown}
       className={cn(
         'flex items-baseline justify-between gap-3 px-1 transition-opacity duration-150 ease-out-strong',
-        count === 0 && 'opacity-0',
+        !shown && 'opacity-0',
       )}
     >
       <span className="text-small text-muted-foreground font-medium">

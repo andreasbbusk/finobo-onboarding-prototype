@@ -32,11 +32,10 @@ export function goToField(field: LoanField) {
 export function focusLoan(id: string) {
   const editor = document.querySelector(`[data-open-loan="${id}"]`)
   const field = editor?.querySelector('[data-empty]') ?? editor
-  field
-    ?.querySelector<HTMLElement>(
-      '[role="radio"][aria-checked="true"]:not([aria-hidden]), input:not([aria-hidden]), [role="radio"]:not([aria-hidden], [data-disabled])',
-    )
-    ?.focus()
+  const target = field?.querySelector<HTMLElement>(
+    '[data-loan-review-heading], [role="radio"][aria-checked="true"]:not([aria-hidden]), input:not([aria-hidden]), [role="radio"]:not([aria-hidden], [data-disabled])',
+  )
+  target?.focus()
 }
 
 /** Fired on the document: every empty field of the open loan shows what it needs. */

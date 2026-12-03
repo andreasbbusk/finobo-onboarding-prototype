@@ -24,16 +24,12 @@ function balanceOf(loan: HousingLoanPayload): number {
   return loan.principal_balance
 }
 
-async function confirmLoan(page: Page, loan: HousingLoanPayload): Promise<void> {
+async function confirmLoan(editor: Page | Locator, loan: HousingLoanPayload): Promise<void> {
   // The register's debt arrives filled in for the customer to check.
   await expect(
-    page.getByRole('textbox', { name: m.onboarding_debt_remaining_debt_label() }),
+    editor.getByRole('textbox', { name: m.onboarding_debt_remaining_debt_label() }),
   ).toHaveValue(new Intl.NumberFormat(getLocale()).format(balanceOf(loan)))
-  await page.getByRole('radio', { name: m.onboarding_debt_repayment_afdrag() }).check()
-  const saveButton = page.getByRole('button', { name: m.onboarding_debt_save() })
-  await saveButton.click()
-  // The closing editor stays on screen while it fades, and the next one would match beside it.
-  await expect(saveButton).toHaveCount(0)
+  await editor.getByRole('radio', { name: m.onboarding_debt_repayment_afdrag() }).check()
 }
 
 /** Types the address and picks its suggestion. */
@@ -79,9 +75,29 @@ export const FILLERS = {
   '/onboarding/debt': async ({ page, home }) => {
     // The register has no repayment type, so the customer confirms each loan with one.
     const { loans = [] }: HousingPayload = HOMES[home]
+    const desktop = await page.evaluate(() => matchMedia('(width >= 64rem)').matches)
+    if (desktop && loans.length > 1) {
+      await expect(page.getByText(m.onboarding_debt_total({ count: loans.length }))).toBeVisible()
+    }
     for (const [index, loan] of loans.entries()) {
-      if (index > 0) await page.getByRole('button', { name: m.onboarding_debt_resume() }).click()
-      await confirmLoan(page, loan)
+      if (desktop) {
+        // Desktop opens the first loan on arrival and saves as typed; "Næste lån" swaps in the next one.
+        if (index > 0) {
+          await page
+            .getByRole('button', { name: m.onboarding_debt_next_loan(), exact: true })
+            .click()
+        }
+        const editor = page.locator('[data-open-loan]')
+        // The closing editor stays on screen while it fades, and the next one would match beside it.
+        await expect(editor).toHaveCount(1)
+        await confirmLoan(editor, loan)
+      } else {
+        if (index > 0) await page.getByRole('button', { name: m.onboarding_debt_resume() }).click()
+        await confirmLoan(page, loan)
+        const save = page.getByRole('button', { name: m.onboarding_debt_save(), exact: true })
+        await save.click()
+        await expect(save).toHaveCount(0)
+      }
     }
     await page.getByRole('button', { name: m.onboarding_debt_continue() }).click()
   },

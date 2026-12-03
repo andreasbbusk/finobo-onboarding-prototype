@@ -106,3 +106,38 @@ test('desktop step actions stay anchored with room above and below', async ({ pa
   await back.click()
   await expect(page).toHaveURL('/onboarding/address')
 })
+
+test('desktop loans can be reviewed and reopened for editing', async ({ page, customer }, info) => {
+  test.skip(info.project.name !== 'desktop', 'The review panel is desktop-only')
+  await walkOnboarding({ page, customer, home: 'oneLoan' }, '/onboarding/debt')
+  const panel = page.locator('[data-open-loan]')
+  const list = page.locator('[data-loan-list]')
+  const debt = panel.getByRole('textbox', { name: m.onboarding_debt_remaining_debt_label() })
+  const close = list.getByRole('button', { name: new RegExp(m.onboarding_debt_collapse()) })
+  const edit = panel.getByRole('button', { name: m.onboarding_debt_edit(), exact: true })
+
+  await expect(list.getByText(m.onboarding_debt_total({ count: 1 }))).toHaveCount(0)
+  await expect(close).toHaveCount(0)
+  await page.getByRole('button', { name: m.onboarding_debt_continue(), exact: true }).click()
+  await expect(
+    panel.getByText(m.onboarding_debt_missing_repayment(), { exact: true }),
+  ).toBeVisible()
+  await panel.getByRole('radio', { name: m.onboarding_debt_repayment_afdrag() }).check()
+  await expect(debt).toBeVisible()
+  await close.focus()
+  await close.press('Enter')
+  await expect(edit).toBeVisible()
+  await expect(debt).toHaveCount(0)
+  await expect(panel.getByRole('heading')).toBeFocused()
+  await expect(list.getByText(m.onboarding_debt_edit(), { exact: true })).toHaveCount(0)
+
+  await edit.click()
+  await debt.clear()
+  await expect(close).toHaveCount(0)
+  await debt.fill('1100000')
+  await close.click()
+  await expect(panel.getByText('1.100.000\u00A0kr.', { exact: true })).toBeVisible()
+  await page.reload()
+  await expect(edit).toBeVisible()
+  await expect(panel.getByText('1.100.000\u00A0kr.', { exact: true })).toBeVisible()
+})

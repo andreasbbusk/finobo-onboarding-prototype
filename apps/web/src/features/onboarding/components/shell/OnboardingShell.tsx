@@ -26,7 +26,6 @@ interface OnboardingShellProps {
 }
 
 export function OnboardingShell({ resolved, children }: OnboardingShellProps) {
-  const [asideSlot, setAsideSlot] = useState<HTMLElement | null>(null)
   const [actionsSlot, setActionsSlot] = useState<HTMLDivElement | null>(null)
   const [backSlot, setBackSlot] = useState<HTMLDivElement | null>(null)
   const [advisor, setAdvisor] = useState<(OnboardingAdvisor & { step: string }) | null>(null)
@@ -44,11 +43,10 @@ export function OnboardingShell({ resolved, children }: OnboardingShellProps) {
       showAdvisor: (next: OnboardingAdvisor) => setAdvisor({ ...next, step }),
       goNext,
       goBack,
-      asideSlot,
       actionsSlot,
       backSlot,
     }),
-    [step, goNext, goBack, asideSlot, actionsSlot, backSlot],
+    [step, goNext, goBack, actionsSlot, backSlot],
   )
 
   // The header leaves before a wide page and the wide logo before a stepped one, so the arriving
@@ -61,6 +59,7 @@ export function OnboardingShell({ resolved, children }: OnboardingShellProps) {
   const wide = resolved.wide ? 'lg:max-w-236 lg:px-8' : ''
   // The split layout belongs to the current step's advisor message.
   const split = advisor?.step === step && advisor.split === true
+  const debtStep = step === '/onboarding/debt'
   const desktop = useIsDesktop()
   const glideAddress =
     desktop && step === '/onboarding/address' && advisor?.step === step && !prefersReducedMotion()
@@ -70,9 +69,9 @@ export function OnboardingShell({ resolved, children }: OnboardingShellProps) {
   useLayoutEffect(() => {
     if (wasSplit.current === split) return
     wasSplit.current = split
-    if (aside.current && !prefersReducedMotion())
+    if (!debtStep && aside.current && !prefersReducedMotion())
       void animate(aside.current, { opacity: [0.4, 1] }, softExit)
-  }, [split])
+  }, [debtStep, split])
   const stepBounds = resolved.wide
     ? 'lg:[--step-width:59rem] lg:[--step-gutter:2rem]'
     : split
@@ -83,6 +82,8 @@ export function OnboardingShell({ resolved, children }: OnboardingShellProps) {
     : split
       ? 'lg:grid lg:content-start lg:grid-cols-[minmax(0,19fr)_minmax(0,25fr)] lg:gap-x-12 lg:pt-16 lg:pb-20'
       : 'lg:gap-8 lg:pt-16 lg:pb-20'
+  const asideLayout = resolved.wide ? 'contents' : 'max-lg:contents lg:flex lg:flex-col'
+  const advisorBlock = useAdvisorGlide(step, advisor?.step === step, split)
 
   return (
     <div className={`bg-background flex min-h-dvh flex-col ${stepBounds}`}>
@@ -154,13 +155,9 @@ export function OnboardingShell({ resolved, children }: OnboardingShellProps) {
             layout={glideAddress ? 'position' : false}
             layoutDependency={split}
             transition={{ layout: settle }}
-            className={resolved.wide ? 'contents' : 'max-lg:contents lg:flex lg:flex-col lg:gap-10'}
+            className={`${asideLayout} lg:gap-10`}
           >
-            <div
-              className={
-                resolved.wide ? 'contents' : 'max-lg:contents lg:flex lg:flex-col lg:gap-6'
-              }
-            >
+            <div ref={advisorBlock} className={`${asideLayout} lg:gap-6`}>
               {/* Mounts with the step's first message, so the first key never counts as a step change.
                   Hidden, not unmounted, on a step with no message of its own: a remount would forget the
                   last key, and the next step's heading would never take focus. */}
@@ -171,10 +168,9 @@ export function OnboardingShell({ resolved, children }: OnboardingShellProps) {
                   emphasis={advisor.emphasis}
                   masked={advisor.masked}
                   longSubline={advisor.longSubline}
-                  className={advisor.step === step ? undefined : 'hidden'}
+                  className={advisor.step !== step ? 'hidden' : undefined}
                 />
               )}
-              <div ref={setAsideSlot} className="empty:hidden" />
             </div>
           </motion.div>
           <motion.div
@@ -202,4 +198,43 @@ export function OnboardingShell({ resolved, children }: OnboardingShellProps) {
       <OnboardingFooter wide={resolved.wide} />
     </div>
   )
+}
+
+/**
+ * Carries Anne over from the step before: a step that moves her (into or out of the split) glides
+ * her block from her old place, like the footer's button, while the new message fades in. She stays
+ * on screen through the change, so without it she jumped while everything around her faded.
+ * Page coordinates, so the scroll reset between steps does not count as movement.
+ */
+function useAdvisorGlide(step: string, ready: boolean, split: boolean) {
+  const ref = useRef<HTMLDivElement>(null)
+  const last = useRef<{ x: number; y: number } | null>(null)
+  const from = useRef<{ x: number; y: number } | null>(null)
+  const shownStep = useRef(step)
+
+  useLayoutEffect(() => {
+    const element = ref.current
+    // display: contents below lg has no box, and nothing there moves.
+    if (!element || getComputedStyle(element).display === 'contents') return
+    if (shownStep.current !== step) {
+      shownStep.current = step
+      from.current = last.current
+    }
+    // The layout without the transform this glide may have put on it.
+    const drawn = new DOMMatrix(getComputedStyle(element).transform)
+    const box = element.getBoundingClientRect()
+    const here = {
+      x: box.left - drawn.m41 + window.scrollX,
+      y: box.top - drawn.m42 + window.scrollY,
+    }
+    last.current = here
+    // The step's own message sets the layout (split or not), so the glide waits for it.
+    const start = from.current
+    if (!ready || !start) return
+    from.current = null
+    if (prefersReducedMotion() || (start.x === here.x && start.y === here.y)) return
+    void animate(element, { x: [start.x - here.x, 0], y: [start.y - here.y, 0] }, settle)
+  }, [step, ready, split])
+
+  return ref
 }
