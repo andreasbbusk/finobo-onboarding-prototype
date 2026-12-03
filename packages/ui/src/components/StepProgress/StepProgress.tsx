@@ -1,7 +1,7 @@
 import { AnimatePresence, motion } from 'motion/react'
 import type * as React from 'react'
 import { cn } from '../../utils/cn'
-import { softExit } from '../../utils/motion'
+import { swapInPlace } from '../../utils/motion'
 
 type SegmentState = 'done' | 'current' | 'upcoming'
 
@@ -45,10 +45,10 @@ function StepProgress({ className, current, total, label, title, ...props }: Ste
           <motion.span
             key={title}
             aria-hidden="true"
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            transition={softExit}
+            initial="hidden"
+            animate="visible"
+            exit="exit"
+            variants={swapInPlace}
             className="col-start-1 row-start-1 min-w-0 text-sm font-semibold leading-5"
           >
             {title}
@@ -71,7 +71,7 @@ function StepProgress({ className, current, total, label, title, ...props }: Ste
               {/* An upcoming segment's fill is scaled to nothing, so reaching it fills it from the left. */}
               <span
                 className={cn(
-                  'absolute inset-0 origin-left scale-x-0 transition-[scale,background-color] duration-250 ease-out-strong motion-reduce:transition-none',
+                  'absolute inset-0 origin-left scale-x-0 transition-[scale,background-color] duration-enter ease-out-strong motion-reduce:transition-colors',
                   state !== 'upcoming' && 'scale-x-100',
                   state === 'done' ? 'bg-success' : 'bg-ink',
                 )}
@@ -84,10 +84,10 @@ function StepProgress({ className, current, total, label, title, ...props }: Ste
         <motion.span
           key={label}
           aria-hidden="true"
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          exit={{ opacity: 0 }}
-          transition={softExit}
+          initial="hidden"
+          animate="visible"
+          exit="exit"
+          variants={swapInPlace}
           className={cn(
             'shrink-0 whitespace-nowrap text-sm font-medium leading-5 tabular-nums',
             title && 'col-start-2 row-start-1',

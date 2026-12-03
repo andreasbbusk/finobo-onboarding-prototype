@@ -158,4 +158,4 @@ export {
 } from './components/Tooltip/Tooltip'
 export { Collapse } from './components/Collapse/Collapse'
 export { cn } from './utils/cn'
-export { easeOutStrong, expand, riseIn, settle, softExit, swapInPlace } from './utils/motion'
+export { easeOutStrong, enter, expand, riseIn, settle, softExit, swapInPlace } from './utils/motion'

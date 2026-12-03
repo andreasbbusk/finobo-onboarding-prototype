@@ -1,4 +1,4 @@
-import { softExit } from '@finobo/ui'
+import { enter, softExit } from '@finobo/ui'
 import { animate } from 'motion/react'
 
 /** Plain animate() calls ignore the MotionConfig at the root, so each checks this itself. */
@@ -15,5 +15,5 @@ export function fadeOut(parts: Element[], extra: Record<string, number> = {}) {
 }
 
 export function fadeBack(parts: Element[]) {
-  for (const part of parts) if (part.isConnected) void animate(part, { opacity: 1, y: 0 }, softExit)
+  for (const part of parts) if (part.isConnected) void animate(part, { opacity: 1, y: 0 }, enter)
 }

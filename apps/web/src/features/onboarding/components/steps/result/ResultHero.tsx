@@ -1,4 +1,4 @@
-import { Button, easeOutStrong, Skeleton } from '@finobo/ui'
+import { Button, easeOutStrong, enter, Skeleton } from '@finobo/ui'
 import { ArrowDown, Check } from 'lucide-react'
 import { animate, motion, useReducedMotion } from 'motion/react'
 import { useEffect, useRef, useState } from 'react'
@@ -13,17 +13,12 @@ import { type SavedBooking, useOnboardingStore } from '../../../onboarding.store
 
 const STAGGER_S = 0.09
 
-// Inherits "hidden" and "visible" from the step area, so the lines rise one after another as it fades in.
+// The step area already rises. The lines only fade, one after another, on that same entrance.
 const container = { hidden: {}, visible: { transition: { staggerChildren: STAGGER_S } } }
 const line = {
-  hidden: { opacity: 0, y: 8 },
-  visible: { opacity: 1, y: 0, transition: { duration: 0.45, ease: easeOutStrong } },
-} as const
-// The ask answers the figure, so it follows the count quickly rather than at the lines' pace.
-const ask = {
-  hidden: line.hidden,
-  visible: { ...line.visible, transition: { duration: 0.25, ease: easeOutStrong } },
-} as const
+  hidden: { opacity: 0 },
+  visible: { opacity: 1, transition: enter },
+}
 
 const headline =
   'font-heading text-h3 text-foreground lg:text-h2 text-balance font-semibold leading-8 tracking-tight lg:leading-10'
@@ -98,7 +93,7 @@ export function ResultHero({ hero, onBook }: { hero: Hero; onBook: () => void })
         )}
         {/* Space is kept while hidden, so the page does not jump when the button appears. */}
         <motion.div
-          variants={ask}
+          variants={line}
           initial="hidden"
           animate={showCta ? 'visible' : 'hidden'}
           inert={!showCta}

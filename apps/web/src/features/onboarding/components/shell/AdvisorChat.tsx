@@ -1,4 +1,4 @@
-import { cn, settle } from '@finobo/ui'
+import { cn, enter } from '@finobo/ui'
 import { motion } from 'motion/react'
 import { useEffect, useRef } from 'react'
 
@@ -89,8 +89,8 @@ export function AdvisorChat({
           data-advisor-message
           className="block"
           initial={{ opacity: 0 }}
-          // settle, the curve Anne's block glides on between steps, so the words arrive with her.
-          animate={{ opacity: 1, transition: settle }}
+          // The step's own entrance, so a new line arrives with the page. A line that stays fades back the same way.
+          animate={{ opacity: 1, transition: enter }}
         >
           <Emphasised message={headline} emphasis={emphasis} />
           {subline && (

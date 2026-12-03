@@ -8,10 +8,13 @@ export const settle: Transition = { type: 'spring', duration: 0.3, bounce: 0 }
 
 export const softExit: Transition = { duration: 0.15, ease: easeOutStrong }
 
+// The CSS side's copy is --duration-enter in @finobo/tokens. Change both together.
+export const enter: Transition = { duration: 0.22, ease: easeOutStrong }
+
 // No blur on the two below: they move whole steps and cards, and a filter over a screenful costs every frame on a phone.
 export const riseIn: Variants = {
   hidden: { opacity: 0, y: 8 },
-  visible: { opacity: 1, y: 0, transition: { duration: 0.22, ease: easeOutStrong } },
+  visible: { opacity: 1, y: 0, transition: enter },
   exit: { opacity: 0, y: -4, transition: softExit },
 }
 

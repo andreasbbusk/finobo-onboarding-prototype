@@ -143,6 +143,8 @@
   /* Entrances and state changes: moves at once, so the UI answers the tap. Motion keeps its copy
      as easeOutStrong in @finobo/ui, since it cannot read a CSS variable; change both together. */
   --ease-out-strong: cubic-bezier(0.23, 1, 0.32, 1);
+  /* How long a step takes to arrive. Motion keeps its copy as `enter` in @finobo/ui. */
+  --duration-enter: 220ms;
   /* A sheet rising from the bottom edge: iOS's drawer curve. */
   --ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);
 

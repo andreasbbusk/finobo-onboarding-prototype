@@ -1,5 +1,5 @@
 import type { AddressSuggestion } from '@finobo/api-contracts/generated/client'
-import { Button, riseIn, settle, swapInPlace } from '@finobo/ui'
+import { Button, settle, swapInPlace } from '@finobo/ui'
 import { AnimatePresence, motion } from 'motion/react'
 import { useState } from 'react'
 
@@ -27,7 +27,7 @@ export function AddressStep() {
     { split: foundShown },
   )
   return (
-    // The shell rises the step in, so only the swap between search and found animates here.
+    // The column glides between these two, so the views only fade. The shell already rose the step in.
     <AnimatePresence
       mode="wait"
       initial={false}
@@ -36,7 +36,13 @@ export function AddressStep() {
       {step.address ? (
         <FoundView key="found" address={step.address} step={step} />
       ) : (
-        <motion.div key="search" initial="hidden" animate="visible" exit="exit" variants={riseIn}>
+        <motion.div
+          key="search"
+          initial="hidden"
+          animate="visible"
+          exit="exit"
+          variants={swapInPlace}
+        >
           <AddressSearchField
             initialTerm={step.draft}
             onSelect={step.select}
@@ -51,17 +57,17 @@ export function AddressStep() {
 }
 
 function FoundView({ address, step }: { address: AddressSuggestion; step: AddressStepState }) {
-  // The shell moves the step to the right column just after this mounts. Gliding then would carry
-  // the buttons across the screen, so the glide waits until the view has risen in.
-  const [risen, setRisen] = useState(false)
+  // The column is gliding when this mounts. The buttons wait out that fade, so their own move
+  // does not start while the column is still on its way.
+  const [settled, setSettled] = useState(false)
   return (
     <motion.div
       className="relative flex flex-col gap-6"
       initial="hidden"
       animate="visible"
       exit="exit"
-      variants={riseIn}
-      onAnimationComplete={() => setRisen(true)}
+      variants={swapInPlace}
+      onAnimationComplete={() => setSettled(true)}
     >
       <AnimatePresence mode="popLayout" initial={false}>
         <motion.div
@@ -91,7 +97,7 @@ function FoundView({ address, step }: { address: AddressSuggestion; step: Addres
         </motion.div>
       </AnimatePresence>
       <motion.div
-        layout={risen ? 'position' : false}
+        layout={settled ? 'position' : false}
         transition={settle}
         className="flex flex-col gap-6"
       >

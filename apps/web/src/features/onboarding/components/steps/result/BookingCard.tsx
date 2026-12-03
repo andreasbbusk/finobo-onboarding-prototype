@@ -6,7 +6,7 @@ import {
   Calendar,
   CALENDAR_LOCALES,
   Card,
-  easeOutStrong,
+  riseIn,
   ErrorText,
   ScrollArea,
 } from '@finobo/ui'
@@ -330,9 +330,9 @@ function BookedView({
   return (
     // The root MotionConfig drops the rise under reduced motion and keeps the fade.
     <motion.div
-      initial={{ opacity: 0, y: 6 }}
-      animate={{ opacity: 1, y: 0 }}
-      transition={{ duration: 0.3, ease: easeOutStrong }}
+      initial="hidden"
+      animate="visible"
+      variants={riseIn}
       className="flex flex-col gap-6"
     >
       <div className="flex flex-col gap-3">

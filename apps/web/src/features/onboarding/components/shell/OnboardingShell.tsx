@@ -1,6 +1,6 @@
-import { riseIn, settle, softExit } from '@finobo/ui'
+import { riseIn, settle, softExit, swapInPlace } from '@finobo/ui'
 import { animate, AnimatePresence, motion, type Variants } from 'motion/react'
-import { type ReactNode, useLayoutEffect, useMemo, useRef, useState } from 'react'
+import { type ReactNode, type RefObject, useLayoutEffect, useMemo, useRef, useState } from 'react'
 
 import { BrandLogo } from '~/components/BrandLogo'
 import { useIsDesktop } from '~/hooks/use-is-desktop'
@@ -65,12 +65,17 @@ export function OnboardingShell({ resolved, children }: OnboardingShellProps) {
     desktop && step === '/onboarding/address' && advisor?.step === step && !prefersReducedMotion()
   // The advisor text reflows when the layout flips, so it dips in opacity as it changes.
   const aside = useRef<HTMLDivElement>(null)
+  const asideFade = useRef<HTMLDivElement>(null)
+  const stepColumn = useRef<HTMLDivElement>(null)
+  useColumnGlide(aside, glideAddress, split)
+  useColumnGlide(stepColumn, glideAddress, split)
   const wasSplit = useRef(split)
   useLayoutEffect(() => {
     if (wasSplit.current === split) return
     wasSplit.current = split
-    if (!debtStep && aside.current && !prefersReducedMotion())
-      void animate(aside.current, { opacity: [0.4, 1] }, softExit)
+    // Not the column itself: that element is gliding, and a second animate() would replace it.
+    if (!debtStep && asideFade.current && !prefersReducedMotion())
+      void animate(asideFade.current, { opacity: [0.4, 1] }, softExit)
   }, [debtStep, split])
   const stepBounds = resolved.wide
     ? 'lg:[--step-width:59rem] lg:[--step-gutter:2rem]'
@@ -123,10 +128,10 @@ export function OnboardingShell({ resolved, children }: OnboardingShellProps) {
                     <motion.span
                       key={step}
                       className="block"
-                      initial={{ opacity: 0 }}
-                      animate={{ opacity: 1 }}
-                      exit={{ opacity: 0 }}
-                      transition={softExit}
+                      initial="hidden"
+                      animate="visible"
+                      exit="exit"
+                      variants={swapInPlace}
                     >
                       {resolved.step.title()}
                     </motion.span>
@@ -149,45 +154,39 @@ export function OnboardingShell({ resolved, children }: OnboardingShellProps) {
           className={`mx-auto flex w-full max-w-2xl flex-1 flex-col gap-6 px-4 pb-16 pt-2 sm:gap-7 sm:px-6 lg:max-w-(--step-width) lg:px-(--step-gutter) ${columns}`}
         >
           {/* Below lg this wrapper dissolves, so the advisor stacks over the step as it always did. */}
-          <motion.div
-            ref={aside}
-            data-aside
-            layout={glideAddress ? 'position' : false}
-            layoutDependency={split}
-            transition={{ layout: settle }}
-            className={`${asideLayout} lg:gap-10`}
-          >
-            <div ref={advisorBlock} className={`${asideLayout} lg:gap-6`}>
-              {/* Mounts with the step's first message, so the first key never counts as a step change.
-                  Hidden, not unmounted, on a step with no message of its own: a remount would forget the
-                  last key, and the next step's heading would never take focus. */}
-              {advisor && (
-                <AdvisorChat
-                  message={advisor.message}
-                  focusKey={advisor.focusKey}
-                  emphasis={advisor.emphasis}
-                  masked={advisor.masked}
-                  longSubline={advisor.longSubline}
-                  className={advisor.step !== step ? 'hidden' : undefined}
-                />
-              )}
+          <div ref={aside} data-aside className={`${asideLayout} lg:gap-10`}>
+            <div ref={asideFade} className="max-lg:contents">
+              <div ref={advisorBlock} className={`${asideLayout} lg:gap-6`}>
+                {/* Mounts with the step's first message, so the first key never counts as a step change.
+                    Hidden, not unmounted, on a step with no message of its own: a remount would forget the
+                    last key, and the next step's heading would never take focus. */}
+                {advisor && (
+                  <AdvisorChat
+                    message={advisor.message}
+                    focusKey={advisor.focusKey}
+                    emphasis={advisor.emphasis}
+                    masked={advisor.masked}
+                    longSubline={advisor.longSubline}
+                    className={advisor.step !== step ? 'hidden' : undefined}
+                  />
+                )}
+              </div>
             </div>
-          </motion.div>
-          <motion.div
-            key={resolved.step.to}
-            ref={stepArea}
-            data-step-area
-            layout={glideAddress ? 'position' : false}
-            layoutDependency={split}
-            transition={{ layout: settle }}
-            className="flex min-h-0 flex-1 flex-col"
-            custom={entry}
-            initial={entry ? 'hidden' : false}
-            animate="visible"
-            variants={stepEnter}
-          >
-            <OnboardingShellContext value={shell}>{children}</OnboardingShellContext>
-          </motion.div>
+          </div>
+          <div ref={stepColumn} className="flex min-h-0 flex-1 flex-col">
+            <motion.div
+              key={resolved.step.to}
+              ref={stepArea}
+              data-step-area
+              className="flex min-h-0 flex-1 flex-col"
+              custom={entry}
+              initial={entry ? 'hidden' : false}
+              animate="visible"
+              variants={stepEnter}
+            >
+              <OnboardingShellContext value={shell}>{children}</OnboardingShellContext>
+            </motion.div>
+          </div>
         </div>
         <div
           ref={setActionsSlot}
@@ -220,13 +219,7 @@ function useAdvisorGlide(step: string, ready: boolean, split: boolean) {
       shownStep.current = step
       from.current = last.current
     }
-    // The layout without the transform this glide may have put on it.
-    const drawn = new DOMMatrix(getComputedStyle(element).transform)
-    const box = element.getBoundingClientRect()
-    const here = {
-      x: box.left - drawn.m41 + window.scrollX,
-      y: box.top - drawn.m42 + window.scrollY,
-    }
+    const here = placeOf(element)
     last.current = here
     // The step's own message sets the layout (split or not), so the glide waits for it.
     const start = from.current
@@ -237,4 +230,51 @@ function useAdvisorGlide(step: string, ready: boolean, split: boolean) {
   }, [step, ready, split])
 
   return ref
+}
+
+/**
+ * Glides the address columns when the split changes while that step is already showing.
+ * Arriving from another step snaps into place: the step's own entrance is the only move then.
+ */
+function useColumnGlide(ref: RefObject<HTMLElement | null>, glide: boolean, split: boolean) {
+  const last = useRef<{ x: number; y: number } | null>(null)
+  const splitSeen = useRef(split)
+  const wasGliding = useRef(false)
+  const running = useRef<ReturnType<typeof animate> | null>(null)
+
+  useLayoutEffect(() => {
+    const element = ref.current
+    if (!element || getComputedStyle(element).display === 'contents') return
+    const drawn = new DOMMatrix(getComputedStyle(element).transform)
+    const here = placeOf(element)
+    const start = last.current
+    const splitChanged = splitSeen.current !== split
+    // The column was just placed by the step change. Gliding here replays the address split.
+    const arrived = glide && !wasGliding.current
+    last.current = here
+    splitSeen.current = split
+    wasGliding.current = glide
+    if (!glide) {
+      running.current?.stop()
+      running.current = null
+      element.style.transform = ''
+      return
+    }
+    if (!start || !splitChanged || arrived) return
+    const x = start.x - here.x + drawn.m41
+    const y = start.y - here.y + drawn.m42
+    if (x === 0 && y === 0) return
+    running.current?.stop()
+    running.current = animate(element, { x: [x, 0], y: [y, 0] }, settle)
+  }, [glide, ref, split])
+}
+
+/** The element's place in the page, ignoring a glide transform already on it. */
+function placeOf(element: HTMLElement) {
+  const drawn = new DOMMatrix(getComputedStyle(element).transform)
+  const box = element.getBoundingClientRect()
+  return {
+    x: box.left - drawn.m41 + window.scrollX,
+    y: box.top - drawn.m42 + window.scrollY,
+  }
 }

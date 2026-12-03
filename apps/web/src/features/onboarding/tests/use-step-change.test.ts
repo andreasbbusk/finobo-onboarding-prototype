@@ -32,7 +32,7 @@ vi.mock('@tanstack/react-router', () => ({
   }),
 }))
 vi.mock('motion/react', () => ({ animate: async () => {} }))
-vi.mock('@finobo/ui', () => ({ softExit: {} }))
+vi.mock('@finobo/ui', () => ({ enter: {}, softExit: {} }))
 vi.mock('~/lib/analytics/posthog-client', () => ({
   captureEvent: vi.fn((event: string) => order.push(event)),
 }))
