@@ -61,8 +61,9 @@ information. A confirmed owner-apartment relation distinguishes owner apartments
 
 For eligible homes, the estimate multiplies the residential area by the area's realized sale price
 per square metre for the same property category and rounds to DKK 10,000. The example mortgage is
-60% of that value, rounded down to DKK 1,000, with 25 years left and a 4% fixed rate plus 0.75%
-contribution. The user can edit the example, add loans and confirm the repayment choice in the
+60% of that value, rounded down to DKK 1,000, with 25 years left (an editable assumption, since BBR has no loan dates) and a 5.36% fixed rate. The rate is
+[Nationalbank's October 2026 average](https://www.statistikbanken.dk/DNRNURI) for household loans in DKK with a
+fixation over 10 years. It already includes the administration rate (bidrag). The user can edit the example, add loans and confirm the repayment choice in the
 existing flow. Known rentals and homes without enough information have no example mortgage.
 
 Sources are the [DAR address snapshot](https://datagrundlag.dk/data/dar/adresse/) from 22 November 2026,

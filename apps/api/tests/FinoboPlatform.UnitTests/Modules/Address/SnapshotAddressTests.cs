@@ -35,7 +35,7 @@ public sealed class SnapshotAddressTests
             Assert.Equal(84, property.SquareMeters);
             Assert.Equal(2_610_000m, property.EstimatedValue);
             var loan = Assert.Single(property.RegisteredLoans);
-            Assert.Equal(("realkredit", 1_566_000m, 4.75m, 25), (loan.Category, loan.RemainingDebt, loan.InterestRate, loan.RemainingTermYears));
+            Assert.Equal(("realkredit", 1_566_000m, 5.36m, 25), (loan.Category, loan.RemainingDebt, loan.InterestRate, loan.RemainingTermYears));
             Assert.Null(loan.Lender);
 
             var rental = await provider.FindPropertyAsync("dar-rental", cancellation);

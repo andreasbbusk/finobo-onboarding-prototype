@@ -192,8 +192,9 @@ internal sealed class SeededRaadtilboligHandler(SnapshotAddressCatalog? catalog 
                 {
                     ["loan_type"] = "Realkredit lån",
                     ["principal_balance"] = balance,
-                    ["interest_rate"] = 4m,
-                    ["contribution_rate"] = 0.75m,
+                    // Nationalbank DNRNURI, households, DKK, fixation over 10 years, October 2026. Already includes bidrag.
+                    ["interest_rate"] = 5.36m,
+                    ["contribution_rate"] = 0m,
                     ["remaining_loan_term"] = 25,
                     ["loan_variant"] = "Fastforrentet",
                 });
