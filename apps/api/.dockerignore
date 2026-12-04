@@ -13,6 +13,7 @@ openapi.json
 
 # Local secrets. Gitignored, so only present on a developer machine.
 **/appsettings.Development.json
+address-catalog/*.sqlite
 
 # Last, because a later pattern wins: above the `!` lines a local obj/ ships and the
 # publish fails with NETSDK1064.

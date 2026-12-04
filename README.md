@@ -86,9 +86,10 @@ Two settings let the copy run without anything outside it:
 
 - **`Otp:FixedCode`** is a four-digit code that every OTP uses. No SMS is sent: the only SMS client
   writes the message to the log.
-- **`Raadtilbolig:Seeded=true`** answers the address provider from `homes.json`, a list of invented
-  addresses. The real mapper, cache and bank suggestion run on those answers. **Testvej 12** is a
-  seeded address in Aarhus with registered loans.
+- **`Raadtilbolig:Seeded=true`** uses the prototype's local address provider. The API image includes a
+  public DAR and BBR snapshot for Jutland. It looks up addresses and property facts locally and
+  calculates an example mortgage where there is enough data. **Testvej 12** is a fictional case
+  with preset loans. [Address snapshot and local setup](docs/api/modules/address.md#seeded-mode)
 
 HubSpot is not configured. The bank list is served from the rows seeded into `platform.bank`, and
 the meetings stub books one of two seeded consultants without sending an invitation.

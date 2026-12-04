@@ -32,6 +32,21 @@ public static class RaadtilboligStartup
 
         if (options.Seeded)
         {
+            if (string.IsNullOrWhiteSpace(options.AddressCatalogPath))
+            {
+                SeededRaadtilboligHandler.LoadSeed();
+            }
+            else
+            {
+                if (!File.Exists(options.AddressCatalogPath))
+                {
+                    throw new FileNotFoundException("The configured DAR/BBR snapshot is missing.", options.AddressCatalogPath);
+                }
+
+                var path = options.AddressCatalogPath;
+                services.AddSingleton(_ => new SnapshotAddressCatalog(path));
+            }
+
             // Settings the seeded Cognito accepts, so the token holder runs as it does against the real one.
             options.CognitoTokenUrl = SeededRaadtilboligHandler.TokenUrl;
             options.CognitoClientId = "seeded";
@@ -73,7 +88,8 @@ public static class RaadtilboligStartup
         {
             // Under the resilience pipeline and the telemetry, at the socket, as the real network would be.
             tokenClient.ConfigurePrimaryHttpMessageHandler(() => new SeededRaadtilboligHandler());
-            apiClient.ConfigurePrimaryHttpMessageHandler(() => new SeededRaadtilboligHandler());
+            apiClient.ConfigurePrimaryHttpMessageHandler(provider =>
+                new SeededRaadtilboligHandler(provider.GetService<SnapshotAddressCatalog>()));
         }
 
         // A singleton that takes a client per call, so the singleton rates source can hold it.

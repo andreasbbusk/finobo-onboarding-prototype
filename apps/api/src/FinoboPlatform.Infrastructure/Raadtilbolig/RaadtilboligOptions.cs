@@ -21,10 +21,12 @@ public sealed class RaadtilboligOptions
     public Uri BaseAddress { get; set; } = new("https://api.raadtilbolig.dk/");
 
     /// <summary>
-    /// Answer from the seeded homes in <c>Raadtilbolig/Seed/homes.json</c> instead of the real API, so the prototype
-    /// runs without Finobo's credentials. When true, the Cognito settings are ignored.
+    /// Answer from the local snapshot or embedded demo homes. When true, the configured Cognito settings are ignored.
     /// </summary>
     public bool Seeded { get; set; }
+
+    /// <summary>Optional local DAR/BBR snapshot used for address searches in seeded mode.</summary>
+    public string? AddressCatalogPath { get; set; }
 
     /// <summary>The Cognito token endpoint, which is outside <see cref="BaseAddress"/>.</summary>
     public Uri? CognitoTokenUrl { get; set; }

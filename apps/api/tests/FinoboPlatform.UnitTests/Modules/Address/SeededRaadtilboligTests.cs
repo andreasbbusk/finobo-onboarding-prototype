@@ -58,6 +58,24 @@ public sealed class SeededRaadtilboligTests : IDisposable
         Assert.Equal(10, result.Value!.Count);
     }
 
+    [Theory]
+    [InlineData("ELMEVEJ  20, 6000", "elmevej-20-6000-kolding", "Elmevej 20, 6000 Kolding")]
+    [InlineData("STÅLKAJEN  2, 9990", "stalkajen-2-9990-skagen", "Stålkajen 2, 9990 Skagen")]
+    [InlineData("RØDEGÅRDSTI  24, 9990", "rodegardsti-24-9990-skagen", "Rødegårdsti 24, 9990 Skagen")]
+    public async Task A_jutland_top_up_address_can_be_found_and_has_registered_loans(string query, string slug, string label)
+    {
+        var provider = Provider();
+        var search = await provider.SearchAsync(query, Cancellation);
+
+        Assert.True(search.IsComplete);
+        Assert.Contains(search.Value!, suggestion => suggestion.Id == slug && suggestion.DisplayLabel == label);
+
+        var property = await provider.FindPropertyAsync(slug, Cancellation);
+
+        Assert.True(property.IsComplete);
+        Assert.Contains(property.Value!.RegisteredLoans, loan => loan.Category == "realkredit");
+    }
+
     [Fact]
     public async Task A_slug_the_seed_lacks_is_a_miss()
     {

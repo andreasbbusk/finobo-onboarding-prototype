@@ -14,6 +14,7 @@
   <ItemGroup>
     <!-- The credential behind a token-authenticated database login. -->
     <PackageReference Include="Azure.Identity" />
+    <PackageReference Include="Microsoft.Data.Sqlite" />
     <!-- The meeting invitations' queue, and the dead-letter purge the HubSpot upload shares. -->
     <!-- Retry and timeout policies for the outbound HTTP clients. It brings
          Microsoft.Extensions.Http with it, which is where AddHttpClient lives. -->
@@ -47,7 +48,7 @@
        without it fails. -->
   <ItemGroup>
     <EmbeddedResource Include="../../pii-redaction.json" LogicalName="pii-redaction.json" />
-    <EmbeddedResource Include="Raadtilbolig/Seed/homes.json" LogicalName="raadtilbolig-homes.json" />
+    <EmbeddedResource Include="Raadtilbolig/Seed/homes.bin" LogicalName="raadtilbolig-homes.bin" />
   </ItemGroup>
 
   <!-- The Sentry scrubber's fail-closed branch is only reachable with an injected

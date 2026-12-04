@@ -1,20 +1,24 @@
 #!/usr/bin/env node
-// Regenerates apps/api/src/FinoboPlatform.Infrastructure/Raadtilbolig/Seed/homes.json.
-// Top-up: homes already in the file stay untouched; only missing ones per postcode (count column in AREAS) are added.
-// from OpenStreetMap Overpass (cached in scripts/.cache/overpass/) with invented facts and loans, from a fixed seed.
+// Tops up homes.bin from OpenStreetMap Overpass (cached in scripts/.cache/overpass/).
+// Existing homes stay as they are. Facts and loans are invented from a fixed random seed.
 // Usage: node scripts/generate-seeded-homes.mjs
-import { mkdir, readFile, writeFile } from 'node:fs/promises'
+import { mkdir, readFile, rename, rm, writeFile } from 'node:fs/promises'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
+import { gunzipSync, gzipSync } from 'node:zlib'
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..')
 const homesPath = join(
   root,
-  'apps/api/src/FinoboPlatform.Infrastructure/Raadtilbolig/Seed/homes.json',
+  'apps/api/src/FinoboPlatform.Infrastructure/Raadtilbolig/Seed/homes.bin',
 )
 const cacheDir = join(root, 'scripts/.cache/overpass')
 const FIXED = 5
 const SEED = 20260101
+const TOTAL_TARGET = 100_000
+const JUTLAND_TARGET = 1_427
+const JUTLAND_TARGETS_WITH_SMALL_SAMPLES = { 8361: 85, 8362: 65 }
+const HOMES_PER_BLOCK = 16
 
 // postcode: [city, south, west, north, east, kind, homes]; kind: central | premium | city | holiday
 const AREAS = {
@@ -189,17 +193,19 @@ const slugify = (text) =>
     .replace(/^-|-$/g, '')
 
 function pickAddresses(tags, rand, count, taken) {
-  const seen = new Set()
+  const seen = new Set(taken)
   const all = tags
     .filter(
       (t) =>
         /^[1-9]\d{0,2}[A-Z]?$/.test(t['addr:housenumber']) &&
         /^[\p{L}][\p{L} .'-]*$/u.test(t['addr:street']) &&
-        !FIXED_STREETS.test(t['addr:street']) &&
-        !taken.has(`${t['addr:street']} ${t['addr:housenumber']}`),
+        !FIXED_STREETS.test(t['addr:street']),
     )
     .map((t) => ({ street: t['addr:street'], no: t['addr:housenumber'], city: t['addr:city'] }))
-    .filter((a) => !seen.has(`${a.street} ${a.no}`) && seen.add(`${a.street} ${a.no}`))
+    .filter((a) => {
+      const key = slugify(`${a.street} ${a.no}`)
+      return !seen.has(key) && seen.add(key)
+    })
     .sort((a, b) => `${a.street} ${a.no}`.localeCompare(`${b.street} ${b.no}`, 'da'))
   // Fisher-Yates with the seeded PRNG, then one per street first and the rest after.
   for (let i = all.length - 1; i > 0; i--) {
@@ -207,8 +213,14 @@ function pickAddresses(tags, rand, count, taken) {
     ;[all[i], all[j]] = [all[j], all[i]]
   }
   const streets = new Set()
-  const firsts = all.filter((a) => !streets.has(a.street) && streets.add(a.street))
-  return [...firsts, ...all.filter((a) => !firsts.includes(a))].slice(0, count)
+  const firsts = []
+  const rest = []
+  for (const address of all) {
+    if (streets.has(address.street)) rest.push(address)
+    else firsts.push(address)
+    streets.add(address.street)
+  }
+  return firsts.concat(rest).slice(0, count)
 }
 
 const weighted = (rand, entries) => {
@@ -376,23 +388,24 @@ const LOAN_PATTERNS = [
   ['mortgage+mortgage+bank', 3],
 ]
 
-function makeHome(rand, a, postcode, [city, , , , , kind], n, stats) {
+function makeHome(rand, a, postcode, [city, , , , , kind], propertyId, stats, withLoans) {
   const home = {
     address: `${a.street} ${a.no}, ${postcode} ${a.city || city}`,
     address_slug: '',
-    property_id: 200000000 + n,
+    property_id: propertyId,
   }
   home.address_slug = slugify(home.address)
   const city_ = a.city || city
   const base = { postal_code: String(postcode), city: city_ }
 
-  if (rand() < 0.05) {
+  if (rand() < 0.05 && !withLoans) {
     stats.source.nothing++
     stats.loan.none++
     return { ...home, ...base }
   }
 
-  const type = weighted(rand, TYPE_WEIGHTS[kind])
+  const types = TYPE_WEIGHTS[kind]
+  const type = weighted(rand, withLoans ? types.filter(([type]) => type !== 'plot') : types)
   const plot = type === 'plot'
   const [amin, amax] = AREA_RANGE[type] ?? AREA_RANGE.house
   const area = plot ? 0 : intBetween(rand, amin, amax)
@@ -446,7 +459,7 @@ function makeHome(rand, a, postcode, [city, , , , , kind], n, stats) {
     stats.loan.none++
     return home
   }
-  const pattern = weighted(rand, LOAN_PATTERNS)
+  const pattern = weighted(rand, withLoans ? LOAN_PATTERNS.slice(1) : LOAN_PATTERNS)
   stats.loan[pattern]++
   if (pattern === 'none') {
     if (rand() < 0.5) home.loans = []
@@ -477,9 +490,49 @@ function makeHome(rand, a, postcode, [city, , , , , kind], n, stats) {
   return home
 }
 
+function packHomes(homes) {
+  const index = []
+  const blocks = []
+  let blockOffset = 0
+  for (let i = 0; i < homes.length; i += HOMES_PER_BLOCK) {
+    const records = []
+    let offset = 0
+    for (const home of homes.slice(i, i + HOMES_PER_BLOCK)) {
+      const record = Buffer.from(JSON.stringify(home) + '\n')
+      index.push(
+        JSON.stringify([
+          home.address,
+          home.address_slug,
+          home.property_id,
+          blockOffset,
+          offset,
+          record.length - 1,
+        ]),
+      )
+      records.push(record)
+      offset += record.length
+    }
+
+    const block = gzipSync(Buffer.concat(records), { level: 9 })
+    blocks.push(block)
+    blockOffset += block.length
+  }
+
+  // The header stores the compressed index length. The property offsets start after the index.
+  const compressedIndex = gzipSync(index.join('\n'), { level: 9 })
+  const header = Buffer.alloc(8)
+  header.writeUInt32LE(compressedIndex.length)
+  header.writeUInt32LE(index.length, 4)
+  return Buffer.concat([header, compressedIndex, ...blocks])
+}
+
 async function main() {
-  // Top-up, not rebuild: every home already in homes.json stays as it is; only the missing ones per postcode are added.
-  const homes = JSON.parse(await readFile(homesPath, 'utf8'))
+  const catalog = await readFile(homesPath)
+  const records = gunzipSync(catalog.subarray(8 + catalog.readUInt32LE())).toString('utf8')
+  const homes = records
+    .trimEnd()
+    .split('\n')
+    .map((record) => JSON.parse(record))
   const stats = {
     postcode: {},
     type: {},
@@ -487,25 +540,46 @@ async function main() {
     bankMatch: { listed: 0, unlisted: 0 },
     loan: Object.fromEntries(LOAN_PATTERNS.map(([p]) => [p, 0])),
   }
-  let n = Math.max(...homes.map((h) => h.property_id), 200000000) + 1
+  const byPostcode = Map.groupBy(homes.slice(FIXED), (h) => h.postal_code)
+  const slugs = new Set(homes.map((h) => h.address_slug))
+  let propertyId = homes.reduce((max, h) => Math.max(max, h.property_id), 200000000) + 1
   for (const [code, area] of Object.entries(AREAS)) {
-    const mine = homes.slice(FIXED).filter((h) => h.postal_code === code)
-    const taken = new Set(homes.map((h) => `${h.address.split(',')[0]}`))
-    const need = area[6] - mine.length
+    const mine = byPostcode.get(code) ?? []
+    const inJutland = Number(code) >= 6000
+    const target = inJutland
+      ? (JUTLAND_TARGETS_WITH_SMALL_SAMPLES[code] ?? JUTLAND_TARGET)
+      : area[6]
+    const need = Math.min(target - mine.length, TOTAL_TARGET - homes.length)
     if (need > 0) {
+      const taken = new Set(mine.map((h) => slugify(h.address.split(',')[0])))
       const tags = await overpass(code, area)
       const picks = pickAddresses(tags, mulberry32(SEED ^ Number(code)), need, taken)
       if (picks.length < need)
-        console.error(`${code}: only ${mine.length + picks.length} of ${area[6]} usable addresses`)
+        throw new Error(`${code}: only ${picks.length} of ${need} additional usable addresses`)
       const rand = mulberry32(SEED ^ Number(code) ^ 0x5bd1e995)
-      for (const a of picks) homes.push(makeHome(rand, a, code, area, n++, stats))
+      for (const a of picks) {
+        const home = makeHome(rand, a, code, area, propertyId++, stats, inJutland)
+        if (slugs.has(home.address_slug))
+          throw new Error(`Duplicate address slug: ${home.address_slug}`)
+        slugs.add(home.address_slug)
+        homes.push(home)
+        mine.push(home)
+      }
     }
-    stats.postcode[code] = homes.slice(FIXED).filter((h) => h.postal_code === code).length
+    stats.postcode[code] = mine.length
   }
   for (const h of homes.slice(FIXED))
     stats.type[h.property_type ?? '(none)'] = (stats.type[h.property_type ?? '(none)'] ?? 0) + 1
 
-  await writeFile(homesPath, JSON.stringify(homes, null, 2) + '\n', 'utf8')
+  if (homes.length < TOTAL_TARGET) throw new Error(`Only ${homes.length} of ${TOTAL_TARGET} homes`)
+
+  const temporary = `${homesPath}.${process.pid}.tmp`
+  try {
+    await writeFile(temporary, packHomes(homes))
+    await rename(temporary, homesPath)
+  } finally {
+    await rm(temporary, { force: true })
+  }
   console.log(`${homes.length} homes (${FIXED} fixed) written to ${homesPath}`)
   for (const [k, v] of Object.entries(stats)) console.log(`${k}:`, JSON.stringify(v))
 }

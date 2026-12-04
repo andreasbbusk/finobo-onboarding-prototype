@@ -43,23 +43,47 @@ letter or digit.
 
 ## Seeded mode
 
-`Raadtilbolig:Seeded=true` makes the prototype run with no provider credentials. `SeededRaadtilboligHandler`
-is the HTTP socket under both clients, and it answers three calls from the embedded
-`Raadtilbolig/Seed/homes.json`: five invented homes the tests use, then 5110 real addresses from
-OpenStreetMap with invented facts and loans. `scripts/generate-seeded-homes.mjs` writes the file:
+`Raadtilbolig:Seeded=true` makes the prototype run with no provider credentials. The embedded
+`Raadtilbolig/Seed/homes.bin` provides the small standalone catalog and five fictional cases.
+When `Raadtilbolig:AddressCatalogPath` is set, the API searches a read-only SQLite snapshot of all
+1,828,876 active addresses in postcodes 6000–9990, including apartment floors and doors. The API
+Docker build generates this file and configures the path. Both modes use `SeededRaadtilboligHandler`.
 
 | Call | The seeded answer |
 | --- | --- |
 | the Cognito token call (`/oauth2/token`) | a token valid for an hour |
-| `GET /v3/autocomplete/{query}` | a row per home whose address contains the typed text (case and repeated spaces ignored), at most ten, or the provider's 404 when none does |
-| `GET /v3/bolig/{slug}` | the home with that slug as a `matched` answer, its loans on one `property` registry object, or 404 for an unknown slug |
+| `GET /v3/autocomplete/{query}` | up to ten matching addresses, or 404 when none match |
+| `GET /v3/bolig/{slug}` | property facts and any example loans, or 404 for an unknown slug |
 
-Everything above the socket runs as it does against the real provider: the token holder, the resilience
-pipeline, the transport, the mapper, the cache, the registered-loans rules and [the bank
-suggestion](#the-suggested-bank). A home is therefore found by typing part of its address, and its
-loans point at the seeded banks' CVRs where `hubspot_banks.sql` lists them. The seeded Cognito
-settings replace the configured ones, so none is needed. `Seeded=false` with `Raadtilbolig:CognitoClientSecret`
-set calls the real provider; with neither, search answers 502.
+The snapshot stores the address's own BBR unit area and the construction year of its building when
+there is one active unit match. The address lookup still works if BBR has missing or ambiguous
+information. A confirmed owner-apartment relation distinguishes owner apartments from other flats.
+
+For eligible homes, the estimate multiplies the residential area by the area's realized sale price
+per square metre for the same property category and rounds to DKK 10,000. The example mortgage is
+60% of that value, rounded down to DKK 1,000, with 25 years left and a 4% fixed rate plus 0.75%
+contribution. The user can edit the example, add loans and confirm the repayment choice in the
+existing flow. Known rentals and homes without enough information have no example mortgage.
+
+Sources are the [DAR address snapshot](https://datagrundlag.dk/data/dar/adresse/) from 22 November 2026,
+the BBR snapshots for [units](https://datagrundlag.dk/data/bbr/enhed/),
+[buildings](https://datagrundlag.dk/data/bbr/bygning/) and
+[owner-apartment relations](https://datagrundlag.dk/data/bbr/enhedejendomsrelation/) from 29 November 2026
+via MapCentia, and [Finans Danmark's Q4 2025 sale prices](https://finansdanmark.dk/media/o1bpw4dl/mubmsudgivelsetabel1-9v90202603091.pdf)
+for houses, owner apartments and holiday homes. The register data comes from Klimadatastyrelsen and
+Vurderingsstyrelsen via Datafordeleren.
+
+To generate the same snapshot on a local machine, run from the repo root:
+
+```sh
+python3 -m venv /tmp/finobo-address-build
+/tmp/finobo-address-build/bin/pip install duckdb==1.4.5
+/tmp/finobo-address-build/bin/python apps/api/address-catalog/build.py /tmp/finobo-addresses.sqlite
+```
+
+Set `Raadtilbolig__AddressCatalogPath=/tmp/finobo-addresses.sqlite` when starting the API in seeded
+mode. The build downloads the pinned public snapshots. Running the API reads the SQLite file
+locally. With no catalog path, the API uses the compressed standalone seed.
 
 ## The Cognito token is held for the whole process
 
