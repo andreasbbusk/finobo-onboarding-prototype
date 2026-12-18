@@ -6,7 +6,7 @@
 # not apps/web — @finobo/web is a pnpm workspace package.
 
 # Node Active LTS (the .nvmrc major, trixie-slim), pinned by digest.
-FROM node:26.13.1-trixie-slim@sha256:615a27817f7b9508f0de73eb1cc8fc8894ab122bee56c1a7a568b72cd1032067 AS base
+FROM node:26.15.1-trixie-slim@sha256:733cc443cf6497f7bbaa3e522c0367f36a806b53713eae68cbc28bfbc5e8849b AS base
 WORKDIR /app
 ENV PNPM_HOME="/pnpm"
 ENV PATH="$PNPM_HOME:$PATH"
@@ -46,7 +46,7 @@ ARG VITE_SENTRY_RELEASE
 # Turbo builds @finobo/tokens and syncs the brand assets before Vite builds web.
 RUN pnpm exec turbo run build --filter=@finobo/web
 
-FROM node:26.13.1-trixie-slim@sha256:615a27817f7b9508f0de73eb1cc8fc8894ab122bee56c1a7a568b72cd1032067 AS runner
+FROM node:26.15.1-trixie-slim@sha256:733cc443cf6497f7bbaa3e522c0367f36a806b53713eae68cbc28bfbc5e8849b AS runner
 WORKDIR /app
 ENV NODE_ENV=production
 ENV HOST=0.0.0.0
